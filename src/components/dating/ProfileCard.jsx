@@ -4,12 +4,12 @@ import { MapPin, Heart, Sparkles } from 'lucide-react';
 import { Badge } from "@/components/ui/badge";
 
 const intentLabels = {
-  kawa_teraz: { label: '☕ Kawa teraz', color: 'bg-amber-500' },
-  spacer: { label: '🚶 Spacer', color: 'bg-green-500' },
-  rozmowa: { label: '💬 Rozmowa', color: 'bg-blue-500' },
-  znajomosc: { label: '👋 Znajomość', color: 'bg-purple-500' },
-  zwiazek: { label: '❤️ Związek', color: 'bg-pink-500' },
-  offline: { label: '😴 Offline', color: 'bg-gray-400' },
+  kawa_teraz: { label: '☕ Kawa teraz', color: 'bg-amber-500', desc: 'Szuka kogoś na kawę teraz' },
+  spacer: { label: '🚶 Spacer', color: 'bg-green-500', desc: 'Chętnie pójdzie na spacer' },
+  rozmowa: { label: '💬 Rozmowa', color: 'bg-blue-500', desc: 'Szuka niezobowiązującej rozmowy' },
+  znajomosc: { label: '👋 Znajomość', color: 'bg-purple-500', desc: 'Otwarta/y na nowe znajomości' },
+  zwiazek: { label: '❤️ Związek', color: 'bg-pink-500', desc: 'Szuka poważnego związku' },
+  offline: { label: '😴 Offline', color: 'bg-gray-400', desc: 'Teraz niedostępna/y' },
 };
 
 export default function ProfileCard({ profile, onLike, onPass, onSuperLike, style, drag }) {
@@ -79,6 +79,15 @@ export default function ProfileCard({ profile, onLike, onPass, onSuperLike, styl
               ))}
             </div>
           )}
+        </div>
+      </div>
+
+      {/* Intent bar */}
+      <div className={`${intent.color} px-4 py-2.5 flex items-center gap-2`}>
+        <span className="text-white text-base">{intent.label.split(' ')[0]}</span>
+        <div>
+          <p className="text-white font-semibold text-sm leading-none">{intent.label.split(' ').slice(1).join(' ')}</p>
+          <p className="text-white/80 text-xs mt-0.5">{intent.desc}</p>
         </div>
       </div>
 

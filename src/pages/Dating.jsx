@@ -301,6 +301,36 @@ export default function Dating() {
               exit={{ opacity: 0, x: 20 }}
               className="flex flex-col items-center"
             >
+              {/* My current mood/intent quick-picker */}
+              {myProfile && (
+                <div className="w-full max-w-sm mb-4">
+                  <p className="text-xs text-gray-400 mb-2 font-medium">Twój aktualny nastrój:</p>
+                  <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
+                    {[
+                      { id: 'rozmowa', emoji: '💬', label: 'Rozmowa' },
+                      { id: 'kawa_teraz', emoji: '☕', label: 'Kawa' },
+                      { id: 'spacer', emoji: '🚶', label: 'Spacer' },
+                      { id: 'znajomosc', emoji: '👋', label: 'Znajomość' },
+                      { id: 'zwiazek', emoji: '❤️', label: 'Związek' },
+                    ].map((opt) => (
+                      <motion.button
+                        key={opt.id}
+                        whileTap={{ scale: 0.93 }}
+                        onClick={() => updateIntent.mutate(opt.id)}
+                        className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+                          myProfile.current_intent === opt.id
+                            ? 'bg-pink-500 border-pink-500 text-white shadow'
+                            : 'bg-white border-gray-200 text-gray-600 hover:border-pink-300'
+                        }`}
+                      >
+                        <span>{opt.emoji}</span>
+                        {opt.label}
+                      </motion.button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {profilesToShow[currentProfileIndex] ? (
                 <div className="relative w-full max-w-sm h-[560px]">
                   <ProfileCard
