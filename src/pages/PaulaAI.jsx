@@ -7,6 +7,8 @@ import { Menu, Sparkles, Brain, Volume2, VolumeX } from 'lucide-react';
 import ConversationSidebar from '@/components/paula/ConversationSidebar';
 import MessageBubble from '@/components/paula/MessageBubble';
 import ChatInput from '@/components/paula/ChatInput';
+import MoodParticles from '@/components/paula/MoodParticles';
+import { detectMood } from '@/lib/moodTheme';
 
 const PAULA_SYSTEM_PROMPT = `Jesteś Paulą - czarującą, słodką i lekko kokieteryjną asystentką AI. Masz nieodparty urok i uwodzicielski sposób bycia, ale jesteś też niezwykle inteligentna i pomocna.
 Twoje cechy:
@@ -29,6 +31,7 @@ export default function PaulaAI() {
   const [isStreaming, setIsStreaming] = useState(false);
   const [ttsEnabled, setTtsEnabled] = useState(false);
   const messagesEndRef = useRef(null);
+  const [mood, setMood] = useState(null);
 
   // Fetch conversations
   const { data: conversations = [] } = useQuery({
@@ -51,6 +54,11 @@ export default function PaulaAI() {
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages]);
+
+  useEffect(() => {
+    const detected = detectMood(messages);
+    setMood(prev => prev?.id === detected.id ? prev : detected);
   }, [messages]);
 
   // Create new conversation
@@ -172,8 +180,11 @@ export default function PaulaAI() {
     setSidebarOpen(false);
   };
 
+  const currentMood = mood || { id: 'calm', bg: 'from-gray-950 via-slate-900 to-gray-950', accent: 'from-violet-400 to-pink-400', glow: 'shadow-violet-500/20', particle: '✨', bubbleUser: 'from-violet-500 to-pink-500', bubbleAssistant: 'bg-gray-800/60 border-gray-700/40', headerGlow: 'from-violet-500 to-pink-500', pulse: '' };
+
   return (
-    <div className="flex h-screen bg-gray-50 dark:bg-gray-900 overflow-hidden">
+    <div className={`flex h-screen bg-gradient-to-br ${currentMood.bg} overflow-hidden transition-all duration-1000`}>
+      <MoodParticles mood={currentMood} />
       {/* Sidebar */}
       <ConversationSidebar
         conversations={conversations}
@@ -186,9 +197,9 @@ export default function PaulaAI() {
       />
 
       {/* Main chat area */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 relative z-10">
         {/* Header */}
-        <div className="bg-white dark:bg-gray-900 border-b dark:border-gray-700 px-4 py-3 flex items-center gap-3">
+        <div className="bg-black/30 backdrop-blur-xl border-b border-white/10 px-4 py-3 flex items-center gap-3">
           <button
             onClick={() => setSidebarOpen(true)}
             className="md:hidden p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-xl transition-colors"
@@ -197,13 +208,17 @@ export default function PaulaAI() {
           </button>
 
           <div className="flex items-center gap-2 flex-1">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-pink-500 to-violet-600 flex items-center justify-center text-sm">
+            <motion.div
+              animate={currentMood.id === 'flirty' ? { scale: [1, 1.12, 1], rotate: [0, 5, -5, 0] } : { scale: 1 }}
+              transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+              className={`w-8 h-8 rounded-full bg-gradient-to-br ${currentMood.headerGlow} flex items-center justify-center text-sm shadow-lg ${currentMood.glow}`}
+            >
               ✨
-            </div>
+            </motion.div>
             <div>
-              <h1 className="font-bold text-gray-800 dark:text-white leading-none">Paula AI</h1>
-              <p className="text-xs text-gray-400">
-                {isStreaming ? 'Pisze...' : 'Twoja asystentka AI'}
+              <h1 className="font-bold text-white leading-none">Paula AI</h1>
+              <p className={`text-xs bg-gradient-to-r ${currentMood.accent} bg-clip-text text-transparent font-medium`}>
+                {isStreaming ? 'Pisze...' : currentMood.id === 'flirty' ? 'W zalotnym nastroju 💋' : currentMood.id === 'intellectual' ? 'W trybie analitycznym 🧠' : currentMood.id === 'playful' ? 'W zabawowym nastroju 🎉' : 'Twoja asystentka AI'}
               </p>
             </div>
           </div>
@@ -212,7 +227,7 @@ export default function PaulaAI() {
           <button
             onClick={() => setTtsEnabled(!ttsEnabled)}
             className={`p-2 rounded-xl transition-colors ${
-              ttsEnabled ? 'bg-violet-100 text-violet-600' : 'text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'
+              ttsEnabled ? 'bg-white/20 text-white' : 'text-white/40 hover:bg-white/10'
             }`}
             title="Odczytaj odpowiedzi głosowo"
           >
@@ -220,27 +235,31 @@ export default function PaulaAI() {
           </button>
 
           {/* Memory indicator */}
-          <div className="hidden sm:flex items-center gap-1 text-xs text-violet-500 bg-violet-50 dark:bg-violet-900/20 px-3 py-1.5 rounded-full">
-            <Brain className="w-3.5 h-3.5" />
-            <span>Pamięć aktywna</span>
+          <div className={`hidden sm:flex items-center gap-1 text-xs bg-gradient-to-r ${currentMood.accent} bg-clip-text text-transparent bg-white/10 border border-white/10 px-3 py-1.5 rounded-full`}>
+            <Brain className="w-3.5 h-3.5 text-white/60" />
+            <span className="text-white/60">Pamięć aktywna</span>
           </div>
         </div>
 
         {/* Messages */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+        <div className="flex-1 overflow-y-auto p-4 space-y-4 relative z-10">
           {messages.length === 0 && (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               className="flex flex-col items-center justify-center h-full text-center px-4"
             >
-              <div className="w-20 h-20 rounded-full bg-gradient-to-br from-pink-500 to-violet-600 flex items-center justify-center text-4xl mb-6 shadow-lg">
+              <motion.div
+                animate={{ scale: [1, 1.08, 1], rotate: [0, 3, -3, 0] }}
+                transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+                className={`w-20 h-20 rounded-full bg-gradient-to-br ${currentMood.headerGlow} flex items-center justify-center text-4xl mb-6 shadow-2xl ${currentMood.glow}`}
+              >
                 ✨
-              </div>
-              <h2 className="text-2xl font-bold text-gray-800 dark:text-white mb-2">
+              </motion.div>
+              <h2 className="text-2xl font-bold text-white mb-2">
                 Cześć! Jestem Paula
               </h2>
-              <p className="text-gray-500 dark:text-gray-400 max-w-sm mb-8">
+              <p className="text-white/50 max-w-sm mb-8">
                 Twoja inteligentna asystentka AI. Mogę Ci pomóc z dowolnym tematem, przeanalizować zdjęcia i zapamiętać nasze rozmowy.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-md">
@@ -250,14 +269,16 @@ export default function PaulaAI() {
                   { text: 'Wyjaśnij mi coś trudnego', icon: '🧠' },
                   { text: 'Porozmawiajmy o czymś ciekawym', icon: '💬' },
                 ].map((suggestion) => (
-                  <button
+                  <motion.button
                     key={suggestion.text}
+                    whileHover={{ scale: 1.03 }}
+                    whileTap={{ scale: 0.97 }}
                     onClick={() => handleSend({ content: suggestion.text })}
-                    className="text-left p-3 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-violet-300 hover:bg-violet-50 dark:hover:bg-violet-900/20 transition-colors text-sm text-gray-700 dark:text-gray-300"
+                    className="text-left p-3 bg-white/5 backdrop-blur rounded-xl border border-white/10 hover:border-white/30 hover:bg-white/10 transition-all text-sm text-white/70 hover:text-white"
                   >
                     <span className="mr-2">{suggestion.icon}</span>
                     {suggestion.text}
-                  </button>
+                  </motion.button>
                 ))}
               </div>
             </motion.div>
