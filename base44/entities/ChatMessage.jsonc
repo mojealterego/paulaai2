@@ -1,0 +1,33 @@
+{
+  "name": "ChatMessage",
+  "type": "object",
+  "properties": {
+    "conversation_id": {
+      "type": "string"
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "user",
+        "assistant"
+      ]
+    },
+    "content": {
+      "type": "string"
+    },
+    "image_url": {
+      "type": "string",
+      "description": "Opcjonalne zdj\u0119cie do\u0142\u0105czone do wiadomo\u015bci"
+    },
+    "is_voice": {
+      "type": "boolean",
+      "default": false,
+      "description": "Czy wiadomo\u015b\u0107 zosta\u0142a wys\u0142ana g\u0142osowo"
+    }
+  },
+  "required": [
+    "conversation_id",
+    "role",
+    "content"
+  ]
+}

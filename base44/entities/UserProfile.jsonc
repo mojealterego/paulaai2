@@ -1,0 +1,79 @@
+{
+  "name": "UserProfile",
+  "type": "object",
+  "properties": {
+    "display_name": {
+      "type": "string",
+      "description": "Imi\u0119 wy\u015bwietlane"
+    },
+    "anonymous_name": {
+      "type": "string",
+      "description": "Anonimowy pseudonim dla radaru"
+    },
+    "age": {
+      "type": "number"
+    },
+    "gender": {
+      "type": "string",
+      "enum": [
+        "kobieta",
+        "m\u0119\u017cczyzna",
+        "inna"
+      ]
+    },
+    "looking_for": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Kogo szuka (kobieta, m\u0119\u017cczyzna, inna)"
+    },
+    "bio": {
+      "type": "string"
+    },
+    "photos": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "interests": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "location": {
+      "type": "string"
+    },
+    "current_intent": {
+      "type": "string",
+      "enum": [
+        "kawa_teraz",
+        "spacer",
+        "rozmowa",
+        "znajomosc",
+        "zwiazek",
+        "offline"
+      ],
+      "default": "offline"
+    },
+    "is_visible_on_radar": {
+      "type": "boolean",
+      "default": false
+    },
+    "last_active": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "avatar_emoji": {
+      "type": "string",
+      "description": "Emoji jako anonimowy awatar"
+    }
+  },
+  "required": [
+    "display_name",
+    "age",
+    "gender"
+  ]
+}

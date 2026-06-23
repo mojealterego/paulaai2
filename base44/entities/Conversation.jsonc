@@ -1,0 +1,24 @@
+{
+  "name": "Conversation",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Tytu\u0142 rozmowy"
+    },
+    "summary": {
+      "type": "string",
+      "description": "Podsumowanie rozmowy (pami\u0119\u0107 d\u0142ugoterminowa)"
+    },
+    "message_count": {
+      "type": "number",
+      "default": 0
+    },
+    "last_message_preview": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "title"
+  ]
+}

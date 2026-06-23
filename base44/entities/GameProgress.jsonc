@@ -1,0 +1,62 @@
+{
+  "name": "GameProgress",
+  "type": "object",
+  "properties": {
+    "total_score": {
+      "type": "number",
+      "default": 0,
+      "description": "Total points earned"
+    },
+    "current_level": {
+      "type": "number",
+      "default": 1,
+      "description": "Current level (1-4)"
+    },
+    "problems_solved": {
+      "type": "number",
+      "default": 0,
+      "description": "Total problems solved correctly"
+    },
+    "streak": {
+      "type": "number",
+      "default": 0,
+      "description": "Current correct answer streak"
+    },
+    "best_streak": {
+      "type": "number",
+      "default": 0,
+      "description": "Best streak achieved"
+    },
+    "badges": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "Earned badge IDs"
+    },
+    "operations_mastered": {
+      "type": "object",
+      "properties": {
+        "addition": {
+          "type": "number",
+          "default": 0
+        },
+        "subtraction": {
+          "type": "number",
+          "default": 0
+        },
+        "multiplication": {
+          "type": "number",
+          "default": 0
+        },
+        "division": {
+          "type": "number",
+          "default": 0
+        }
+      },
+      "description": "Count of correct answers per operation"
+    }
+  },
+  "required": []
+}
