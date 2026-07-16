@@ -36,9 +36,21 @@ export default function PaulaAI() {
   const [activeConversationId, setActiveConversationId] = useState(null);
   const [messages, setMessages] = useState([]);
   const [isStreaming, setIsStreaming] = useState(false);
-  const [ttsEnabled, setTtsEnabled] = useState(false);
+  const [ttsEnabled, setTtsEnabled] = useState(true);
   const messagesEndRef = useRef(null);
+  const videoRef = useRef(null);
   const [mood, setMood] = useState(null);
+
+  // Force video playback (browsers can block autoplay despite muted)
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.play().catch(() => {
+      // Retry on first user interaction
+      const resume = () => { v.play().catch(() => {}); window.removeEventListener('click', resume); };
+      window.addEventListener('click', resume);
+    });
+  }, []);
   const [rememberedMood, setRememberedMood] = useState(null);
 
   // Fetch conversations
@@ -231,14 +243,16 @@ export default function PaulaAI() {
     <div className={`flex h-screen bg-gradient-to-br ${currentMood.bg} overflow-hidden transition-all duration-1000`}>
       {/* Video call background */}
       <video
+        ref={videoRef}
         autoPlay
         loop
         muted
         playsInline
-        className="absolute inset-0 w-full h-full object-cover z-0 opacity-60"
+        preload="auto"
+        className="absolute inset-0 w-full h-full object-cover opacity-70"
         src="https://media.base44.com/videos/public/6974f81aacc31c60e817a245/ab4e9f623_Woman_speaking_with_tattoo_202607040512.mp4"
       />
-      <div className="absolute inset-0 z-0 bg-gradient-to-br from-black/40 via-black/30 to-black/50" />
+      <div className="absolute inset-0 bg-gradient-to-br from-black/40 via-black/20 to-black/40" />
       <MoodParticles mood={currentMood} />
       {/* Sidebar */}
       <ConversationSidebar
