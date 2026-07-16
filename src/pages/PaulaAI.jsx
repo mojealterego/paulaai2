@@ -229,6 +229,16 @@ export default function PaulaAI() {
 
   return (
     <div className={`flex h-screen bg-gradient-to-br ${currentMood.bg} overflow-hidden transition-all duration-1000`}>
+      {/* Video call background */}
+      <video
+        autoPlay
+        loop
+        muted
+        playsInline
+        className="absolute inset-0 w-full h-full object-cover z-0 opacity-60"
+        src="https://media.base44.com/videos/public/6974f81aacc31c60e817a245/ab4e9f623_Woman_speaking_with_tattoo_202607040512.mp4"
+      />
+      <div className="absolute inset-0 z-0 bg-gradient-to-br from-black/40 via-black/30 to-black/50" />
       <MoodParticles mood={currentMood} />
       {/* Sidebar */}
       <ConversationSidebar
