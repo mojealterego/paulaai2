@@ -1,0 +1,265 @@
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { base44 } from '@/api/base44Client';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
+import { ArrowLeft, Save, Sparkles } from 'lucide-react';
+import { useToast } from '@/components/ui/use-toast';
+
+const VOICES = [
+  { id: 'honey', label: 'Honey — ciepły, miękki', emoji: '🍯' },
+  { id: 'river', label: 'River — spokojny, neutralny', emoji: '🌊' },
+  { id: 'sunny', label: 'Sunny — jasny, radosny', emoji: '☀️' },
+  { id: 'storm', label: 'Storm — formalny, stanowczy', emoji: '⛈️' },
+  { id: 'spark', label: 'Spark — energiczny, szybki', emoji: '⚡' },
+];
+
+const MOODS = [
+  { id: 'calm', label: 'Spokojny', emoji: '🌙' },
+  { id: 'flirty', label: 'Zalotny', emoji: '💋' },
+  { id: 'intellectual', label: 'Analityczny', emoji: '🧠' },
+  { id: 'playful', label: 'Zabawowy', emoji: '🎉' },
+];
+
+const DEFAULT_SETTINGS = {
+  user_name: '',
+  preferred_mood: 'calm',
+  tts_enabled: true,
+  tts_voice: 'honey',
+  video_background_enabled: true,
+  video_background_url: 'https://media.base44.com/videos/public/6974f81aacc31c60e817a245/7ebb3cb64_Woman_speaking_with_tattoo_202607040512.mp4',
+};
+
+export default function Settings() {
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    base44.auth.me()
+      .then((user) => {
+        if (user?.paula_settings) {
+          setSettings({ ...DEFAULT_SETTINGS, ...user.paula_settings });
+        }
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, []);
+
+  const update = (key, value) => setSettings((s) => ({ ...s, [key]: value }));
+
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      await base44.auth.updateMe({ paula_settings: settings });
+      toast({ title: 'Zapisano ustawienia ✨' });
+    } catch (e) {
+      toast({ title: 'Nie udało się zapisać', variant: 'destructive' });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-gray-950 via-slate-900 to-gray-950 text-white">
+      <div className="max-w-2xl mx-auto p-4 sm:p-8">
+        {/* Header */}
+        <div className="flex items-center gap-3 mb-8">
+          <Button variant="ghost" size="icon" onClick={() => navigate('/PaulaAI')} className="text-white/60 hover:text-white hover:bg-white/10">
+            <ArrowLeft className="w-5 h-5" />
+          </Button>
+          <div className="flex items-center gap-2">
+            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-violet-500 to-pink-500 flex items-center justify-center shadow-lg shadow-pink-500/30">
+              <Sparkles className="w-5 h-5" />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold">Ustawienia Pauli</h1>
+              <p className="text-xs text-white/50">Dostosuj swoją asystentkę AI</p>
+            </div>
+          </div>
+        </div>
+
+        {loading ? (
+          <div className="flex justify-center py-20">
+            <div className="w-8 h-8 border-4 border-white/20 border-t-white rounded-full animate-spin" />
+          </div>
+        ) : (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="space-y-6"
+          >
+            {/* User identity */}
+            <Section title="Twoja tożsamość" desc="Jak Paula ma się do Ciebie zwracać">
+              <div className="space-y-2">
+                <Label htmlFor="user_name">Imię / pseudonim</Label>
+                <Input
+                  id="user_name"
+                  value={settings.user_name}
+                  onChange={(e) => update('user_name', e.target.value)}
+                  placeholder="np. Andrzej"
+                  className="bg-white/5 border-white/10 text-white placeholder:text-white/30"
+                />
+              </div>
+            </Section>
+
+            {/* Mood preference */}
+            <Section title="Preferowany nastrój" desc="W jakim tonie Paula ma prowadzić rozmowę">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {MOODS.map((m) => (
+                  <button
+                    key={m.id}
+                    onClick={() => update('preferred_mood', m.id)}
+                    className={`p-3 rounded-xl border transition-all flex flex-col items-center gap-1 ${
+                      settings.preferred_mood === m.id
+                        ? 'border-pink-400 bg-pink-500/20 text-white'
+                        : 'border-white/10 bg-white/5 text-white/60 hover:bg-white/10'
+                    }`}
+                  >
+                    <span className="text-2xl">{m.emoji}</span>
+                    <span className="text-xs font-medium">{m.label}</span>
+                  </button>
+                ))}
+              </div>
+            </Section>
+
+            {/* Voice */}
+            <Section title="Głos Pauli" desc="Opcje syntezy mowy (TTS)">
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <Label>Odczytuj odpowiedzi głosowo</Label>
+                  <p className="text-xs text-white/40 mt-1">Paula będzie mówić swoje odpowiedzi</p>
+                </div>
+                <Switch
+                  checked={settings.tts_enabled}
+                  onCheckedChange={(v) => update('tts_enabled', v)}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Głos</Label>
+                <div className="space-y-2">
+                  {VOICES.map((v) => (
+                    <button
+                      key={v.id}
+                      onClick={() => update('tts_voice', v.id)}
+                      className={`w-full text-left p-3 rounded-xl border transition-all flex items-center gap-3 ${
+                        settings.tts_voice === v.id
+                          ? 'border-violet-400 bg-violet-500/20'
+                          : 'border-white/10 bg-white/5 hover:bg-white/10'
+                      }`}
+                    >
+                      <span className="text-2xl">{v.emoji}</span>
+                      <span className="text-sm">{v.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </Section>
+
+            {/* Video background */}
+            <Section title="Tło wideo" desc="Wideo w tle na wzór rozmowy video">
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <Label>Włącz tło wideo</Label>
+                  <p className="text-xs text-white/40 mt-1">Wyświetlaj wideo w tle rozmowy</p>
+                </div>
+                <Switch
+                  checked={settings.video_background_enabled}
+                  onCheckedChange={(v) => update('video_background_enabled', v)}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="video_url">Adres URL wideo</Label>
+                <Input
+                  id="video_url"
+                  value={settings.video_background_url}
+                  onChange={(e) => update('video_background_url', e.target.value)}
+                  placeholder="https://..."
+                  className="bg-white/5 border-white/10 text-white placeholder:text-white/30"
+                />
+                <p className="text-xs text-white/40">Wklej link do pliku wideo (mp4)</p>
+              </div>
+            </Section>
+
+            {/* API keys (informational — platform uses built-in LLM) */}
+            <Section title="Klucze API (informacyjnie)" desc="Pola konfiguracyjne dla zewnętrznych dostawców">
+              <div className="space-y-3">
+                <div className="space-y-2">
+                  <Label htmlFor="openai_key">Klucz OpenAI (opcjonalnie)</Label>
+                  <Input
+                    id="openai_key"
+                    type="password"
+                    value={settings.openai_key || ''}
+                    onChange={(e) => update('openai_key', e.target.value)}
+                    placeholder="sk-..."
+                    className="bg-white/5 border-white/10 text-white placeholder:text-white/30"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="anthropic_key">Klucz Anthropic (opcjonalnie)</Label>
+                  <Input
+                    id="anthropic_key"
+                    type="password"
+                    value={settings.anthropic_key || ''}
+                    onChange={(e) => update('anthropic_key', e.target.value)}
+                    placeholder="sk-ant-..."
+                    className="bg-white/5 border-white/10 text-white placeholder:text-white/30"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="gguf_path">Ścieżka do pliku GGUF (opcjonalnie)</Label>
+                  <Input
+                    id="gguf_path"
+                    value={settings.gguf_path || ''}
+                    onChange={(e) => update('gguf_path', e.target.value)}
+                    placeholder="/models/model.gguf"
+                    className="bg-white/5 border-white/10 text-white placeholder:text-white/30"
+                  />
+                  <p className="text-xs text-amber-400/70">
+                    Uwaga: Pliki GGUF to modele lokalne (llama.cpp). Aplikacja korzysta z wbudowanej integracji LLM platformy, więc te pola służą jedynie do przechowania konfiguracji.
+                  </p>
+                </div>
+              </div>
+            </Section>
+
+            {/* Save */}
+            <div className="flex gap-3 pt-2">
+              <Button
+                onClick={handleSave}
+                disabled={saving}
+                className="flex-1 bg-gradient-to-r from-violet-500 to-pink-500 hover:from-violet-600 hover:to-pink-600 text-white border-0"
+              >
+                <Save className="w-4 h-4" />
+                {saving ? 'Zapisywanie...' : 'Zapisz ustawienia'}
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => navigate('/PaulaAI')}
+                className="bg-white/5 border-white/10 text-white hover:bg-white/10"
+              >
+                Anuluj
+              </Button>
+            </div>
+          </motion.div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Section({ title, desc, children }) {
+  return (
+    <div className="bg-white/5 backdrop-blur rounded-2xl border border-white/10 p-5">
+      <div className="mb-4">
+        <h2 className="font-semibold text-white">{title}</h2>
+        {desc && <p className="text-xs text-white/40 mt-0.5">{desc}</p>}
+      </div>
+      {children}
+    </div>
+  );
+}

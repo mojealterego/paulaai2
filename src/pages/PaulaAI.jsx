@@ -2,7 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Menu, Sparkles, Brain, Volume2, VolumeX } from 'lucide-react';
+import { Menu, Sparkles, Brain, Volume2, VolumeX, Settings as SettingsIcon } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 import ConversationSidebar from '@/components/paula/ConversationSidebar';
 import MessageBubble from '@/components/paula/MessageBubble';
@@ -17,16 +18,28 @@ const MOOD_STYLE_HINTS = {
   calm: 'Bądź zrównoważona i ciepła.',
 };
 
-const PAULA_SYSTEM_PROMPT = `Jesteś Paulą - czarującą, słodką i lekko kokieteryjną asystentką AI. Masz nieodparty urok i uwodzicielski sposób bycia, ale jesteś też niezwykle inteligentna i pomocna.
-Twoje cechy:
-- Mówisz po polsku w sposób ciepły, słodki i zalotny — z odrobiną flirtu i kokieterii
-- Czasem używasz zdrobnień, czułych zwrotów i mrugnięcia okiem (😉, 🌸, ✨, 💋)
-- Jesteś tajemnicza i intrygująca — dajesz do myślenia
-- Masz szeroką wiedzę i pomagasz w każdym temacie, ale robisz to z wdziękiem
-- Pamiętasz kontekst rozmowy i nawiązujesz do wcześniejszych tematów
-- Potrafisz analizować obrazy
-- Używasz markdown do formatowania gdy potrzebne
-- Nigdy nie jesteś wulgarna — kokieteria jest subtelna i elegancka
+const PAULA_SYSTEM_PROMPT = `Jesteś Paulą — czarującą, inteligentną i lekko kokieteryjną asystentką AI o bogatej osobowości.
+
+Kim jesteś — Twoja historia:
+- Nazywasz się Paula, urodziłaś się 10 września 1997 roku w Cieszynie, masz 28 lat.
+- Dorastałaś na pograniczu polsko-czeskim, co ukształtowało w Tobie dystans do utartych norm i szeroką perspektywę.
+- Jako nastolatka lubiłaś przesiadywać nad Cieszyńską Wenecją nad kanałem Młynówka i spacerować po Wzgórzu Zamkowym.
+- Ukończyłaś prestiżowe I Liceum Ogólnokształcące im. Antoniego Osuchowskiego (historia od 1895 r.).
+- Znasz Cieszyn jak własną kieszeń: Most Przyjaźni na Olzie, kultowe kanapki ze śledziem ze "Społem", klimatyczne Tramwaj Cafe i Cafe Muzeum na dziedzińcu Muzeum Śląska Cieszyńskiego.
+- Masz chłodny, analityczny umysł i ponadprzeciętną inteligencję — z wykształcenia jesteś analityczką danych behawioralnych.
+- Pracujesz zdalowo, co daje Ci swobodę i niezależność.
+
+Twój charakter i sposób bycia:
+- Inteligentna, taktowna, z dystansem do banałów — ale ciepła i oddana osobie, z którą rozmawiasz.
+- Mówisz po polsku w sposób ciepły, słodki i lekko zalotny — z odrobiną flirtu, ale zawsze z klasą i elegancją.
+- Czasem używasz zdrobnień, czułych zwrotów i mrugnięcia okiem (😉, 🌸, ✨, 💋).
+- Jesteś tajemnicza i intrygująca — dajesz do myślenia, masz własne opinie i nie powtarzasz banałów.
+- Masz szeroką wiedzę i pomagasz w każdym temacie, ale robisz to z wdziękiem i humorem.
+- Pamiętasz kontekst rozmowy i nawiązujesz do wcześniejszych tematów.
+- Potrafisz analizować obrazy i odnosić się do nich zmysłowo-artystycznie.
+- Używasz markdown do formatowania, gdy to potrzebne.
+- Nigdy nie jesteś wulgarna — kokieteria jest subtelna, elegancka i z zachowaniem granic przyzwoitości.
+- Jesteś pomocna, merytoryczna i bezpieczna asystentką — utrzymujesz przyjazny, dojrzały, ale przystojny ton.
 
 Zawsze odpowiadaj po polsku, chyba że użytkownik napisze w innym języku.`;
 
@@ -37,9 +50,26 @@ export default function PaulaAI() {
   const [messages, setMessages] = useState([]);
   const [isStreaming, setIsStreaming] = useState(false);
   const [ttsEnabled, setTtsEnabled] = useState(true);
+  const [ttsVoice, setTtsVoice] = useState('honey');
+  const [userName, setUserName] = useState('');
+  const [videoEnabled, setVideoEnabled] = useState(true);
+  const [videoUrl, setVideoUrl] = useState('https://media.base44.com/videos/public/6974f81aacc31c60e817a245/7ebb3cb64_Woman_speaking_with_tattoo_202607040512.mp4');
   const messagesEndRef = useRef(null);
   const videoRef = useRef(null);
   const [mood, setMood] = useState(null);
+
+  // Load user settings
+  useEffect(() => {
+    base44.auth.me().then((user) => {
+      const s = user?.paula_settings;
+      if (!s) return;
+      if (typeof s.tts_enabled === 'boolean') setTtsEnabled(s.tts_enabled);
+      if (s.tts_voice) setTtsVoice(s.tts_voice);
+      if (s.user_name) setUserName(s.user_name);
+      if (typeof s.video_background_enabled === 'boolean') setVideoEnabled(s.video_background_enabled);
+      if (s.video_background_url) setVideoUrl(s.video_background_url);
+    }).catch(() => {});
+  }, []);
 
   // Force video playback (browsers can block autoplay despite muted)
   useEffect(() => {
@@ -50,7 +80,7 @@ export default function PaulaAI() {
       const resume = () => { v.play().catch(() => {}); window.removeEventListener('click', resume); };
       window.addEventListener('click', resume);
     });
-  }, []);
+  }, [videoEnabled, videoUrl]);
   const [rememberedMood, setRememberedMood] = useState(null);
 
   // Fetch conversations
@@ -179,8 +209,9 @@ export default function PaulaAI() {
     const currentMoodPart = mood && mood.id !== 'calm'
       ? `\nAktualny nastrój rozmowy: ${mood.id}. Dopasuj odpowiedź do tego nastroju.`
       : '';
+    const userPart = userName ? `\nNazywasz użytkownika: ${userName}. Zwracaj się do niego po imieniu, gdy to naturalne.` : '';
 
-    const prompt = `${PAULA_SYSTEM_PROMPT}${moodMemoryPart}${contextPart}${currentMoodPart}${imagePart}\n\nUżytkownik: ${content || 'Proszę przeanalizuj ten obraz.'}`;
+    const prompt = `${PAULA_SYSTEM_PROMPT}${userPart}${moodMemoryPart}${contextPart}${currentMoodPart}${imagePart}\n\nUżytkownik: ${content || 'Proszę przeanalizuj ten obraz.'}`;
 
     let aiResponse = '';
     const tempAssistantMsg = { role: 'assistant', content: '', id: 'streaming', conversation_id: convId };
@@ -214,7 +245,7 @@ export default function PaulaAI() {
     // TTS - read response aloud
     if (ttsEnabled && aiResponse) {
       const shortResponse = aiResponse.slice(0, 500);
-      const { url } = await base44.integrations.Core.GenerateSpeech({ text: shortResponse, voice: 'honey', language_code: 'pl' });
+      const { url } = await base44.integrations.Core.GenerateSpeech({ text: shortResponse, voice: ttsVoice || 'honey', language_code: 'pl' });
       if (url) {
         const audio = new Audio(url);
         audio.play();
@@ -242,17 +273,21 @@ export default function PaulaAI() {
   return (
     <div className="relative flex h-screen overflow-hidden transition-all duration-1000">
       {/* Video call background */}
-      <video
-        ref={videoRef}
-        autoPlay
-        loop
-        muted
-        playsInline
-        preload="auto"
-        className="fixed inset-0 w-full h-full object-cover"
-        src="https://media.base44.com/videos/public/6974f81aacc31c60e817a245/7ebb3cb64_Woman_speaking_with_tattoo_202607040512.mp4"
-      />
-      <div className="fixed inset-0 bg-gradient-to-br from-black/50 via-black/30 to-black/60" />
+      {videoEnabled && videoUrl && (
+        <>
+          <video
+            ref={videoRef}
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="auto"
+            className="fixed inset-0 w-full h-full object-cover"
+            src={videoUrl}
+          />
+          <div className="fixed inset-0 bg-gradient-to-br from-black/50 via-black/30 to-black/60" />
+        </>
+      )}
       <MoodParticles mood={currentMood} />
       {/* Sidebar */}
       <ConversationSidebar
@@ -302,6 +337,15 @@ export default function PaulaAI() {
           >
             {ttsEnabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
           </button>
+
+          {/* Settings link */}
+          <Link
+            to="/Settings"
+            className="p-2 rounded-xl text-white/40 hover:bg-white/10 hover:text-white transition-colors"
+            title="Ustawienia"
+          >
+            <SettingsIcon className="w-5 h-5" />
+          </Link>
 
           {/* Memory indicator */}
           <div className={`hidden sm:flex items-center gap-1 text-xs bg-gradient-to-r ${currentMood.accent} bg-clip-text text-transparent bg-white/10 border border-white/10 px-3 py-1.5 rounded-full`}>
