@@ -16,6 +16,17 @@
     },
     "last_message_preview": {
       "type": "string"
+    },
+    "mood": {
+      "type": "string",
+      "enum": [
+        "calm",
+        "flirty",
+        "intellectual",
+        "playful"
+      ],
+      "default": "calm",
+      "description": "Dominuj\u0105cy nastr\u00f3j rozmowy \u2014 u\u017cywany do zapami\u0119tywania stylu u\u017cytkownika"
     }
   },
   "required": [

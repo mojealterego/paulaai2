@@ -8,7 +8,14 @@ import ConversationSidebar from '@/components/paula/ConversationSidebar';
 import MessageBubble from '@/components/paula/MessageBubble';
 import ChatInput from '@/components/paula/ChatInput';
 import MoodParticles from '@/components/paula/MoodParticles';
-import { detectMood } from '@/lib/moodTheme';
+import { detectMood, MOODS } from '@/lib/moodTheme';
+
+const MOOD_STYLE_HINTS = {
+  flirty: 'Zauważasz, że użytkownik lubi romantyczny, zalotny ton — bądź jeszcze słodsza i bardziej kokieteryjna.',
+  intellectual: 'Zauważasz, że użytkownik ceni rzeczowy, analityczny rozmowy — bądź bardziej precyzyjna i merytoryczna, zachowując wdzięk.',
+  playful: 'Zauważasz, że użytkownik lubi żartobliwy, luźny rozmowy — bądź wesoła i lekka, używaj humoru.',
+  calm: 'Bądź zrównoważona i ciepła.',
+};
 
 const PAULA_SYSTEM_PROMPT = `Jesteś Paulą - czarującą, słodką i lekko kokieteryjną asystentką AI. Masz nieodparty urok i uwodzicielski sposób bycia, ale jesteś też niezwykle inteligentna i pomocna.
 Twoje cechy:
@@ -32,6 +39,7 @@ export default function PaulaAI() {
   const [ttsEnabled, setTtsEnabled] = useState(false);
   const messagesEndRef = useRef(null);
   const [mood, setMood] = useState(null);
+  const [rememberedMood, setRememberedMood] = useState(null);
 
   // Fetch conversations
   const { data: conversations = [] } = useQuery({
@@ -46,9 +54,27 @@ export default function PaulaAI() {
     enabled: !!activeConversationId,
   });
 
+  // Compute dominant mood across past conversations (mood memory)
+  useEffect(() => {
+    if (!conversations.length) return;
+    const counts = {};
+    conversations.forEach(c => {
+      if (c.mood && c.mood !== 'calm') {
+        counts[c.mood] = (counts[c.mood] || 0) + 1;
+      }
+    });
+    const dominant = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+    setRememberedMood(dominant ? MOODS[dominant[0]] : null);
+  }, [conversations]);
+
+  // When loading messages, restore the conversation's saved mood
   useEffect(() => {
     if (savedMessages.length > 0) {
       setMessages(savedMessages);
+      const conv = conversations.find(c => c.id === activeConversationId);
+      if (conv?.mood && MOODS[conv.mood]) {
+        setMood(MOODS[conv.mood]);
+      }
     }
   }, [savedMessages]);
 
@@ -60,6 +86,15 @@ export default function PaulaAI() {
     const detected = detectMood(messages);
     setMood(prev => prev?.id === detected.id ? prev : detected);
   }, [messages]);
+
+  // Persist mood to conversation when it changes
+  const lastSavedMoodRef = useRef(null);
+  useEffect(() => {
+    if (!activeConversationId || !mood) return;
+    if (lastSavedMoodRef.current === mood.id) return;
+    lastSavedMoodRef.current = mood.id;
+    base44.entities.Conversation.update(activeConversationId, { mood: mood.id }).catch(() => {});
+  }, [mood, activeConversationId]);
 
   // Create new conversation
   const createConversation = useMutation({
@@ -126,8 +161,14 @@ export default function PaulaAI() {
     const context = buildContext(messages);
     const contextPart = context ? `\n\nKontekst poprzedniej rozmowy:\n${context}` : '';
     const imagePart = image_url ? `\n\nUżytkownik dołączył obraz do analizy.` : '';
+    const moodMemoryPart = rememberedMood
+      ? `\n\nPamięć nastroju użytkownika: Na podstawie poprzednich rozmów ${MOOD_STYLE_HINTS[rememberedMood.id] || ''}`
+      : '';
+    const currentMoodPart = mood && mood.id !== 'calm'
+      ? `\nAktualny nastrój rozmowy: ${mood.id}. Dopasuj odpowiedź do tego nastroju.`
+      : '';
 
-    const prompt = `${PAULA_SYSTEM_PROMPT}${contextPart}${imagePart}\n\nUżytkownik: ${content || 'Proszę przeanalizuj ten obraz.'}`;
+    const prompt = `${PAULA_SYSTEM_PROMPT}${moodMemoryPart}${contextPart}${currentMoodPart}${imagePart}\n\nUżytkownik: ${content || 'Proszę przeanalizuj ten obraz.'}`;
 
     let aiResponse = '';
     const tempAssistantMsg = { role: 'assistant', content: '', id: 'streaming', conversation_id: convId };
@@ -173,10 +214,14 @@ export default function PaulaAI() {
     setActiveConversationId(null);
     setMessages([]);
     setSidebarOpen(false);
+    // Seed new conversation with the remembered mood as starting atmosphere
+    lastSavedMoodRef.current = rememberedMood?.id || null;
+    setMood(rememberedMood || MOODS.calm);
   };
 
   const handleSelectConversation = (conv) => {
     setActiveConversationId(conv.id);
+    lastSavedMoodRef.current = conv?.mood || null;
     setSidebarOpen(false);
   };
 
