@@ -240,7 +240,7 @@ export default function PaulaAI() {
   const currentMood = mood || { id: 'calm', bg: 'from-gray-950 via-slate-900 to-gray-950', accent: 'from-violet-400 to-pink-400', glow: 'shadow-violet-500/20', particle: '✨', bubbleUser: 'from-violet-500 to-pink-500', bubbleAssistant: 'bg-gray-800/60 border-gray-700/40', headerGlow: 'from-violet-500 to-pink-500', pulse: '' };
 
   return (
-    <div className={`flex h-screen bg-gradient-to-br ${currentMood.bg} overflow-hidden transition-all duration-1000`}>
+    <div className="relative flex h-screen overflow-hidden transition-all duration-1000">
       {/* Video call background */}
       <video
         ref={videoRef}
@@ -249,10 +249,10 @@ export default function PaulaAI() {
         muted
         playsInline
         preload="auto"
-        className="absolute inset-0 w-full h-full object-cover opacity-70"
-        src="https://media.base44.com/videos/public/6974f81aacc31c60e817a245/ab4e9f623_Woman_speaking_with_tattoo_202607040512.mp4"
+        className="fixed inset-0 w-full h-full object-cover"
+        src="https://media.base44.com/videos/public/6974f81aacc31c60e817a245/7ebb3cb64_Woman_speaking_with_tattoo_202607040512.mp4"
       />
-      <div className="absolute inset-0 bg-gradient-to-br from-black/40 via-black/20 to-black/40" />
+      <div className="fixed inset-0 bg-gradient-to-br from-black/50 via-black/30 to-black/60" />
       <MoodParticles mood={currentMood} />
       {/* Sidebar */}
       <ConversationSidebar
