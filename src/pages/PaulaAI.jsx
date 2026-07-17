@@ -9,6 +9,7 @@ import ConversationSidebar from '@/components/paula/ConversationSidebar';
 import MessageBubble from '@/components/paula/MessageBubble';
 import ChatInput from '@/components/paula/ChatInput';
 import MoodParticles from '@/components/paula/MoodParticles';
+import PaulaIntro from '@/components/paula/PaulaIntro';
 import { detectMood, MOODS } from '@/lib/moodTheme';
 
 const MOOD_STYLE_HINTS = {
@@ -57,6 +58,12 @@ export default function PaulaAI() {
   const messagesEndRef = useRef(null);
   const videoRef = useRef(null);
   const [mood, setMood] = useState(null);
+  const [showIntro, setShowIntro] = useState(() => !sessionStorage.getItem('paula_intro_seen'));
+
+  const dismissIntro = () => {
+    sessionStorage.setItem('paula_intro_seen', '1');
+    setShowIntro(false);
+  };
 
   // Load user settings
   useEffect(() => {
@@ -268,10 +275,13 @@ export default function PaulaAI() {
     setSidebarOpen(false);
   };
 
-  const currentMood = mood || { id: 'calm', bg: 'from-gray-950 via-slate-900 to-gray-950', accent: 'from-violet-400 to-pink-400', glow: 'shadow-violet-500/20', particle: '✨', bubbleUser: 'from-violet-500 to-pink-500', bubbleAssistant: 'bg-gray-800/60 border-gray-700/40', headerGlow: 'from-violet-500 to-pink-500', pulse: '' };
+  const currentMood = mood || MOODS.calm;
 
   return (
     <div className="relative flex h-screen overflow-hidden transition-all duration-1000">
+      <AnimatePresence>
+        {showIntro && <PaulaIntro onFinish={dismissIntro} />}
+      </AnimatePresence>
       {/* Video call background */}
       {videoEnabled && videoUrl && (
         <>

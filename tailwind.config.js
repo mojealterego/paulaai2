@@ -4,12 +4,26 @@ module.exports = {
     content: ["./index.html", "./src/**/*.{ts,tsx,js,jsx}"],
   theme: {
   	extend: {
-  		borderRadius: {
+  	fontFamily: {
+  	heading: ['Playfair Display', 'serif'],
+  	body: ['Inter', 'sans-serif'],
+  	display: ['Playfair Display', 'serif'],
+  	},
+  	borderRadius: {
   			lg: 'var(--radius)',
   			md: 'calc(var(--radius) - 2px)',
   			sm: 'calc(var(--radius) - 4px)'
   		},
   		colors: {
+  			obsidian: {
+  				DEFAULT: 'hsl(var(--obsidian))',
+  				soft: 'hsl(var(--obsidian-soft))',
+  			},
+  			gold: 'hsl(var(--gold))',
+  			burgundy: 'hsl(var(--burgundy))',
+  			royal: 'hsl(var(--royal))',
+  			bottle: 'hsl(var(--bottle))',
+  			snow: 'hsl(var(--snow))',
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',
   			card: {

@@ -74,7 +74,7 @@ export default function Settings() {
             <ArrowLeft className="w-5 h-5" />
           </Button>
           <div className="flex items-center gap-2">
-            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-violet-500 to-pink-500 flex items-center justify-center shadow-lg shadow-pink-500/30">
+            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-gold to-burgundy flex items-center justify-center shadow-lg shadow-gold/30 text-obsidian">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
@@ -117,7 +117,7 @@ export default function Settings() {
                     onClick={() => update('preferred_mood', m.id)}
                     className={`p-3 rounded-xl border transition-all flex flex-col items-center gap-1 ${
                       settings.preferred_mood === m.id
-                        ? 'border-pink-400 bg-pink-500/20 text-white'
+                        ? 'border-gold bg-gold/20 text-snow'
                         : 'border-white/10 bg-white/5 text-white/60 hover:bg-white/10'
                     }`}
                   >
@@ -149,7 +149,7 @@ export default function Settings() {
                       onClick={() => update('tts_voice', v.id)}
                       className={`w-full text-left p-3 rounded-xl border transition-all flex items-center gap-3 ${
                         settings.tts_voice === v.id
-                          ? 'border-violet-400 bg-violet-500/20'
+                          ? 'border-gold bg-gold/20'
                           : 'border-white/10 bg-white/5 hover:bg-white/10'
                       }`}
                     >
@@ -232,7 +232,7 @@ export default function Settings() {
               <Button
                 onClick={handleSave}
                 disabled={saving}
-                className="flex-1 bg-gradient-to-r from-violet-500 to-pink-500 hover:from-violet-600 hover:to-pink-600 text-white border-0"
+                className="flex-1 bg-gradient-to-r from-gold to-burgundy hover:brightness-110 text-obsidian border-0"
               >
                 <Save className="w-4 h-4" />
                 {saving ? 'Zapisywanie...' : 'Zapisz ustawienia'}

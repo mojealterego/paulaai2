@@ -15,10 +15,10 @@ const MOOD_VALUE = {
 };
 
 const MOOD_LABEL = {
-  calm: { label: 'Spokojny', emoji: '🌙', color: '#a78bfa' },
-  playful: { label: 'Zabawowy', emoji: '🎉', color: '#c084fc' },
-  intellectual: { label: 'Analityczny', emoji: '🧠', color: '#60a5fa' },
-  flirty: { label: 'Zalotny', emoji: '💋', color: '#f472b6' },
+  calm: { label: 'Spokojny', emoji: '🌙', color: '#D4AF37' },
+  playful: { label: 'Zabawowy', emoji: '🎉', color: '#2E9E78' },
+  intellectual: { label: 'Analityczny', emoji: '🧠', color: '#4169E1' },
+  flirty: { label: 'Zalotny', emoji: '💋', color: '#B11226' },
 };
 
 const DAY_COUNT = 14;
@@ -99,8 +99,8 @@ export default function MoodChart() {
                 <AreaChart data={chartData} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
                   <defs>
                     <linearGradient id="moodGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#f472b6" stopOpacity={0.6} />
-                      <stop offset="100%" stopColor="#a78bfa" stopOpacity={0.1} />
+                      <stop offset="0%" stopColor="#D4AF37" stopOpacity={0.6} />
+                      <stop offset="100%" stopColor="#800020" stopOpacity={0.1} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
@@ -138,11 +138,11 @@ export default function MoodChart() {
                   <Area
                     type="monotone"
                     dataKey="mood"
-                    stroke="#f472b6"
+                    stroke="#D4AF37"
                     strokeWidth={2}
                     fill="url(#moodGradient)"
                     connectNulls
-                    dot={{ r: 3, fill: '#f472b6', strokeWidth: 0 }}
+                    dot={{ r: 3, fill: '#D4AF37', strokeWidth: 0 }}
                     activeDot={{ r: 5 }}
                   />
                 </AreaChart>
