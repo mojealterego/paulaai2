@@ -13,10 +13,10 @@ export default function MessageBubble({ message, isStreaming }) {
       className={`flex gap-3 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}
     >
       {/* Avatar */}
-      <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
+      <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold backdrop-blur-md border ${
         isUser
-          ? 'bg-violet-500 text-white'
-          : 'bg-gradient-to-br from-pink-500 to-violet-600 text-white'
+          ? 'bg-gold/30 text-snow border-gold/50'
+          : 'bg-burgundy/30 text-snow border-gold/50'
       }`}>
         {isUser ? <User className="w-4 h-4" /> : '✨'}
       </div>
@@ -34,20 +34,18 @@ export default function MessageBubble({ message, isStreaming }) {
 
         {/* Text */}
         {message.content && (
-          <div className={`px-4 py-3 rounded-2xl text-sm leading-relaxed ${
-            isUser
-              ? 'bg-violet-500 text-white rounded-tr-md'
-              : 'bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 rounded-tl-md shadow-sm border border-gray-100 dark:border-gray-700'
+          <div className={`px-4 py-3 rounded-2xl text-sm leading-relaxed backdrop-blur-md bg-black/20 border border-white/15 text-snow shadow-lg ${
+            isUser ? 'rounded-tr-md' : 'rounded-tl-md'
           }`}>
             {isUser ? (
               <p>{message.content}</p>
             ) : (
-              <ReactMarkdown className="prose prose-sm dark:prose-invert max-w-none">
+              <ReactMarkdown className="prose prose-sm dark:prose-invert max-w-none text-snow [&_a]:text-gold [&_code]:text-gold [&_strong]:text-gold">
                 {message.content}
               </ReactMarkdown>
             )}
             {isStreaming && (
-              <span className="inline-block w-2 h-4 bg-violet-400 animate-pulse ml-1" />
+              <span className="inline-block w-2 h-4 bg-gold animate-pulse ml-1 align-middle" />
             )}
           </div>
         )}
