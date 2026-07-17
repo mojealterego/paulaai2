@@ -224,13 +224,25 @@ export default function PaulaAI() {
     const tempAssistantMsg = { role: 'assistant', content: '', id: 'streaming', conversation_id: convId };
     setMessages(prev => [...prev, tempAssistantMsg]);
 
-    const result = await base44.integrations.Core.InvokeLLM({
-      prompt,
-      file_urls: image_url ? [image_url] : undefined,
-      model: image_url ? 'gpt_5_4' : 'automatic',
-    });
+    try {
+      const result = await base44.integrations.Core.InvokeLLM({
+        prompt,
+        file_urls: image_url ? [image_url] : undefined,
+        model: image_url ? 'gpt_5_4' : 'automatic',
+      });
 
-    aiResponse = typeof result === 'string' ? result : result?.response || '';
+      aiResponse = typeof result === 'string' ? result : result?.response || '';
+    } catch (err) {
+      const isLimit = String(err?.message || err).toLowerCase().includes('limit');
+      aiResponse = isLimit
+        ? 'Przepraszam 🌸 — osiągnięto miesięczny limit integracji AI w Twoim planie. Aby kontynuować rozmowę, należy uaktualnić plan w Base44. Do tej pory z przyjemnością Ci pomagałam. 💋'
+        : `Wystąpił błąd: ${err?.message || 'nieznany błąd'}. Spróbuj ponownie za chwilę.`;
+      setMessages(prev => prev.map(m =>
+        m.id === 'streaming' ? { ...m, content: aiResponse, id: `error-${Date.now()}` } : m
+      ));
+      setIsStreaming(false);
+      return;
+    }
 
     // Replace streaming message with final
     setMessages(prev => prev.map(m =>
