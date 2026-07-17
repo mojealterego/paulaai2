@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Menu, Sparkles, Brain, Volume2, VolumeX, Settings as SettingsIcon } from 'lucide-react';
+import { Menu, Sparkles, Brain, Volume2, VolumeX, Settings as SettingsIcon, Images } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import ConversationSidebar from '@/components/paula/ConversationSidebar';
@@ -337,6 +337,15 @@ export default function PaulaAI() {
           >
             {ttsEnabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
           </button>
+
+          {/* Memories link */}
+          <Link
+            to="/PaulaMemories"
+            className="p-2 rounded-xl text-white/40 hover:bg-white/10 hover:text-white transition-colors"
+            title="Nasze wspomnienia"
+          >
+            <Images className="w-5 h-5" />
+          </Link>
 
           {/* Settings link */}
           <Link
