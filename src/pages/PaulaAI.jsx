@@ -11,6 +11,7 @@ import ChatInput from '@/components/paula/ChatInput';
 import MoodParticles from '@/components/paula/MoodParticles';
 import PaulaIntro from '@/components/paula/PaulaIntro';
 import { detectMood, MOODS } from '@/lib/moodTheme';
+import { routeModel, detectMediaIntent, buildPhotoPrompt, buildVideoPrompt } from '@/lib/modelRouter';
 
 const MOOD_STYLE_HINTS = {
   flirty: 'Zauważasz, że użytkownik lubi romantyczny, zalotny ton — bądź jeszcze słodsza i bardziej kokieteryjna.',
@@ -58,6 +59,8 @@ export default function PaulaAI() {
   const messagesEndRef = useRef(null);
   const videoRef = useRef(null);
   const [mood, setMood] = useState(null);
+  const [activeModel, setActiveModel] = useState('Auto');
+  const [isSpeaking, setIsSpeaking] = useState(false);
   const [showIntro, setShowIntro] = useState(() => !sessionStorage.getItem('paula_intro_seen'));
 
   const dismissIntro = () => {
@@ -221,17 +224,41 @@ export default function PaulaAI() {
     const prompt = `${PAULA_SYSTEM_PROMPT}${userPart}${moodMemoryPart}${contextPart}${currentMoodPart}${imagePart}\n\nUżytkownik: ${content || 'Proszę przeanalizuj ten obraz.'}`;
 
     let aiResponse = '';
+    let mediaExtras = {};
     const tempAssistantMsg = { role: 'assistant', content: '', id: 'streaming', conversation_id: convId };
     setMessages(prev => [...prev, tempAssistantMsg]);
 
-    try {
-      const result = await base44.integrations.Core.InvokeLLM({
-        prompt,
-        file_urls: image_url ? [image_url] : undefined,
-        model: image_url ? 'gpt_5_4' : 'automatic',
-      });
+    const intent = detectMediaIntent(content || '');
+    const route = routeModel({ content: content || '', hasImage: !!image_url });
+    setActiveModel(intent ? (intent === 'video' ? 'Veo (wideo)' : 'Obraz AI') : route.label);
 
-      aiResponse = typeof result === 'string' ? result : result?.response || '';
+    try {
+      if (intent === 'photo') {
+        const { url } = await base44.integrations.Core.GenerateImage({
+          prompt: buildPhotoPrompt(content),
+          aspect_ratio: '3:4',
+        });
+        mediaExtras = { image_url: url };
+        aiResponse = 'Specjalnie dla Ciebie… 💋 Podoba Ci się?';
+      } else if (intent === 'video') {
+        const spoken = 'Cześć, tu Paula. Cieszę się, że jesteś ze mną.';
+        const { url } = await base44.integrations.Core.GenerateVideo({
+          prompt: buildVideoPrompt(content, spoken),
+          duration: 6,
+          aspect_ratio: '9:16',
+          generate_audio: true,
+        });
+        mediaExtras = { video_url: url };
+        aiResponse = 'Nagrałam to dla Ciebie ✨';
+      } else {
+        const result = await base44.integrations.Core.InvokeLLM({
+          prompt,
+          file_urls: image_url ? [image_url] : undefined,
+          ...(route.model ? { model: route.model } : {}),
+          ...(route.webSearch ? { add_context_from_internet: true } : {}),
+        });
+        aiResponse = typeof result === 'string' ? result : result?.response || '';
+      }
     } catch (err) {
       const isLimit = String(err?.message || err).toLowerCase().includes('limit');
       aiResponse = isLimit
@@ -246,11 +273,11 @@ export default function PaulaAI() {
 
     // Replace streaming message with final
     setMessages(prev => prev.map(m =>
-      m.id === 'streaming' ? { ...m, content: aiResponse, id: `saved-${Date.now()}` } : m
+      m.id === 'streaming' ? { ...m, content: aiResponse, ...mediaExtras, id: `saved-${Date.now()}` } : m
     ));
 
     // Save assistant message
-    await saveMessage(convId, 'assistant', aiResponse);
+    await saveMessage(convId, 'assistant', aiResponse, mediaExtras);
 
     // Update conversation
     await base44.entities.Conversation.update(convId, {
@@ -262,11 +289,14 @@ export default function PaulaAI() {
     setIsStreaming(false);
 
     // TTS - read response aloud
-    if (ttsEnabled && aiResponse) {
+    if (ttsEnabled && aiResponse && !mediaExtras.video_url) {
       const shortResponse = aiResponse.slice(0, 500);
       const { url } = await base44.integrations.Core.GenerateSpeech({ text: shortResponse, voice: ttsVoice || 'honey', language_code: 'pl' });
       if (url) {
         const audio = new Audio(url);
+        audio.onplay = () => setIsSpeaking(true);
+        audio.onended = () => setIsSpeaking(false);
+        audio.onpause = () => setIsSpeaking(false);
         audio.play();
       }
     }
@@ -339,12 +369,23 @@ export default function PaulaAI() {
               transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
               className={`w-8 h-8 rounded-full bg-gradient-to-br ${currentMood.headerGlow} flex items-center justify-center text-sm shadow-lg ${currentMood.glow}`}
             >
-              ✨
+              {isSpeaking ? (
+                <span className="flex items-end gap-0.5 h-4">
+                  {[0, 1, 2, 3].map(i => (
+                    <motion.span
+                      key={i}
+                      className="w-0.5 bg-snow rounded-full"
+                      animate={{ height: ['30%', '100%', '40%'] }}
+                      transition={{ duration: 0.4, repeat: Infinity, delay: i * 0.1 }}
+                    />
+                  ))}
+                </span>
+              ) : '✨'}
             </motion.div>
             <div>
-              <h1 className="font-bold text-white leading-none">Paula AI</h1>
+              <h1 className="font-heading text-xl font-bold text-gold leading-none tracking-wide">Paula AI</h1>
               <p className={`text-xs bg-gradient-to-r ${currentMood.accent} bg-clip-text text-transparent font-medium`}>
-                {isStreaming ? 'Pisze...' : currentMood.id === 'flirty' ? 'W zalotnym nastroju 💋' : currentMood.id === 'intellectual' ? 'W trybie analitycznym 🧠' : currentMood.id === 'playful' ? 'W zabawowym nastroju 🎉' : 'Twoja asystentka AI'}
+                {isSpeaking ? 'Mówi…' : isStreaming ? `Pisze… · ${activeModel}` : currentMood.id === 'flirty' ? 'W zalotnym nastroju 💋' : currentMood.id === 'intellectual' ? 'W trybie analitycznym 🧠' : currentMood.id === 'playful' ? 'W zabawowym nastroju 🎉' : 'Twoja asystentka AI'}
               </p>
             </div>
           </div>
@@ -411,7 +452,8 @@ export default function PaulaAI() {
                   { text: 'Napisz mi krótkie opowiadanie', icon: '📖' },
                   { text: 'Pomóż mi z planem dnia', icon: '📅' },
                   { text: 'Wyjaśnij mi coś trudnego', icon: '🧠' },
-                  { text: 'Porozmawiajmy o czymś ciekawym', icon: '💬' },
+                  { text: 'Zrób swoje zdjęcie w eleganckiej sukni', icon: '📸' },
+                  { text: 'Nagraj wideo, w którym mnie witasz', icon: '🎬' },
                 ].map((suggestion) => (
                   <motion.button
                     key={suggestion.text}

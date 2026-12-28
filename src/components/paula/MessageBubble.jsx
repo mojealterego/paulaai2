@@ -32,6 +32,15 @@ export default function MessageBubble({ message, isStreaming }) {
           />
         )}
 
+        {message.video_url && (
+          <video
+            src={message.video_url}
+            controls
+            playsInline
+            className="rounded-2xl max-w-xs max-h-96 border border-gold/40"
+          />
+        )}
+
         {/* Text */}
         {message.content && (
           <div className={`px-4 py-3 rounded-2xl text-sm leading-relaxed backdrop-blur-md bg-black/20 border border-white/15 text-snow shadow-lg ${

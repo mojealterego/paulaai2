@@ -19,6 +19,10 @@
       "type": "string",
       "description": "Opcjonalne zdj\u0119cie do\u0142\u0105czone do wiadomo\u015bci"
     },
+    "video_url": {
+      "type": "string",
+      "description": "Wideo wygenerowane przez Paul\u0119"
+    },
     "is_voice": {
       "type": "boolean",
       "default": false,
