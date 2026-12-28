@@ -7,16 +7,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import FlirtLevel from '@/components/paula/FlirtLevel';
-import { ArrowLeft, Save, Sparkles } from 'lucide-react';
+import { ArrowLeft, Save, Sparkles, AudioLines, RefreshCw } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 
-const VOICES = [
-  { id: 'honey', label: 'Honey — ciepły, miękki', emoji: '🍯' },
-  { id: 'river', label: 'River — spokojny, neutralny', emoji: '🌊' },
-  { id: 'sunny', label: 'Sunny — jasny, radosny', emoji: '☀️' },
-  { id: 'storm', label: 'Storm — formalny, stanowczy', emoji: '⛈️' },
-  { id: 'spark', label: 'Spark — energiczny, szybki', emoji: '⚡' },
-];
 
 const MOODS = [
   { id: 'calm', label: 'Spokojny', emoji: '🌙' },
@@ -42,6 +35,9 @@ export default function Settings() {
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [voiceStatus, setVoiceStatus] = useState('not_checked');
+  const [checkingVoice, setCheckingVoice] = useState(false);
+  const [voiceName, setVoiceName] = useState('');
 
   useEffect(() => {
     base44.auth.me()
@@ -147,23 +143,49 @@ export default function Settings() {
                   onCheckedChange={(v) => update('tts_enabled', v)}
                 />
               </div>
-              <div className="space-y-2">
-                <Label>Głos</Label>
-                <div className="space-y-2">
-                  {VOICES.map((v) => (
-                    <button
-                      key={v.id}
-                      onClick={() => update('tts_voice', v.id)}
-                      className={`w-full text-left p-3 rounded-xl border transition-all flex items-center gap-3 ${
-                        settings.tts_voice === v.id
-                          ? 'border-gold bg-gold/20'
-                          : 'border-white/10 bg-white/5 hover:bg-white/10'
-                      }`}
-                    >
-                      <span className="text-2xl">{v.emoji}</span>
-                      <span className="text-sm">{v.label}</span>
-                    </button>
-                  ))}
+              <div className="space-y-3 rounded-xl border border-white/10 bg-white/5 p-4">
+                <div className="flex items-center gap-2">
+                  <AudioLines className="h-5 w-5 text-primary" />
+                  <Label>Własny głos Pauli — ElevenLabs</Label>
+                </div>
+                <p className="text-sm text-white/60">
+                  Klucz API i identyfikator głosu są odczytywane wyłącznie po stronie backendu.
+                  Nie wpisuj klucza do profilu użytkownika ani do repozytorium.
+                </p>
+                <div className="text-xs text-white/50">
+                  W Base44 Dashboard → Secrets dodaj:
+                  <code className="mt-1 block rounded bg-black/30 p-2 text-white/80">ELEVENLABS_API_KEY</code>
+                  <code className="mt-1 block rounded bg-black/30 p-2 text-white/80">ELEVENLABS_VOICE_ID</code>
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <Button type="button" variant="outline" disabled={checkingVoice} onClick={async () => {
+                    setCheckingVoice(true);
+                    setVoiceStatus('checking');
+                    setVoiceName('');
+                    try {
+                      const { data } = await base44.functions.invoke('checkPaulaVoice', {});
+                      setVoiceStatus(data?.status || 'provider_unavailable');
+                      setVoiceName(data?.voiceName || '');
+                    } catch {
+                      setVoiceStatus('provider_unavailable');
+                    } finally {
+                      setCheckingVoice(false);
+                    }
+                  }}>
+                    <RefreshCw className={`mr-2 h-4 w-4 ${checkingVoice ? 'animate-spin' : ''}`} />
+                    {checkingVoice ? 'Sprawdzanie…' : 'Sprawdź połączenie'}
+                  </Button>
+                  <span className={`text-xs ${voiceStatus === 'connected' ? 'text-emerald-400' : voiceStatus === 'not_checked' ? 'text-white/40' : 'text-amber-400'}`}>
+                    {voiceStatus === 'connected' ? `Połączono: ${voiceName}` :
+                     voiceStatus === 'checking' ? 'Sprawdzanie integracji…' :
+                     voiceStatus === 'not_checked' ? 'Nie sprawdzono jeszcze konfiguracji' :
+                     voiceStatus === 'not_configured' ? 'Brak ELEVENLABS_API_KEY' :
+                     voiceStatus === 'voice_not_configured' ? 'Brak ELEVENLABS_VOICE_ID' :
+                     voiceStatus === 'invalid_credentials' ? 'Klucz API jest nieprawidłowy' :
+                     voiceStatus === 'voice_not_found' ? 'Nie znaleziono głosu dla podanego ID' :
+                     voiceStatus === 'rate_limited' ? 'Limit API — spróbuj później' :
+                     'Integracja niedostępna — sprawdź konfigurację i logi backendu'}
+                  </span>
                 </div>
               </div>
             </Section>
