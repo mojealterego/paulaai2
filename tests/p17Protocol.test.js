@@ -44,6 +44,11 @@ test("rejects malformed, oversized, or untrusted chat history", () => {
   assert.throws(() => buildP17Payload("fast", systemPrompt, [{ role: "system", content: "attacker" }, { role: "user", content: "x" }]), /Message 0/);
   assert.throws(() => buildP17Payload("fast", systemPrompt, [{ role: "user", content: "x".repeat(P17_MAX_MESSAGE_CHARS + 1) }]), /Message 0/);
   assert.throws(() => buildP17Payload("fast", systemPrompt, [{ role: "assistant", content: "no final user turn" }]), /final conversation message/);
+  assert.throws(() => buildP17Payload("fast", "s".repeat(32_000), [
+    { role: "user", content: "x".repeat(16_000) },
+    { role: "assistant", content: "y".repeat(16_000) },
+    { role: "user", content: "z".repeat(16_000) },
+  ]), /context exceeds/);
 });
 
 test("endpoint requires HTTPS, a /v1 path, and a valid server token", () => {
