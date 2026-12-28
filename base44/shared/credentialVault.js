@@ -171,8 +171,18 @@ async function readJsonBody(request) {
   }
 }
 
-export function createSaveElevenLabsCredentialHandler({ createClientFromRequest, secrets }) {
+export function createSaveElevenLabsCredentialHandler({
+  createClientFromRequest,
+  secrets,
+  fetchImpl = globalThis.fetch,
+  timeoutMs = 10_000,
+}) {
   if (typeof createClientFromRequest !== 'function') throw new TypeError('createClientFromRequest is required.');
+  if (typeof fetchImpl !== 'function') throw new TypeError('fetchImpl is required.');
+  if (!Number.isInteger(timeoutMs) || timeoutMs < 1000 || timeoutMs > 30_000) {
+    throw new RangeError('timeoutMs must be between 1000 and 30000.');
+  }
+
   return async function handleSaveElevenLabsCredential(request) {
     if (request.method !== 'POST') return json(405, { error: 'method_not_allowed' });
     const auth = await authenticate(createClientFromRequest, request);
@@ -203,7 +213,7 @@ export function createSaveElevenLabsCredentialHandler({ createClientFromRequest,
       );
       const current = Array.isArray(existing?.items) ? existing.items[0] : null;
       let currentKey = null;
-      if (current?.voice_id === body.voiceId) {
+      if (current?.agent_id) {
         try {
           currentKey = await decryptProviderCredential({
             record: current,
@@ -211,16 +221,44 @@ export function createSaveElevenLabsCredentialHandler({ createClientFromRequest,
             masterSecret,
           });
         } catch {
-          currentKey = null;
+          return json(503, { error: 'previous_credential_unavailable' });
         }
       }
+
+      const sameProviderConfiguration = currentKey === body.apiKey && current?.voice_id === body.voiceId;
+      if (current?.agent_id && !sameProviderConfiguration) {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          const response = await fetchImpl(
+            `https://api.elevenlabs.io/v1/convai/agents/${encodeURIComponent(current.agent_id)}`,
+            {
+              method: 'DELETE',
+              headers: { 'xi-api-key': currentKey, accept: 'application/json' },
+              signal: controller.signal,
+              redirect: 'manual',
+              cache: 'no-store',
+            },
+          );
+          if (!(response.ok || response.status === 404)) {
+            return json(response.status === 429 ? 429 : 503, { error: 'previous_agent_cleanup_failed' });
+          }
+        } catch {
+          return json(controller.signal.aborted ? 504 : 503, {
+            error: controller.signal.aborted ? 'previous_agent_cleanup_timeout' : 'previous_agent_cleanup_failed',
+          });
+        } finally {
+          clearTimeout(timeout);
+        }
+      }
+
       const record = await encryptProviderCredential({
         ownerId: auth.user.id,
         apiKey: body.apiKey,
         voiceId: body.voiceId,
         masterSecret,
       });
-      record.agent_id = currentKey === body.apiKey && typeof current?.agent_id === 'string'
+      record.agent_id = sameProviderConfiguration && typeof current?.agent_id === 'string'
         ? current.agent_id
         : null;
       if (typeof entity.upsert !== 'function') throw new Error('provider_credential_upsert_unavailable');
