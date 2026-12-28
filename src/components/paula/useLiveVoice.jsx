@@ -20,7 +20,7 @@ function appendCaption(previous, text) {
   return `${previous} ${normalized}`.trim().slice(-1500);
 }
 
-export default function useLiveVoice(conversationId) {
+export default function useLiveVoice(conversationId, voiceConsent = false) {
   const [status, setStatus] = useState('idle');
   const [error, setError] = useState('');
   const [captions, setCaptions] = useState({ user: '', assistant: '' });
@@ -77,6 +77,10 @@ export default function useLiveVoice(conversationId) {
 
   const start = useCallback(async () => {
     if (callRef.current) return;
+    if (voiceConsent !== true) {
+      setError('Najpierw włącz zgodę na przetwarzanie audio przez ElevenLabs w Ustawieniach Pauli.');
+      return;
+    }
     if (!navigator.mediaDevices?.getUserMedia) {
       setError('Ta przeglądarka nie udostępnia dostępu do mikrofonu.');
       return;
@@ -173,7 +177,7 @@ export default function useLiveVoice(conversationId) {
         await close(call);
       }
     }
-  }, [close, conversationId]);
+  }, [close, conversationId, voiceConsent]);
 
   const toggleMute = useCallback(() => {
     const conversation = callRef.current?.conversation;
