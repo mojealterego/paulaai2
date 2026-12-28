@@ -139,14 +139,19 @@ export default function Settings() {
     if (!confirmed) return;
     setDeletingVoiceKey(true);
     try {
-      await base44.functions.invoke('deleteElevenLabsCredential', {});
+      const { data } = await base44.functions.invoke('deleteElevenLabsCredential', {});
       setHasSavedVoiceKey(false);
       setVoiceStatus('key_not_configured');
       setVoiceName('');
       setRealtimeAgentReady(false);
       setElevenLabsKey('');
       setElevenLabsVoiceId('');
-      toast({ title: 'Klucz i agent ElevenLabs zostały usunięte z Paula AI.' });
+      toast({
+        title: 'Klucz ElevenLabs usunięty z Paula AI.',
+        description: data?.remoteAgentDeleted === false
+          ? 'Prywatny agent może pozostać na koncie ElevenLabs. Usuń go ręcznie w panelu dostawcy.'
+          : 'Prywatny agent został również usunięty u dostawcy.',
+      });
     } catch {
       toast({ title: 'Nie udało się usunąć klucza', variant: 'destructive' });
     } finally {
