@@ -263,9 +263,10 @@ export function createDeleteElevenLabsCredentialHandler({
 
     if (!current?.id) return json(200, { deleted: true, remoteAgentDeleted: false });
 
+    let remoteAgentDeleted = false;
     if (current.agent_id) {
       const masterSecret = getSecret(secrets, 'PAULA_CREDENTIAL_ENCRYPTION_KEY');
-      let apiKey;
+      let apiKey = '';
       try {
         apiKey = await decryptProviderCredential({
           record: current,
@@ -273,37 +274,37 @@ export function createDeleteElevenLabsCredentialHandler({
           masterSecret,
         });
       } catch {
-        return json(503, { error: 'credential_decryption_failed' });
+        apiKey = '';
       }
 
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), timeoutMs);
-      try {
-        const response = await fetchImpl(
-          `https://api.elevenlabs.io/v1/convai/agents/${encodeURIComponent(current.agent_id)}`,
-          {
-            method: 'DELETE',
-            headers: { 'xi-api-key': apiKey, accept: 'application/json' },
-            signal: controller.signal,
-            redirect: 'manual',
-            cache: 'no-store',
-          },
-        );
-        if (!(response.ok || response.status === 404)) {
-          return json(response.status === 429 ? 429 : 503, { error: 'remote_agent_delete_failed' });
+      if (apiKey) {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          const response = await fetchImpl(
+            `https://api.elevenlabs.io/v1/convai/agents/${encodeURIComponent(current.agent_id)}`,
+            {
+              method: 'DELETE',
+              headers: { 'xi-api-key': apiKey, accept: 'application/json' },
+              signal: controller.signal,
+              redirect: 'manual',
+              cache: 'no-store',
+            },
+          );
+          remoteAgentDeleted = response.ok || response.status === 404;
+        } catch {
+          remoteAgentDeleted = false;
+        } finally {
+          clearTimeout(timeout);
         }
-      } catch {
-        return json(controller.signal.aborted ? 504 : 503, {
-          error: controller.signal.aborted ? 'remote_agent_delete_timeout' : 'remote_agent_delete_failed',
-        });
-      } finally {
-        clearTimeout(timeout);
       }
     }
 
     try {
+      // Removing the local credential must remain possible if the remote key was revoked
+      // or the provider is offline. In that case the user may remove the orphan agent in ElevenLabs.
       await entity.delete(current.id);
-      return json(200, { deleted: true, remoteAgentDeleted: Boolean(current.agent_id) });
+      return json(200, { deleted: true, remoteAgentDeleted });
     } catch {
       return json(503, { error: 'credential_delete_failed' });
     }
