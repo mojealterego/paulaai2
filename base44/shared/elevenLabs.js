@@ -181,8 +181,9 @@ export function createPaulaSpeechHandler({
       return json(200, { audioBase64: encodeBase64(bytes), mimeType: 'audio/mpeg' });
     } catch (error) {
       if (error instanceof RangeError) return json(502, { error: 'speech_response_too_large' });
-      return json(controller.signal.aborted ? 504 : 503, {
-        error: controller.signal.aborted ? 'speech_provider_timeout' : 'speech_provider_unavailable',
+      const timedOut = controller.signal.aborted || error?.name === 'AbortError';
+      return json(timedOut ? 504 : 503, {
+        error: timedOut ? 'speech_provider_timeout' : 'speech_provider_unavailable',
       });
     } finally {
       clearTimeout(timeout);
