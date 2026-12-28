@@ -382,6 +382,7 @@ export default function PaulaAI() {
       const isLimit = String(err?.message || err).toLowerCase().includes('limit');
       const p17Code = err?.response?.data?.error || err?.data?.error || '';
       const p17Messages = {
+        p17_consent_required: 'Aby użyć modeli NVIDIA przez P17, najpierw zaakceptuj przetwarzanie treści rozmowy w oknie zgody.',
         p17_not_configured: 'Połączenie z P17 nie jest skonfigurowane. Backend PaulaAI wymaga sekretów P17_BASE_URL i P17_API_KEY.',
         p17_rate_limited: 'Model P17 osiągnął limit zapytań. Spróbuj ponownie później.',
         p17_timeout: 'Model P17 nie odpowiedział w wyznaczonym czasie. Spróbuj ponownie.',
