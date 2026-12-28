@@ -36,12 +36,13 @@ function createHarness(options = {}) {
   const secrets = { get: (name) => secretValues[name] };
   const entity = {
     filter: async (query) => ({ items: records.filter((r) => r.owner_id === query.owner_id && r.provider === query.provider).slice(0, 1) }),
-    create: async (record) => { const created = { ...record, id: `credential-${++nextId}` }; records.push(created); return created; },
-    update: async (id, patch) => {
-      const index = records.findIndex((r) => r.id === id);
-      if (index < 0) throw new Error('not_found');
-      records[index] = { ...records[index], ...patch };
-      return records[index];
+    upsert: async (incoming, { key }) => {
+      for (const record of incoming) {
+        const index = records.findIndex((existing) => key.every((field) => existing[field] === record[field]));
+        if (index >= 0) records[index] = { ...records[index], ...record };
+        else records.push({ ...record, id: `credential-${++nextId}` });
+      }
+      return { created: 0, updated: incoming.length };
     },
     delete: async (id) => {
       const index = records.findIndex((r) => r.id === id);
