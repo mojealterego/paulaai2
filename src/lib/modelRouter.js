@@ -1,23 +1,24 @@
 // Dynamiczny routing modeli LLM oraz wykrywanie próśb o zdjęcie / wideo.
 
 export const MODELS = {
-  fast: { id: 'automatic', label: 'Auto' },
-  deep: { id: 'claude-sonnet-5', label: 'Claude Sonnet' },
-  web: { id: 'gemini_3_8_flash', label: 'Gemini Flash + Web' },
-  vision: { id: undefined, label: 'Wizja (auto)' },
+  fast: { task: 'fast', label: 'P17 · Nemotron Fast' },
+  deep: { task: 'deep', label: 'P17 · Nemotron Deep' },
+  web: { task: null, label: 'Wyszukiwanie w sieci' },
+  vision: { task: null, label: 'Analiza obrazu' },
 };
 
 const WEB_RE = /(dzisiaj|dziś|aktualn|najnowsz|wiadomości|pogod|kurs |cena |news|teraz w )/i;
 const DEEP_RE = /(przeanalizuj|analiz|kod|program|funkcj|strategi|plan |porównaj|wyjaśnij|dlaczego|napisz (esej|artyku|opowiad)|oblicz|biznes)/i;
 
-// Zwraca { model, label, webSearch }
+// Zadanie P17 jest logicznym aliasem. Konkretny model wybiera z allowlisty
+// wyłącznie funkcja backendowa — przeglądarka nie przesyła identyfikatora modelu.
 export function routeModel({ content = '', hasImage = false }) {
-  if (hasImage) return { model: MODELS.vision.id, label: MODELS.vision.label, webSearch: false };
-  if (WEB_RE.test(content)) return { model: MODELS.web.id, label: MODELS.web.label, webSearch: true };
+  if (hasImage) return { task: MODELS.vision.task, label: MODELS.vision.label, webSearch: false };
+  if (WEB_RE.test(content)) return { task: MODELS.web.task, label: MODELS.web.label, webSearch: true };
   if (content.length > 280 || DEEP_RE.test(content)) {
-    return { model: MODELS.deep.id, label: MODELS.deep.label, webSearch: false };
+    return { task: MODELS.deep.task, label: MODELS.deep.label, webSearch: false };
   }
-  return { model: MODELS.fast.id, label: MODELS.fast.label, webSearch: false };
+  return { task: MODELS.fast.task, label: MODELS.fast.label, webSearch: false };
 }
 
 const PHOTO_RE = /(\/foto|\/zdj|(wygeneruj|zrób|stwórz|pokaż|wyślij).{0,25}(zdjęci|fotk|foto|selfie))/i;
