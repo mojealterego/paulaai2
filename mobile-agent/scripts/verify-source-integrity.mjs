@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { readFile, readdir } from "node:fs/promises";
+import { join, resolve } from "node:path";
 
 const root = process.cwd();
 const paths = [
@@ -30,16 +30,34 @@ async function source(path) {
 const contents = new Map();
 for (const path of paths) contents.set(path, await source(path));
 
-for (const [path, content] of contents) {
-  if (/<PARSED(?: TEXT FOR)? PAGE:\s*\d+\s*\/\s*164>/i.test(content)) {
-    fail("PDF page marker remains in " + path);
+async function collectSourceFiles(relativeDirectory = ".") {
+  const directoryEntries = await readdir(resolve(root, relativeDirectory), { withFileTypes: true });
+  const result = [];
+  for (const entry of directoryEntries) {
+    if (entry.isDirectory()) {
+      if ([".git", ".gradle", "build", "out"].includes(entry.name)) continue;
+      result.push(...await collectSourceFiles(join(relativeDirectory, entry.name)));
+    } else if (entry.isFile() && /\.(kt|kts|rs|udl|toml|xml|properties)$/.test(entry.name)) {
+      result.push(join(relativeDirectory, entry.name));
+    }
   }
-  if (/\[span_\d+\]\((?:start|end)_span\)/.test(content)) {
-    fail("PDF span marker remains in " + path);
-  }
-  if (/UNPINNED_LOCAL|UNPINNED_PLACEHOLDER|TODO|FIXME/.test(content)) {
-    fail("Unpinned value or unresolved marker remains in " + path);
-  }
+  return result;
+}
+
+const sourceFiles = await collectSourceFiles();
+const staleMarkers = [
+  "PARSED TEXT FOR PAGE",
+  "PARSED PAGE:",
+  "[span_",
+  "UNPINNED_LOCAL",
+  "UNPINNED_" + "PLACEHOLDER",
+  "TODO",
+  "FIXME"
+];
+for (const relativePath of sourceFiles) {
+  const content = await source(relativePath);
+  const marker = staleMarkers.find(value => content.includes(value));
+  if (marker) fail("Source marker " + marker + " remains in " + relativePath);
 }
 
 const wrapperProperties = await source("gradle/wrapper/gradle-wrapper.properties");
