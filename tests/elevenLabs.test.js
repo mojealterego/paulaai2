@@ -28,7 +28,7 @@ function createHarness(options = {}) {
   const calls = [];
   const records = [];
   let nextId = 0;
-  const user = Object.hasOwn(options, 'user') ? options.user : { id: 'user-1' };
+  const user = Object.hasOwn(options, 'user') ? options.user : { id: 'user-1', paula_settings: { elevenlabs_external_processing_consent: true } };
   const secretValues = options.secretValues || {
     PAULA_CREDENTIAL_ENCRYPTION_KEY: MASTER_KEY,
     ELEVENLABS_VOICE_ID: VOICE_ID,
@@ -179,6 +179,15 @@ test('speech endpoint decrypts the saved key server-side and returns audio only'
   assert.deepEqual(responseBody, { audioBase64: 'SUQz', mimeType: 'audio/mpeg' });
   assert.equal(h.calls[0].init.headers['xi-api-key'], API_KEY);
   assert.equal(JSON.stringify(responseBody).includes(API_KEY), false);
+});
+
+test('speech endpoint refuses to send text to ElevenLabs without explicit user consent', async () => {
+  const h = createHarness({ user: { id: 'user-1', paula_settings: { elevenlabs_external_processing_consent: false } } });
+  await h.save(makeRequest({ apiKey: API_KEY, voiceId: VOICE_ID }));
+  const response = await h.speech(makeRequest({ text: 'Poufna odpowiedź.' }));
+  assert.equal(response.status, 403);
+  assert.deepEqual(await response.json(), { error: 'elevenlabs_consent_required' });
+  assert.equal(h.calls.length, 0);
 });
 
 test('speech endpoint refuses to call ElevenLabs when key or voice ID is missing', async () => {
