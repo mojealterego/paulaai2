@@ -130,28 +130,73 @@ The App MCP connection is separate from the Base44 platform developer MCP and fr
 
 Run tests with `npm test`. The P17 status handler tests use fake readiness/model responses and never contact NVIDIA.
 
-## Własny głos Pauli przez ElevenLabs
+## Własny głos i awatar Pauli przez ElevenLabs
 
-Klucz API ElevenLabs wprowadza się w samej aplikacji: **Ustawienia → Głos Pauli → Klucz API ElevenLabs → Zapisz klucz API**. Frontend przekazuje go wyłącznie do uwierzytelnionej funkcji `saveElevenLabsCredential`; klucz nie trafia do `paula_settings`, logów ani repozytorium.
+### Konfiguracja klucza i głosu
 
-Funkcja szyfruje klucz AES-256-GCM z unikalnym 96-bitowym nonce i wiąże go z identyfikatorem właściciela przez authenticated additional data. Zaszyfrowany rekord jest zapisywany w encji `ProviderCredential`. Odczyt i deszyfrowanie odbywa się wyłącznie w funkcjach backendowych. Upsert jest ograniczony do jednego rekordu `owner_id + provider`.
+W aplikacji otwórz **Ustawienia → Głos Pauli** i wprowadź:
+- klucz API ElevenLabs;
+- Voice ID głosu Pauli utworzonego w workspace ElevenLabs;
+- osobną zgodę na przekazywanie tekstu do TTS oraz audio/transkrypcji do rozmowy realtime.
 
-Przed użyciem formularza administrator musi jednorazowo dodać w **Base44 Dashboard → Secrets**:
-- `PAULA_CREDENTIAL_ENCRYPTION_KEY` — losowy sekret o długości co najmniej 32 znaków. Wygeneruj go poleceniem `openssl rand -base64 32`. Utrata lub zmiana tego sekretu bez migracji oznacza utratę możliwości odszyfrowania zapisanych kluczy.
-- `ELEVENLABS_VOICE_ID` — identyfikator autoryzowanego głosu Pauli.
+Klucz jest przesyłany tylko do uwierzytelnionej funkcji backendowej, szyfrowany AES-256-GCM z unikalnym 96-bitowym nonce i wiązany z identyfikatorem właściciela przez authenticated additional data. W encji `ProviderCredential` przechowywany jest szyfrogram, Voice ID i identyfikator prywatnego agenta; nie ma endpointu zwracającego klucz do przeglądarki. Dane są przypisane do konta użytkownika.
 
-Nie dodawaj `ELEVENLABS_API_KEY` do Base44 Secrets. Każdy użytkownik zapisuje własny klucz w formularzu aplikacji.
+Administrator musi jednorazowo dodać w **Base44 Dashboard → Secrets**:
+- `PAULA_CREDENTIAL_ENCRYPTION_KEY` — losowy sekret o długości co najmniej 32 znaków. Wygeneruj go poleceniem `openssl rand -base64 32`. Zachowaj kopię zapasową. Utrata lub zmiana sekretu bez migracji uniemożliwi odszyfrowanie zapisanych kluczy.
 
-Funkcje Base44:
-- `saveElevenLabsCredential` — waliduje, szyfruje i zapisuje klucz;
-- `deleteElevenLabsCredential` — usuwa zapisany klucz użytkownika;
-- `checkPaulaVoice` — sprawdza połączenie i dostępność wskazanego głosu;
-- `generatePaulaSpeech` — generuje MP3 po stronie serwera.
+Nie dodawaj `ELEVENLABS_API_KEY` ani `ELEVENLABS_VOICE_ID` do Base44 Secrets. Użytkownik podaje obie wartości w swoim formularzu.
 
-Po konfiguracji opublikuj aplikację i funkcje, następnie otwórz **Ustawienia → Głos Pauli** i sprawdź połączenie. Formularz czyści pole po udanym zapisie; nie ma endpointu odczytującego klucz z powrotem.
+### Text-to-Speech
 
-Zakres bieżący: własny głos jest wykorzystywany przez TTS odpowiedzi tekstowych. Rozmowa realtime nadal korzysta z osobnego Base44 Live Sessions; podłączenie tego samego głosu do rozmowy realtime pozostaje osobnym zadaniem.
+`generatePaulaSpeech` odczytuje klucz i Voice ID z zaszyfrowanego rekordu użytkownika, generuje polskie MP3 po stronie serwera i zwraca wyłącznie dane audio. Wymaga:
+- uwierzytelnionego użytkownika;
+- zapisanej konfiguracji ElevenLabs;
+- `elevenlabs_external_processing_consent === true`.
 
+### Rozmowa realtime
+
+Tor live voice używa `@elevenlabs/client` w wersji przypiętej do `1.45.0` i WebRTC:
+1. `startPaulaRealtimeSession` sprawdza uwierzytelnienie, osobną zgodę ElevenLabs i właściciela rozmowy;
+2. backend odczytuje klucz/Voice ID z zaszyfrowanego rekordu;
+3. jeśli agent użytkownika jeszcze nie istnieje, backend tworzy prywatnego agenta z jego Voice ID i zapisuje `agent_id`;
+4. backend pobiera krótkotrwały conversation token;
+5. przeglądarka używa tokenu przez SDK, bez otrzymywania klucza API;
+6. `endPaulaRealtimeSession` usuwa rekord sesji po sprawdzeniu właściciela.
+
+Agent realtime działa na konfiguracji LLM ElevenLabs ustawionej w `buildPaulaAgentPayload` (obecnie `gpt-4o-mini`). To odrębny tor od tekstowego P17/NVIDIA; nie deklaruj, że rozmowa realtime korzysta z P17.
+
+### Usuwanie danych
+
+Funkcja `deleteElevenLabsCredential` próbuje usunąć prywatnego agenta ElevenLabs użytkownika, a następnie usuwa zaszyfrowany klucz i konfigurację z Paula AI. Nie unieważnia to samego klucza API u dostawcy. Jeśli provider odrzuci żądanie usunięcia agenta, lokalny rekord pozostaje, aby nie porzucić identyfikatora agenta i możliwości ponowienia.
+
+### Awatar
+
+**Ustawienia → Awatar Pauli** umożliwia wgranie:
+- portretu JPG/PNG/WebP do 8 MB;
+- klipu MP4 do 25 MB.
+
+Adresy mediów zapisywane są w `paula_settings` użytkownika. LiveVoice wyświetla portret i klip jako warstwę wizualną. Wgranie plików nie klonuje głosu ani nie tworzy automatycznie lip-syncu; klip odtwarza się jako wizualny awatar.
+
+### Zgoda i prywatność
+
+Przełącznik ElevenLabs jest odrębny od zgody P17. Bez zgody backend blokuje zarówno TTS, jak i tworzenie sesji realtime przed wysłaniem tekstu/audio do ElevenLabs. Wycofanie zgody blokuje kolejne wywołania. Historia rozmowy, jeśli dołączana, jest ograniczona do 10 ostatnich wiadomości user/assistant, oczyszczana z znaków kontrolnych i wysyłana jako kontekst, nie jako instrukcja systemowa.
+
+### Funkcje Base44
+
+- `saveElevenLabsCredential` — waliduje, szyfruje i zapisuje per-user key + Voice ID;
+- `deleteElevenLabsCredential` — sprząta prywatnego agenta i usuwa zapisany credential;
+- `checkPaulaVoice` — sprawdza klucz/Voice ID i raportuje, czy prywatny agent jest już utworzony;
+- `generatePaulaSpeech` — TTS;
+- `startPaulaRealtimeSession` — prywatny agent + krótkotrwały token WebRTC;
+- `endPaulaRealtimeSession` — owner-scoped cleanup.
+
+### Weryfikacja i ograniczenia
+
+- Testy modułów: `tests/elevenLabs.test.js`, `tests/elevenLabsRealtime.test.js`, `tests/voiceSessions.test.js`.
+- Testy korzystają z lokalnych, deterministycznych adapterów i nie wymagają prawdziwego klucza ElevenLabs.
+- `package.json` zawiera `@elevenlabs/client@1.45.0`. `package-lock.json` wymaga synchronizacji poleceniem `npm install --package-lock-only` w środowisku z dostępem do npm registry, a następnie pełnego `npm ci`.
+- Do chwili publikacji funkcji Base44 i skonfigurowania `PAULA_CREDENTIAL_ENCRYPTION_KEY` backend nie jest gotowy do użycia w produkcji.
+- Tworzenie/klonowanie docelowego głosu wymaga dodania go do workspace ElevenLabs oraz praw i zgody do użycia próbki. Sama konfiguracja Voice ID nie tworzy klonu.
 
 ## NewGPT Mobile Agent — punkt 4.12
 
