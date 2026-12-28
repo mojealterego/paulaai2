@@ -23,6 +23,7 @@ const DEFAULT_SETTINGS = {
   preferred_mood: 'calm',
   flirt_level: 'subtle',
   tts_enabled: true,
+  elevenlabs_external_processing_consent: false,
   tts_voice: 'honey',
   paula_avatar_url: '',
   paula_avatar_video_url: '',
@@ -270,6 +271,21 @@ export default function Settings() {
                   checked={settings.tts_enabled}
                   onCheckedChange={(v) => update('tts_enabled', v)}
                 />
+              </div>
+              <div className="mb-4 rounded-lg border border-white/10 bg-black/20 p-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <Label htmlFor="elevenlabs_consent">Zgoda na przetwarzanie przez ElevenLabs</Label>
+                    <p className="mt-1 text-xs text-white/50">
+                      Zgadzam się na przekazywanie ElevenLabs tekstu odpowiedzi do syntezy mowy oraz dźwięku i transkrypcji podczas rozmów realtime. To osobna zgoda, niezależna od P17. Mogę ją wyłączyć w dowolnym momencie.
+                    </p>
+                  </div>
+                  <Switch
+                    id="elevenlabs_consent"
+                    checked={settings.elevenlabs_external_processing_consent}
+                    onCheckedChange={(value) => update('elevenlabs_external_processing_consent', value)}
+                  />
+                </div>
               </div>
               <div className="space-y-4 rounded-xl border border-white/10 bg-white/5 p-4">
                 <div className="flex items-center gap-2">
