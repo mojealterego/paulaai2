@@ -219,6 +219,6 @@ mod tests {
     fn contract_hash_is_a_pinned_sha256_value() {
         assert_eq!(CONTRACT_SHA256.len(), 64);
         assert!(CONTRACT_SHA256.bytes().all(|byte| byte.is_ascii_hexdigit()));
-        assert_ne!(CONTRACT_SHA256, "UNPINNED_PLACEHOLDER_MA14");
+        assert!(CONTRACT_SHA256.bytes().any(|byte| byte != b'0'));
     }
 }
