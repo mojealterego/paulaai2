@@ -36,11 +36,9 @@ descriptors.associateBy { it.id to it.version }
 private val latestById: Map<CapabilityId, CapabilityDescriptor> =
 descriptors.groupBy { it.id }.mapValues { (_, list) -> list.maxBy { it.version } }
 init {
-require(byKey.size == descriptors.size) { "Wykryto duplikat capability id+version w
-rejestrze." }
+require(byKey.size == descriptors.size) { "Wykryto duplikat capability id+version w rejestrze." }
 }
-override fun listAll(): List<CapabilityDescriptor> = byKey.values.sortedBy { "${it.maId}:$
-{it.id.value}" }
+override fun listAll(): List<CapabilityDescriptor> = byKey.values.sortedBy { "${it.maId}:${it.id.value}" }
 override fun find(id: CapabilityId, version: String?): CapabilityDescriptor? =
 if (version == null) latestById[id] else byKey[id to version]
 companion object {
@@ -49,10 +47,8 @@ private const val EMPTY_OBJECT_SCHEMA =
         private const val PRIVILEGED_COMMAND_SCHEMA =
             """{"type":"object","required":["commandId"],"properties":{"commandId":{"type":"string","minLength":1,"maxLength":80}},"additionalProperties":false}"""
 private const val LAUNCH_APP_SCHEMA =
-"""{"type":"object","required":["packageName"],"properties":{"packageName":
-{"type":"string","minLength":3,"maxLength":128,"pattern":"^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z]
-[a-zA-Z0-9_]*)+$"}},"additionalProperties":false}"""
-private const val GENERIC_OBJECT_OUTPUT_SCHEMA =
+            """{"type":"object","required":["packageName"],"properties":{"packageName":{"type":"string","minLength":3,"maxLength":128,"pattern":"^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$"}},"additionalProperties":false}"""
+        private const val GENERIC_OBJECT_OUTPUT_SCHEMA =
 """{"type":"object","additionalProperties":true}"""
 fun defaultNewGptRegistry(
         nowEpochMs: Long,
@@ -83,8 +79,7 @@ accessLevel = level,
 inputSchemaJson = inputSchemaJson,
 outputSchemaJson = GENERIC_OBJECT_OUTPUT_SCHEMA,
 requiredPermissions = emptySet(),
-preconditions = listOf("Adapter zaimplementowany", "Testy odbiorowe $maId
-PASS", "Zgoda platformowa"),
+preconditions = listOf("Adapter zaimplementowany", "Testy odbiorowe $maId PASS", "Zgoda platformowa"),
 riskClass = risk,
 sideEffectClass = sideEffect,
 destructive = destructive,
@@ -109,8 +104,7 @@ CapabilityDescriptor(
 id = MobileAgentCapabilityIds.DEVICE_INVENTORY_READ,
 version = "1.0.0",
 title = "Odczyt inwentarza urządzenia",
-description = "Lokalny odczyt RAM, pamięci, ABI, CPU, termiki, baterii i API
-level.",
+description = "Lokalny odczyt RAM, pamięci, ABI, CPU, termiki, baterii i API level.",
 maId = "MA-00",
 accessLevel = AccessLevel.L0_READ_ONLY,
 inputSchemaJson = EMPTY_OBJECT_SCHEMA,
@@ -182,8 +176,7 @@ CapabilityDescriptor(
 id = MobileAgentCapabilityIds.APP_LAUNCHER_OPEN,
 version = "1.0.0",
 title = "Uruchomienie wskazanej aplikacji",
-description = "Jawne uruchomienie aktywności launchera dla zweryfikowanej
-nazwy pakietu.",
+description = "Jawne uruchomienie aktywności launchera dla zweryfikowanej nazwy pakietu.",
 maId = "MA-02",
 accessLevel = AccessLevel.L1_USER_VISIBLE,
 inputSchemaJson = LAUNCH_APP_SCHEMA,
@@ -208,8 +201,7 @@ evidenceRef = "SPEC-37.1-L1",
 implementationSha = implementationSha,
 allowRemoteOrigin = false
 ),
-l2l3Disabled(MobileAgentCapabilityIds.DEVOPTIONS_GUIDE, "MA-03", "Opcje
-programistyczne", "Przewodnik i walidacja stanu opcji programistycznych.",
+l2l3Disabled(MobileAgentCapabilityIds.DEVOPTIONS_GUIDE, "MA-03", "Opcje programistyczne", "Przewodnik i walidacja stanu opcji programistycznych.",
 AccessLevel.L2_PRIVILEGED, RiskClass.HIGH, SideEffectClass.NONE, false, "android-devoptions-failclosed", "executableInCurrentBuild=false — wymaga odbioru MA-03."),
 l2l3Disabled(MobileAgentCapabilityIds.ADB_SESSION_COMMAND, "MA-04",
 "Silnik ADB", "Autoryzowane polecenia ADB USB/Wireless.", AccessLevel.L2_PRIVILEGED,
@@ -218,8 +210,7 @@ RiskClass.HIGH, SideEffectClass.DESTRUCTIVE, true, "android-adb-failclosed",
 "executableInCurrentBuild=false — brak aktywnego pairing i odbioru MA-04.",
             enabled = MobileAgentCapabilityIds.ADB_SESSION_COMMAND in executablePrivilegeCapabilities,
             inputSchemaJson = PRIVILEGED_COMMAND_SCHEMA),
-l2l3Disabled(MobileAgentCapabilityIds.USB_DEVICE_FRAME, "MA-05", "Most
-USB Host", "Ramkowana komunikacja z akcesoriami USB.", AccessLevel.L2_PRIVILEGED,
+l2l3Disabled(MobileAgentCapabilityIds.USB_DEVICE_FRAME, "MA-05", "Most USB Host", "Ramkowana komunikacja z akcesoriami USB.", AccessLevel.L2_PRIVILEGED,
 RiskClass.HIGH, SideEffectClass.REVERSIBLE, false, "android-usb-failclosed",
 "executableInCurrentBuild=false — wymaga odbioru MA-05."),
 l2l3Disabled(MobileAgentCapabilityIds.ROOT_SHIZUKU_EXEC, "MA-06",
@@ -232,8 +223,7 @@ SideEffectClass.IRREVERSIBLE_SYSTEM, true, "android-privilege-failclosed",
 l2l3Disabled(MobileAgentCapabilityIds.BOOTLOADER_FIRMWARE_ANALYZE, "MA-07",
 "Analiza Bootloader/Firmware", "Weryfikacja manifestów, AVB, SHA-256 i podpisów.",
 AccessLevel.L3_SYSTEM_CRITICAL, RiskClass.CRITICAL, SideEffectClass.NONE, false,
-"android-bootloader-failclosed", "executableInCurrentBuild=false — wymaga odbioru
-MA-07."),
+"android-bootloader-failclosed", "executableInCurrentBuild=false — wymaga odbioru MA-07."),
 l2l3Disabled(MobileAgentCapabilityIds.OS_DEPLOYMENT_APPLY, "MA-08",
 "Wdrożenie OS", "Kontrolowany przepływ instalacji firmware/OS.",
 AccessLevel.L3_SYSTEM_CRITICAL, RiskClass.CRITICAL,
@@ -246,27 +236,22 @@ AccessLevel.L2_PRIVILEGED, RiskClass.HIGH, SideEffectClass.REVERSIBLE, false,
 l2l3Disabled(MobileAgentCapabilityIds.UI_ACCESSIBILITY_ACTION, "MA-10",
 "Automatyzacja UI", "Akcje przez AccessibilityService / OCR.",
 AccessLevel.L2_PRIVILEGED, RiskClass.HIGH, SideEffectClass.DESTRUCTIVE, true,
-"android-accessibility-failclosed", "executableInCurrentBuild=false — brak deklaracji
-AccessibilityService."),
+"android-accessibility-failclosed", "executableInCurrentBuild=false — brak deklaracji AccessibilityService."),
 l2l3Disabled(MobileAgentCapabilityIds.HARDWARE_SENSOR_STREAM,
 "MA-11", "Strumień sensorów", "Kontrolowany odczyt SensorManager z budżetem baterii.",
-AccessLevel.L2_PRIVILEGED, RiskClass.MEDIUM, SideEffectClass.NONE, false, "android-sensors-failclosed", "executableInCurrentBuild=false — aktywna kontrola sensorów
-wstrzymana."),
+AccessLevel.L2_PRIVILEGED, RiskClass.MEDIUM, SideEffectClass.NONE, false, "android-sensors-failclosed", "executableInCurrentBuild=false — aktywna kontrola sensorów wstrzymana."),
 l2l3Disabled(MobileAgentCapabilityIds.NETWORK_CONFIG_PROBE, "MA-12",
 "Sieć i łączność", "Diagnostyka i przepływy systemowe sieci.",
-AccessLevel.L2_PRIVILEGED, RiskClass.MEDIUM, SideEffectClass.NONE, false, "android-network-failclosed", "executableInCurrentBuild=false — aktywna konfiguracja sieci
-wstrzymana."),
+AccessLevel.L2_PRIVILEGED, RiskClass.MEDIUM, SideEffectClass.NONE, false, "android-network-failclosed", "executableInCurrentBuild=false — aktywna konfiguracja sieci wstrzymana."),
 l2l3Disabled(MobileAgentCapabilityIds.DEVSTUDIO_WORKSPACE_BUILD,
 "MA-13", "Development Studio", "Ograniczony runner buildów SDK/NDK/Rust.",
 AccessLevel.L2_PRIVILEGED, RiskClass.HIGH, SideEffectClass.DESTRUCTIVE, false,
-"android-devstudio-failclosed", "executableInCurrentBuild=false — wymaga odbioru
-MA-13."),
+"android-devstudio-failclosed", "executableInCurrentBuild=false — wymaga odbioru MA-13."),
 <PARSED TEXT FOR PAGE: 50 / 164>
 l2l3Disabled(MobileAgentCapabilityIds.OMNICORE_SERVICE_CALL, "MA-14",
 "Integracja OmniCore", "Wersjonowane kontrakty 7.1/8/17 PRO (UniFFI/Zenoh).",
 AccessLevel.L2_PRIVILEGED, RiskClass.HIGH, SideEffectClass.REVERSIBLE, false,
-"omnicore-bridge-failclosed", "executableInCurrentBuild=false — brak żywych adapterów
-OmniCore.")
+"omnicore-bridge-failclosed", "executableInCurrentBuild=false — brak żywych adapterów OmniCore.")
 )
 )
 }

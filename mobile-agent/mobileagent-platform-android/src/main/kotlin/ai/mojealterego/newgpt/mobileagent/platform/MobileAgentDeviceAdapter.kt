@@ -69,8 +69,7 @@ val executable = registry.listAll()
 .map { it.id }
 .toSet()
 <PARSED TEXT FOR PAGE: 107 / 164>
-val fpHash = CanonicalHasher.sha256Hex("${Build.MANUFACTURER}|$
-{Build.MODEL}|${Build.FINGERPRINT}")
+val fpHash = CanonicalHasher.sha256Hex("${Build.MANUFACTURER}|${Build.MODEL}|${Build.FINGERPRINT}")
 DeviceRecord(
 deviceId = deviceId,
 platform = "Android",
@@ -189,8 +188,7 @@ adapterId = adapterId
 }
 private fun handleAppLauncherOpen(canonicalArgumentsJson: String): ExecutionResult {
 val pkgName = runCatching {
-json.parseToJsonElement(canonicalArgumentsJson).jsonObject["packageName"]?.jsonPrimi
-tive?.content
+json.parseToJsonElement(canonicalArgumentsJson).jsonObject["packageName"]?.jsonPrimitive?.content
 }.getOrNull() ?: return ExecutionResult.Failed(
 ErrorCode.INVALID_ARGUMENT,
 "Brak pola packageName.",
@@ -210,8 +208,7 @@ appContext.packageManager.getLaunchIntentForPackage(pkgName)
 ?: return ExecutionResult.NeedsUserAction(
 <PARSED TEXT FOR PAGE: 110 / 164>
 errorCode = ErrorCode.UNSUPPORTED_CAPABILITY,
-userInstruction = "Aplikacja '$pkgName' nie posiada widocznej aktywności
-launchera w scoped <queries> lub nie jest zainstalowana.",
+userInstruction = "Aplikacja '$pkgName' nie posiada widocznej aktywności launchera w scoped <queries> lub nie jest zainstalowana.",
 adapterId = adapterId
 )
 launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
