@@ -9,15 +9,6 @@ function json(status, body) {
   return Response.json(body, { status });
 }
 
-function getSecret(secrets, name) {
-  try {
-    const value = secrets?.get?.(name);
-    return typeof value === 'string' ? value : '';
-  } catch {
-    return '';
-  }
-}
-
 async function authenticate(createClientFromRequest, request) {
   try {
     const base44 = createClientFromRequest(request);
@@ -119,11 +110,14 @@ async function readAudioBody(response) {
 }
 
 async function resolveConfig({ base44, userId, secrets }) {
-  const voiceId = getSecret(secrets, 'ELEVENLABS_VOICE_ID');
-  if (!/^[a-zA-Z0-9_-]{8,128}$/.test(voiceId)) return { error: 'voice_not_configured' };
   const credential = await loadElevenLabsCredential({ base44, ownerId: userId, secrets });
   if (credential.error) return credential;
-  return { apiKey: credential.apiKey, voiceId };
+  return {
+    apiKey: credential.apiKey,
+    voiceId: credential.voiceId,
+    agentId: credential.agentId,
+    credentialRecord: credential.record,
+  };
 }
 
 export function createPaulaSpeechHandler({
