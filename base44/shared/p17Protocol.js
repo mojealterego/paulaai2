@@ -3,7 +3,10 @@ export const P17_MODEL_BY_TASK = Object.freeze({
   deep: "nvidia/nemotron-3-ultra-550b-a55b",
 });
 
-export const P17_MAX_PROMPT_CHARS = 32_000;
+export const P17_MAX_SYSTEM_PROMPT_CHARS = 32_000;
+export const P17_MAX_MESSAGE_CHARS = 16_000;
+export const P17_MAX_MESSAGES = 11;
+export const P17_MAX_TOTAL_CHARS = 64_000;
 
 export function resolveP17Endpoint(baseUrl, apiKey) {
   if (typeof baseUrl !== "string" || !baseUrl.trim()) {
@@ -39,17 +42,47 @@ export function resolveP17Endpoint(baseUrl, apiKey) {
   };
 }
 
-export function buildP17Payload(task, prompt) {
+export function buildP17Payload(task, systemPrompt, messages) {
   if (!Object.hasOwn(P17_MODEL_BY_TASK, task)) {
     throw new TypeError("Unsupported P17 task.");
   }
-  if (typeof prompt !== "string" || !prompt.trim() || prompt.length > P17_MAX_PROMPT_CHARS) {
-    throw new TypeError("Prompt is empty or exceeds the configured limit.");
+  if (
+    typeof systemPrompt !== "string" ||
+    !systemPrompt.trim() ||
+    systemPrompt.length > P17_MAX_SYSTEM_PROMPT_CHARS
+  ) {
+    throw new TypeError("System prompt is empty or exceeds the configured limit.");
+  }
+  if (!Array.isArray(messages) || messages.length < 1 || messages.length > P17_MAX_MESSAGES) {
+    throw new TypeError("Message history is empty or exceeds the configured limit.");
+  }
+
+  let totalChars = systemPrompt.length;
+  const normalizedMessages = messages.map((message, index) => {
+    if (
+      !message ||
+      typeof message !== "object" ||
+      !["user", "assistant"].includes(message.role) ||
+      typeof message.content !== "string" ||
+      !message.content.trim() ||
+      message.content.length > P17_MAX_MESSAGE_CHARS
+    ) {
+      throw new TypeError(`Message ${index} is invalid.`);
+    }
+    totalChars += message.content.length;
+    return { role: message.role, content: message.content };
+  });
+
+  if (normalizedMessages[normalizedMessages.length - 1].role !== "user") {
+    throw new TypeError("The final conversation message must be from the user.");
+  }
+  if (totalChars > P17_MAX_TOTAL_CHARS) {
+    throw new TypeError("Conversation context exceeds the configured limit.");
   }
 
   return {
     model: P17_MODEL_BY_TASK[task],
-    messages: [{ role: "user", content: prompt }],
+    messages: [{ role: "system", content: systemPrompt }, ...normalizedMessages],
     max_tokens: 2048,
     stream: false,
   };
