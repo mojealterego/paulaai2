@@ -1,0 +1,16 @@
+{
+  "name": "PaulaRealtimeSession",
+  "type": "object",
+  "properties": {
+    "owner_id": { "type": "string" },
+    "conversation_id": { "type": "string" },
+    "session_id": { "type": "string" }
+  },
+  "required": ["owner_id", "conversation_id", "session_id"],
+  "rls": {
+    "create": { "owner_id": "{{user.id}}" },
+    "read": { "owner_id": "{{user.id}}" },
+    "update": { "owner_id": "{{user.id}}" },
+    "delete": { "owner_id": "{{user.id}}" }
+  }
+}
