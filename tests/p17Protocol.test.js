@@ -32,7 +32,7 @@ test("endpoint requires HTTPS, a /v1 path, and a valid server token", () => {
     "https://p17.example.net/v1/chat/completions",
   );
   assert.throws(() => resolveP17Endpoint("http://p17.example.net/v1", token), /HTTPS/);
-  assert.throws(() => resolveP17Endpoint("https://p17.example.net/api", token), /\\/v1/);
+  assert.throws(() => resolveP17Endpoint("https://p17.example.net/api", token), /v1/);
   assert.throws(() => resolveP17Endpoint("https://user:pass@p17.example.net/v1", token), /credentials/);
   assert.throws(() => resolveP17Endpoint("https://p17.example.net/v1?redirect=1", token), /query/);
   assert.throws(() => resolveP17Endpoint("https://p17.example.net/v1", "short"), /malformed/);
