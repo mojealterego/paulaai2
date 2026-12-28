@@ -78,7 +78,7 @@ async function readJsonResponse(response) {
   const contentType = (response.headers.get('content-type') || '').split(';', 1)[0].trim().toLowerCase();
   if (contentType !== 'application/json' && !contentType.endsWith('+json')) return null;
   const length = response.headers.get('content-length');
-  if (length !== null && (!/^\\d+$/.test(length) || Number(length) > MAX_PROVIDER_RESPONSE_BYTES)) return null;
+  if (length !== null && (!/^\d+$/.test(length) || Number(length) > MAX_PROVIDER_RESPONSE_BYTES)) return null;
   if (!response.body) return null;
 
   const reader = response.body.getReader();
