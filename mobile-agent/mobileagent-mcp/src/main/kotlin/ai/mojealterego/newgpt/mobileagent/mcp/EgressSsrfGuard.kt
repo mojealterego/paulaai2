@@ -29,8 +29,7 @@ return EgressCheckResult.Blocked("Nieprawidłowy URL.")
 }
 val scheme = uri.scheme?.lowercase()
 if (scheme != "https") {
-return EgressCheckResult.Blocked("Dozwolony wyłącznie schemat https
-(otrzymano: '$scheme').")
+return EgressCheckResult.Blocked("Dozwolony wyłącznie schemat https (otrzymano: '$scheme').")
 }
 if (uri.userInfo != null) {
 return EgressCheckResult.Blocked("URL z userInfo jest zabroniony.")
@@ -45,8 +44,7 @@ if (port !in allowedPorts) {
 return EgressCheckResult.Blocked("Port $port spoza dozwolonego zbioru.")
 }
 if (isLiteralLocalOrMetadataHost(host)) {
-return EgressCheckResult.Blocked("Bezpośrednie odwołanie do localhost/metadata
-jest zabronione.")
+return EgressCheckResult.Blocked("Bezpośrednie odwołanie do localhost/metadata jest zabronione.")
 }
 val resolved = runCatching { dnsResolver(host) }.getOrElse {
 return EgressCheckResult.Blocked("Błąd rozwiązywania DNS dla '$host'.")
@@ -56,16 +54,14 @@ return EgressCheckResult.Blocked("Brak rekordów DNS dla '$host'.")
 }
 for (addr in resolved) {
 if (isDisallowedIp(addr)) {
-return EgressCheckResult.Blocked("DNS zwrócił zablokowany adres prywatny/
-lokalny/metadata: ${addr.hostAddress}.")
+return EgressCheckResult.Blocked("DNS zwrócił zablokowany adres prywatny/ lokalny/metadata: ${addr.hostAddress}.")
 }
 }
 return EgressCheckResult.Allowed(uri, resolved.toList())
 }
 fun validateRedirectHop(redirectUrl: String, hopIndex: Int): EgressCheckResult {
 if (hopIndex > maxRedirects) {
-return EgressCheckResult.Blocked("Przekroczono limit przekierowań
-($maxRedirects).")
+return EgressCheckResult.Blocked("Przekroczono limit przekierowań ($maxRedirects).")
 }
 return validateUrl(redirectUrl)
 }

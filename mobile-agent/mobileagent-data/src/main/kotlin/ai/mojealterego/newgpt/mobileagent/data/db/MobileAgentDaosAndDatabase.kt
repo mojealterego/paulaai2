@@ -22,12 +22,10 @@ insertEvent(event)
 }
 @Query("SELECT * FROM operations WHERE operationId = :operationId LIMIT 1")
 suspend fun findById(operationId: String): OperationEntity?
-@Query("SELECT * FROM operations WHERE state IN (:states) ORDER BY priority
-DESC, createdAtEpochMs ASC")
+@Query("SELECT * FROM operations WHERE state IN (:states) ORDER BY priority DESC, createdAtEpochMs ASC")
 suspend fun listByStates(states: List<String>): List<OperationEntity>
 <PARSED TEXT FOR PAGE: 91 / 164>
-@Query("SELECT * FROM operations ORDER BY updatedAtEpochMs DESC
-LIMIT :limit")
+@Query("SELECT * FROM operations ORDER BY updatedAtEpochMs DESC LIMIT :limit")
 suspend fun listRecent(limit: Int): List<OperationEntity>
 @Query(
 """
@@ -162,20 +160,17 @@ return true
 }
 return false
 }
-@Query("SELECT * FROM operation_events ORDER BY timestampEpochMs DESC
-LIMIT :limit")
+@Query("SELECT * FROM operation_events ORDER BY timestampEpochMs DESC LIMIT :limit")
 suspend fun listRecentEvents(limit: Int): List<OperationEventEntity>
 <PARSED TEXT FOR PAGE: 94 / 164>
 // Retencja obejmuje metryki; operation_events i consent_audit nie są kasowane.
-@Query("DELETE FROM metrics_rollups WHERE windowEndEpochMs
-< :cutoffEpochMs")
+@Query("DELETE FROM metrics_rollups WHERE windowEndEpochMs < :cutoffEpochMs")
 suspend fun pruneOldMetrics(cutoffEpochMs: Long): Int
 }
 @Dao
 interface IdempotencyDao {
 @Query(
-"SELECT operationId FROM idempotency_ledger WHERE tenantId = :tenantId AND
-deviceId = :deviceId AND idempotencyKey = :key LIMIT 1"
+"SELECT operationId FROM idempotency_ledger WHERE tenantId = :tenantId AND deviceId = :deviceId AND idempotencyKey = :key LIMIT 1"
 )
 suspend fun findOperationId(tenantId: String, deviceId: String, key: String): String?
 @Insert(onConflict = OnConflictStrategy.IGNORE)
@@ -185,8 +180,7 @@ suspend fun insertIgnore(entity: IdempotencyLedgerEntity): Long
 interface CheckpointDao {
 @Insert(onConflict = OnConflictStrategy.REPLACE)
 suspend fun upsert(entity: CheckpointEntity)
-@Query("SELECT * FROM checkpoints WHERE operationId = :operationId ORDER BY
-revision DESC LIMIT 1")
+@Query("SELECT * FROM checkpoints WHERE operationId = :operationId ORDER BY revision DESC LIMIT 1")
 suspend fun findLatest(operationId: String): CheckpointEntity?
 }
 @Dao
@@ -233,8 +227,7 @@ companion object {
 val MIGRATION_1_TO_2_TEMPLATE = object : Migration(1, 2) {
 override fun migrate(connection: SQLiteConnection) {
 connection.execSQL(
-"CREATE INDEX IF NOT EXISTS index_operations_device_state ON
-operations(deviceId, state)"
+"CREATE INDEX IF NOT EXISTS index_operations_device_state ON operations(deviceId, state)"
 )
 }
 }

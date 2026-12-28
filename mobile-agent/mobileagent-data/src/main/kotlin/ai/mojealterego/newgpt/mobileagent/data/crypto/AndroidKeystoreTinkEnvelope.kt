@@ -53,8 +53,7 @@ return primitive
 } catch (invalidated: KeyPermanentlyInvalidatedException) {
 throw CryptoRecoveryRequiredException(
 errorCode = ErrorCode.INTEGRITY_FAILURE,
-message = "Klucz Android Keystore został unieważniony — wymagane
-RecoveryRequired.",
+message = "Klucz Android Keystore został unieważniony — wymagane RecoveryRequired.",
 cause = invalidated
 )
 } catch (sec: GeneralSecurityException) {
@@ -72,8 +71,7 @@ withContext(Dispatchers.IO) {
 try {
 getOrInitAead().encrypt(plaintext, context.toAadBytes())
 } catch (e: GeneralSecurityException) {
-throw CryptoRecoveryRequiredException(ErrorCode.INTEGRITY_FAILURE, "Błąd
-szyfrowania payloadu.", e)
+throw CryptoRecoveryRequiredException(ErrorCode.INTEGRITY_FAILURE, "Błąd szyfrowania payloadu.", e)
 }
 <PARSED TEXT FOR PAGE: 83 / 164>
 }
@@ -85,8 +83,7 @@ getOrInitAead().decrypt(ciphertext, context.toAadBytes())
 } catch (e: GeneralSecurityException) {
 throw CryptoRecoveryRequiredException(
 errorCode = ErrorCode.INTEGRITY_FAILURE,
-"Weryfikacja AEAD/AAD nie powiodła się (możliwa manipulacja rekordem lub
-utrata klucza).",
+"Weryfikacja AEAD/AAD nie powiodła się (możliwa manipulacja rekordem lub utrata klucza).",
 e
 )
 }

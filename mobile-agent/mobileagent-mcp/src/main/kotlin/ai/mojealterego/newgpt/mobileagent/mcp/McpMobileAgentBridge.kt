@@ -46,13 +46,11 @@ require(serversById.put(server.serverId, server) == null) {
 }
 <PARSED TEXT FOR PAGE: 122 / 164>
 require(server.protocolVersion == McpSpecConstants.PROTOCOL_VERSION) {
-"Nieobsługiwana wersja protokołu MCP '${server.protocolVersion}' (wymagana $
-{McpSpecConstants.PROTOCOL_VERSION})."
+"Nieobsługiwana wersja protokołu MCP '${server.protocolVersion}' (wymagana ${McpSpecConstants.PROTOCOL_VERSION})."
 }
 val seenTools = HashSet<String>()
 for (tool in server.tools) {
-require(seenTools.add(tool.toolId)) { "Zduplikowany toolId '${tool.toolId}' w
-serwerze ${server.serverId}." }
+require(seenTools.add(tool.toolId)) { "Zduplikowany toolId '${tool.toolId}' w serwerze ${server.serverId}." }
 toolIndex[server.serverId to tool.toolId] = tool
 }
 }
@@ -61,16 +59,13 @@ suspend fun handleToolCall(envelope: McpToolCallEnvelope): McpBridgeResponse {
 if (envelope.meta.protocolVersion != McpSpecConstants.PROTOCOL_VERSION) {
 return McpBridgeResponse.Rejected(
 ErrorCode.UNSUPPORTED_CAPABILITY,
-"Oczekiwano bezstanowego protokołu MCP $
-{McpSpecConstants.PROTOCOL_VERSION}."
+"Oczekiwano bezstanowego protokołu MCP ${McpSpecConstants.PROTOCOL_VERSION}."
 )
 }
 val server = serversById[envelope.serverId]
-?: return McpBridgeResponse.Rejected(ErrorCode.POLICY_DENIED, "Nieznany
-serwer MCP.")
+?: return McpBridgeResponse.Rejected(ErrorCode.POLICY_DENIED, "Nieznany serwer MCP.")
 if (!server.enabled) {
-return McpBridgeResponse.Rejected(ErrorCode.POLICY_DENIED, "Serwer MCP
-jest wyłączony.")
+return McpBridgeResponse.Rejected(ErrorCode.POLICY_DENIED, "Serwer MCP jest wyłączony.")
 }
 val guard = EgressSsrfGuard(server.allowedHosts)
 when (val check = guard.validateUrl(server.endpointUrl)) {
@@ -84,8 +79,7 @@ val tool = toolIndex[envelope.serverId to envelope.toolId]
 ?: return McpBridgeResponse.Rejected(ErrorCode.UNSUPPORTED_CAPABILITY,
 "Nieznane narzędzie MCP.")
 if (envelope.argumentsJson.encodeToByteArray().size > tool.maxPayloadBytes) {
-return McpBridgeResponse.Rejected(ErrorCode.INVALID_ARGUMENT, "Payload
-przekracza limit narzędzia.")
+return McpBridgeResponse.Rejected(ErrorCode.INVALID_ARGUMENT, "Payload przekracza limit narzędzia.")
 }
 when (val schemaCheck = schemaValidator.validate(tool.inputSchemaJson,
 envelope.argumentsJson)) {
@@ -105,8 +99,7 @@ capabilityVersion = tool.mappedCapabilityVersion,
 argumentsJson = envelope.argumentsJson,
 origin = InitiatorOrigin.REMOTE_MCP,
 principalId = PrincipalId("mcp:${server.serverId}:${envelope.meta.callerPrincipal}"),
-idempotencyKey = IdempotencyKey("mcp:${server.serverId}:$
-{envelope.idempotencyKey}"),
+idempotencyKey = IdempotencyKey("mcp:${server.serverId}:${envelope.idempotencyKey}"),
 deadlineMs = tool.timeoutMs
 )
 return when (outcome) {
@@ -144,14 +137,12 @@ val existing = taskMetaStore[taskId]
 if (existing == null && !status.isTerminal) {
 val activeCount = taskMetaStore.values.count { !it.status.isTerminal }
 require(activeCount < McpSpecConstants.MAX_ACTIVE_TASKS) {
-"Przekroczono limit aktywnych zadań MCP ($
-{McpSpecConstants.MAX_ACTIVE_TASKS})."
+"Przekroczono limit aktywnych zadań MCP (${McpSpecConstants.MAX_ACTIVE_TASKS})."
 }
 }
 require(taskMetaStore.size < McpSpecConstants.MAX_METADATA_RECORDS ||
 existing != null) {
-"Przekroczono limit rekordów metadanych MCP ($
-{McpSpecConstants.MAX_METADATA_RECORDS})."
+"Przekroczono limit rekordów metadanych MCP (${McpSpecConstants.MAX_METADATA_RECORDS})."
 }
 val safePollMs = serverPollIntervalMs.coerceAtLeast(250L)
 val meta = McpTaskRecordMetadata(
@@ -194,8 +185,7 @@ is ElicitationUserAction.Accept -> {
 if (!userAction.explicitlyConfirmedByUser) {
 return McpBridgeResponse.Rejected(
 ErrorCode.SECURITY_VIOLATION,
-"Odpowiedź elicitation nie może być syntetyzowana bez świadomego
-potwierdzenia użytkownika."
+"Odpowiedź elicitation nie może być syntetyzowana bez świadomego potwierdzenia użytkownika."
 )
 }
 when (schemaValidator.validate(request.requestedSchemaJson,
@@ -239,8 +229,7 @@ expiresAtEpochMs = clock.nowEpochMs() + ttlMs
 )
 return McpBridgeResponse.NeedsUserInputMrtr(
 continuation = continuation,
-reason = "NEEDS_USER_INPUT: pełna ścieżka MRTR retry/resume jest
-wstrzymana (sekcja 37.4 specyfikacji)."
+reason = "NEEDS_USER_INPUT: pełna ścieżka MRTR retry/resume jest wstrzymana (sekcja 37.4 specyfikacji)."
 )
 }
 private fun pruneExpiredTerminalLocked(nowEpochMs: Long) {
