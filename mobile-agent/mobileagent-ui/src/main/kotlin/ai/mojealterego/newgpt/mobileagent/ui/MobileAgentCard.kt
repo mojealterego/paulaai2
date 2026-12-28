@@ -141,8 +141,7 @@ is UiScreenState.Error -> uiState.message to uiState.errorCode.name
 is UiScreenState.Stopped -> "Zatrzymano: ${uiState.reason}" to "STOPPED"
 is UiScreenState.WaitingForConsent -> "Oczekuje na zgodę JIT użytkownika" to
 "WAITING_FOR_CONSENT"
-is UiScreenState.WaitingForDevice -> "Oczekuje na urządzenie $
-{uiState.deviceId.value}" to "WAITING_FOR_DEVICE"
+is UiScreenState.WaitingForDevice -> "Oczekuje na urządzenie ${uiState.deviceId.value}" to "WAITING_FOR_DEVICE"
 is UiScreenState.Offline -> "Offline (kolejka: ${uiState.queuedCount})" to "OFFLINE"
 is UiScreenState.Paused -> "Wstrzymano: ${uiState.reason}" to "PAUSED"
 is UiScreenState.NeedsUserReview -> "Wymaga decyzji: ${uiState.reason}" to
@@ -236,19 +235,15 @@ if (local == null) {
 Text("Brak załadowanego profilu urządzenia.", style =
 MaterialTheme.typography.bodyMedium)
 } else {
-Text("Urządzenie: ${local.manufacturer} ${local.model} (API ${local.apiLevel ?:
-"UNKNOWN"})", style = MaterialTheme.typography.bodyMedium)
+Text("Urządzenie: ${local.manufacturer} ${local.model} (API ${local.apiLevel ?: "UNKNOWN"})", style = MaterialTheme.typography.bodyMedium)
 Text(
-"RAM wolny: ${local.availableRamBytes?.let { "${it / (1024 * 1024)} MiB" } ?:
-"UNKNOWN"} • " +
-"Storage: ${local.freeStorageBytes?.let { "${it / (1024 * 1024)} MiB" } ?:
-"UNKNOWN"}",
+"RAM wolny: ${local.availableRamBytes?.let { "${it / (1024 * 1024)} MiB" } ?: "UNKNOWN"} • " +
+"Storage: ${local.freeStorageBytes?.let { "${it / (1024 * 1024)} MiB" } ?: "UNKNOWN"}",
 style = MaterialTheme.typography.bodySmall
 <PARSED TEXT FOR PAGE: 141 / 164>
 )
 Text(
-"Termika: ${local.thermalState.name} • Bateria: ${local.batteryPercent?.let
-{ "$it%" } ?: "UNKNOWN"}",
+"Termika: ${local.thermalState.name} • Bateria: ${local.batteryPercent?.let { "$it%" } ?: "UNKNOWN"}",
 style = MaterialTheme.typography.bodySmall
 )
 }
@@ -257,15 +252,13 @@ Text(
 "Opóźnienia p50/p95/p99: " +
 "${m.operationLatency.p50Ms ?: "UNKNOWN"}/" +
 "${m.operationLatency.p95Ms ?: "UNKNOWN"}/" +
-"${m.operationLatency.p99Ms ?: "UNKNOWN"} ms (n=$
-{m.operationLatency.sampleCount})",
+"${m.operationLatency.p99Ms ?: "UNKNOWN"} ms (n=${m.operationLatency.sampleCount})",
 style = MaterialTheme.typography.labelSmall,
 fontFamily = FontFamily.Monospace
 )
 }
 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-Button(onClick = onInspect, enabled = !snapshot.isGlobalStopped) { Text("Odśwież
-L0") }
+Button(onClick = onInspect, enabled = !snapshot.isGlobalStopped) { Text("Odśwież L0") }
 OutlinedButton(onClick = onReadInventoryOp, enabled = !
 snapshot.isGlobalStopped) { Text("Test L0 z paragonem") }
 }
@@ -307,8 +300,7 @@ Column(modifier = Modifier.padding(10.dp)) {
 Text("${cap.maId} • ${cap.title} (${cap.accessLevel.name})", style =
 MaterialTheme.typography.labelLarge)
 Text(
-if (cap.executableInCurrentBuild) "STATUS: WYKONALNE" else "STATUS:
-NIEDOSTĘPNE (${cap.status.name})",
+if (cap.executableInCurrentBuild) "STATUS: WYKONALNE" else "STATUS: NIEDOSTĘPNE (${cap.status.name})",
 style = MaterialTheme.typography.labelSmall
 )
 Text(cap.statusReason, style = MaterialTheme.typography.bodySmall)

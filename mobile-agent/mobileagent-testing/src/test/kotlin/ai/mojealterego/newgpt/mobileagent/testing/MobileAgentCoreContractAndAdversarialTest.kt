@@ -347,20 +347,16 @@ else -> arrayOf(InetAddress.getByName("169.254.169.254"))
 }
 }
 )
-assertIs<EgressCheckResult.Allowed>(guard.validateUrl("https://api.example.com/
-mcp"))
-assertIs<EgressCheckResult.Blocked>(guard.validateUrl("http://api.example.com/
-mcp"))
+assertIs<EgressCheckResult.Allowed>(guard.validateUrl("https://api.example.com/ mcp"))
+assertIs<EgressCheckResult.Blocked>(guard.validateUrl("http://api.example.com/ mcp"))
 assertIs<EgressCheckResult.Blocked>(guard.validateUrl("https://localhost/mcp"))
-assertIs<EgressCheckResult.Blocked>(guard.validateUrl("https://evil.example.com/
-mcp"))
+assertIs<EgressCheckResult.Blocked>(guard.validateUrl("https://evil.example.com/ mcp"))
 val rebindGuard = EgressSsrfGuard(
 allowedHosts = setOf("api.example.com"),
 dnsResolver = { arrayOf(InetAddress.getByName("10.0.0.5")) }
 )
 <PARSED TEXT FOR PAGE: 159 / 164>
-assertIs<EgressCheckResult.Blocked>(rebindGuard.validateUrl("https://
-api.example.com/mcp"))
+assertIs<EgressCheckResult.Blocked>(rebindGuard.validateUrl("https:// api.example.com/mcp"))
 }
 @Test
 fun mcpBridgeBlocksRemotePrivilegeAndEnforcesPollFencingAndMrtrFailClosed() =

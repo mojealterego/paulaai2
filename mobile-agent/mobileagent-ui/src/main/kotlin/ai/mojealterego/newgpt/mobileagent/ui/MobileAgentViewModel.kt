@@ -90,8 +90,7 @@ runtime.declineConsent(operationId, localPrincipal)
 }
 fun triggerGlobalStop() {
 viewModelScope.launch {
-runtime.triggerGlobalStop(localPrincipal, "STOP wywołany przyciskiem w
-MobileAgentCard.")
+runtime.triggerGlobalStop(localPrincipal, "STOP wywołany przyciskiem w MobileAgentCard.")
 }
 }
 fun resumeAfterStop() {

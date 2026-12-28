@@ -293,8 +293,7 @@ private val key = SecretKeySpec(ByteArray(32) { (it + 7).toByte() }, "AES")
 var keyInvalidated: Boolean = false
 override suspend fun encrypt(plaintext: ByteArray, context: EncryptionContext): ByteArray
 {
-check(!keyInvalidated) { "INTEGRITY_FAILURE: symulowane unieważnienie klucza
-Keystore." }
+check(!keyInvalidated) { "INTEGRITY_FAILURE: symulowane unieważnienie klucza Keystore." }
 val iv = ByteArray(12) { 0x11 }
 val cipher = Cipher.getInstance("AES/GCM/NoPadding")
 cipher.init(Cipher.ENCRYPT_MODE, key, GCMParameterSpec(128, iv))
@@ -303,8 +302,7 @@ return iv + cipher.doFinal(plaintext)
 }
 override suspend fun decrypt(ciphertext: ByteArray, context: EncryptionContext):
 ByteArray {
-check(!keyInvalidated) { "INTEGRITY_FAILURE: symulowane unieważnienie klucza
-Keystore." }
+check(!keyInvalidated) { "INTEGRITY_FAILURE: symulowane unieważnienie klucza Keystore." }
 val iv = ciphertext.copyOfRange(0, 12)
 <PARSED TEXT FOR PAGE: 151 / 164>
 val body = ciphertext.copyOfRange(12, ciphertext.size)
