@@ -102,8 +102,12 @@ export default async function(req: Request): Promise<Response> {
       if ((error as { status?: number })?.status === 401) return null;
       throw error;
     });
-  } catch {
-    return jsonError(401, "authentication_required");
+  } catch (error) {
+    const status = (error as { status?: number })?.status;
+    return jsonError(
+      status === 401 ? 401 : 503,
+      status === 401 ? "authentication_required" : "authentication_unavailable",
+    );
   }
   if (!user?.id) return jsonError(401, "authentication_required");
 
