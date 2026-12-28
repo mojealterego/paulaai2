@@ -221,12 +221,13 @@ export function createSaveElevenLabsCredentialHandler({
             masterSecret,
           });
         } catch {
-          return json(503, { error: 'previous_credential_unavailable' });
+          currentKey = null;
         }
       }
 
       const sameProviderConfiguration = currentKey === body.apiKey && current?.voice_id === body.voiceId;
-      if (current?.agent_id && !sameProviderConfiguration) {
+      let previousAgentDeleted = !current?.agent_id;
+      if (current?.agent_id && !sameProviderConfiguration && currentKey) {
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), timeoutMs);
         try {
@@ -240,13 +241,9 @@ export function createSaveElevenLabsCredentialHandler({
               cache: 'no-store',
             },
           );
-          if (!(response.ok || response.status === 404)) {
-            return json(response.status === 429 ? 429 : 503, { error: 'previous_agent_cleanup_failed' });
-          }
+          previousAgentDeleted = response.ok || response.status === 404;
         } catch {
-          return json(controller.signal.aborted ? 504 : 503, {
-            error: controller.signal.aborted ? 'previous_agent_cleanup_timeout' : 'previous_agent_cleanup_failed',
-          });
+          previousAgentDeleted = false;
         } finally {
           clearTimeout(timeout);
         }
@@ -263,7 +260,12 @@ export function createSaveElevenLabsCredentialHandler({
         : null;
       if (typeof entity.upsert !== 'function') throw new Error('provider_credential_upsert_unavailable');
       await entity.upsert([record], { key: ['owner_id', 'provider'] });
-      return json(200, { saved: true, provider: PROVIDER, agentReady: Boolean(record.agent_id) });
+      return json(200, {
+        saved: true,
+        provider: PROVIDER,
+        agentReady: Boolean(record.agent_id),
+        previousAgentDeleted,
+      });
     } catch {
       return json(503, { error: 'credential_save_failed' });
     }
