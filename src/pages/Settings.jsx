@@ -95,6 +95,8 @@ export default function Settings() {
   };
 
   const deleteElevenLabsKey = async () => {
+    const confirmed = window.confirm('Usunąć zapisany klucz ElevenLabs z Paula AI? Nie unieważni to klucza u dostawcy.');
+    if (!confirmed) return;
     setDeletingVoiceKey(true);
     try {
       await base44.functions.invoke('deleteElevenLabsCredential', {});
@@ -243,7 +245,7 @@ export default function Settings() {
                   <p className="mt-1">Wartość: losowy sekret o długości co najmniej 32 znaków. Wygeneruj go poleceniem <code>openssl rand -base64 32</code>.</p>
                   <code className="mt-2 block rounded bg-black/30 p-2 text-white/80">ELEVENLABS_VOICE_ID</code>
                   <p className="mt-1">Identyfikator docelowego głosu Pauli z biblioteki ElevenLabs.</p>
-                  <p className="mt-2 text-amber-300/80">Nie ustawiaj ELEVENLABS_API_KEY w Base44 Secrets — klucz dostawcy wklejasz w powyższe pole.</p>
+                  <p className="mt-2 text-amber-300/80">Nie ustawiaj ELEVENLABS_API_KEY w Base44 Secrets — klucz dostawcy wklejasz w powyższe pole. Usunięcie go z Paula AI nie unieważnia klucza w panelu ElevenLabs.</p>
                 </div>
                 <div className="text-xs" role="status" aria-live="polite">
                   {voiceStatus === 'connected' ? <span className="text-emerald-400">Połączono: {voiceName}</span> :
