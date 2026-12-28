@@ -221,6 +221,48 @@ test("non-JSON requests are rejected before provider access", async () => {
   assert.equal(harness.calls.length, 0);
 });
 
+test("content type must be exactly application/json, not an overlapping prefix", async () => {
+  const harness = makeHarness();
+  const response = await harness.handler(makeRequest(INPUT, {
+    headers: { "content-type": "application/jsonp" },
+  }));
+  assert.equal(response.status, 400);
+  assert.deepEqual(await response.json(), { error: "invalid_content_type" });
+  assert.equal(harness.calls.length, 0);
+});
+
+test("response body read remains covered by the P17 timeout", async () => {
+  const handler = createP17GatewayHandler({
+    createClientFromRequest: () => ({
+      auth: { me: async () => ({ id: "user-1" }) },
+      entities: { Conversation: { filter: async () => ({ items: [{}] }) } },
+    }),
+    secrets: { get: (name) => ({ P17_BASE_URL: BASE_URL, P17_API_KEY: TOKEN })[name] },
+    timeoutMs: 10,
+    fetchImpl: (_url, init) => Promise.resolve(new Response(new ReadableStream({
+      start(controller) {
+        init.signal.addEventListener("abort", () => controller.error(new Error("body read aborted")), { once: true });
+      },
+    }), { status: 200 })),
+  });
+  const response = await handler(makeRequest());
+  assert.equal(response.status, 504);
+  assert.deepEqual(await response.json(), { error: "p17_timeout" });
+});
+
+test("oversized P17 response bodies are rejected without forwarding content", async () => {
+  const oversized = "x".repeat(4 * 1024 * 1024 + 1);
+  const harness = makeHarness({
+    upstreamResponse: new Response(oversized, {
+      status: 200,
+      headers: { "content-length": String(oversized.length) },
+    }),
+  });
+  const response = await harness.handler(makeRequest());
+  assert.equal(response.status, 502);
+  assert.deepEqual(await response.json(), { error: "p17_invalid_upstream_response" });
+});
+
 test("upstream timeouts return 504 and do not retry", async () => {
   const handler = createP17GatewayHandler({
     createClientFromRequest: () => ({
