@@ -242,7 +242,7 @@ test("content type must be exactly application/json, not an overlapping prefix",
 test("response body read remains covered by the P17 timeout", async () => {
   const handler = createP17GatewayHandler({
     createClientFromRequest: () => ({
-      auth: { me: async () => ({ id: "user-1" }) },
+      auth: { me: async () => ({ id: "user-1", paula_settings: { p17_external_processing_consent: true } }) },
       entities: { Conversation: { filter: async () => ({ items: [{}] }) } },
     }),
     secrets: { get: (name) => ({ P17_BASE_URL: BASE_URL, P17_API_KEY: TOKEN })[name] },
@@ -274,7 +274,7 @@ test("oversized P17 response bodies are rejected without forwarding content", as
 test("upstream timeouts return 504 and do not retry", async () => {
   const handler = createP17GatewayHandler({
     createClientFromRequest: () => ({
-      auth: { me: async () => ({ id: "user-1" }) },
+      auth: { me: async () => ({ id: "user-1", paula_settings: { p17_external_processing_consent: true } }) },
       entities: { Conversation: { filter: async () => ({ items: [{}] }) } },
     }),
     secrets: { get: (name) => ({ P17_BASE_URL: BASE_URL, P17_API_KEY: TOKEN })[name] },
