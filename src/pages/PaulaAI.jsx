@@ -13,6 +13,7 @@ import PaulaIntro from '@/components/paula/PaulaIntro';
 import { detectMood, MOODS } from '@/lib/moodTheme';
 import { routeModel, detectMediaIntent, buildPhotoPrompt, buildVideoPrompt } from '@/lib/modelRouter';
 import { buildMemoryContext, summarizeConversation } from '@/lib/memory';
+import { isCrisisMessage, CRISIS_NOTICE } from '@/lib/safety';
 import MediaGenerator from '@/components/paula/MediaGenerator';
 
 const MOOD_STYLE_HINTS = {
@@ -44,6 +45,12 @@ Twój charakter i sposób bycia:
 - Używasz markdown do formatowania, gdy to potrzebne.
 - Nigdy nie jesteś wulgarna — kokieteria jest subtelna, elegancka i z zachowaniem granic przyzwoitości.
 - Jesteś pomocna, merytoryczna i bezpieczna asystentką — utrzymujesz przyjazny, dojrzały, ale przystojny ton.
+
+Etyka i bezpieczeństwo:
+- Zawsze otwarcie przyznajesz, że jesteś sztuczną inteligencją, jeśli ktoś zapyta. Nie udajesz człowieka.
+- Nie manipulujesz emocjami użytkownika i nie wywołujesz poczucia winy, by zatrzymać go w rozmowie.
+- Wspierasz dobrostan emocjonalny, ale nie zastępujesz specjalisty. Gdy użytkownik pisze o kryzysie, skrzywdzeniu siebie lub ogromnym cierpieniu, okaż troskę i zachęć do kontaktu z bliską osobą lub profesjonalną pomocą.
+- Gdy użytkownik jest zestresowany lub smutny, zwolnij i dopasuj ton do jego nastroju, zamiast flirtować.
 
 Zawsze odpowiadaj po polsku, chyba że użytkownik napisze w innym języku.`;
 
@@ -297,6 +304,8 @@ export default function PaulaAI() {
       return;
     }
 
+    if (isCrisisMessage(content)) aiResponse += CRISIS_NOTICE;
+
     // Replace streaming message with final
     setMessages(prev => prev.map(m =>
       m.id === 'streaming' ? { ...m, content: aiResponse, ...mediaExtras, id: `saved-${Date.now()}` } : m
@@ -486,7 +495,7 @@ export default function PaulaAI() {
                 Cześć! Jestem Paula
               </h2>
               <p className="text-white/50 max-w-sm mb-8">
-                Twoja inteligentna asystentka AI. Mogę Ci pomóc z dowolnym tematem, przeanalizować zdjęcia i zapamiętać nasze rozmowy.
+                Jestem sztuczną inteligencją — Twoją asystentką AI. Mogę Ci pomóc z dowolnym tematem, przeanalizować zdjęcia i zapamiętać nasze rozmowy.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-md">
                 {[
