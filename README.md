@@ -132,16 +132,22 @@ Run tests with `npm test`. The P17 status handler tests use fake readiness/model
 
 ## Własny głos Pauli przez ElevenLabs
 
-Aplikacja obsługuje serwerową integrację TTS z ElevenLabs. Klucze API nie mogą być przechowywane w `paula_settings`, kodzie frontendowym ani repozytorium.
+Klucz API ElevenLabs wprowadza się w samej aplikacji: **Ustawienia → Głos Pauli → Klucz API ElevenLabs → Zapisz klucz API**. Frontend przekazuje go wyłącznie do uwierzytelnionej funkcji `saveElevenLabsCredential`; klucz nie trafia do `paula_settings`, logów ani repozytorium.
 
-W Base44 Dashboard → Secrets skonfiguruj:
-- `ELEVENLABS_API_KEY` — klucz API workspace ElevenLabs;
-- `ELEVENLABS_VOICE_ID` — identyfikator utworzonego i autoryzowanego głosu Pauli.
+Funkcja szyfruje klucz AES-256-GCM z unikalnym 96-bitowym nonce i wiąże go z identyfikatorem właściciela przez authenticated additional data. Zaszyfrowany rekord jest zapisywany w encji `ProviderCredential`. Odczyt i deszyfrowanie odbywa się wyłącznie w funkcjach backendowych. Upsert jest ograniczony do jednego rekordu `owner_id + provider`.
 
-Następnie opublikuj funkcje Base44:
-- `checkPaulaVoice` — sprawdza połączenie i dostępność głosu;
+Przed użyciem formularza administrator musi jednorazowo dodać w **Base44 Dashboard → Secrets**:
+- `PAULA_CREDENTIAL_ENCRYPTION_KEY` — losowy sekret o długości co najmniej 32 znaków. Wygeneruj go poleceniem `openssl rand -base64 32`. Utrata lub zmiana tego sekretu bez migracji oznacza utratę możliwości odszyfrowania zapisanych kluczy.
+- `ELEVENLABS_VOICE_ID` — identyfikator autoryzowanego głosu Pauli.
+
+Nie dodawaj `ELEVENLABS_API_KEY` do Base44 Secrets. Każdy użytkownik zapisuje własny klucz w formularzu aplikacji.
+
+Funkcje Base44:
+- `saveElevenLabsCredential` — waliduje, szyfruje i zapisuje klucz;
+- `deleteElevenLabsCredential` — usuwa zapisany klucz użytkownika;
+- `checkPaulaVoice` — sprawdza połączenie i dostępność wskazanego głosu;
 - `generatePaulaSpeech` — generuje MP3 po stronie serwera.
 
-W aplikacji otwórz Ustawienia → Głos Pauli → Sprawdź połączenie. Frontend otrzymuje wyłącznie status i zakodowane audio; klucz API nigdy nie jest zwracany do klienta.
+Po konfiguracji opublikuj aplikację i funkcje, następnie otwórz **Ustawienia → Głos Pauli** i sprawdź połączenie. Formularz czyści pole po udanym zapisie; nie ma endpointu odczytującego klucz z powrotem.
 
-Aktualny zakres: własny głos jest wykorzystywany przez TTS odpowiedzi tekstowych. Rozmowa realtime nadal korzysta z osobnego Base44 Live Sessions i nie jest jeszcze połączona z ElevenLabs; nie należy traktować tego etapu jako ukończonej unifikacji głosu.
+Zakres bieżący: własny głos jest wykorzystywany przez TTS odpowiedzi tekstowych. Rozmowa realtime nadal korzysta z osobnego Base44 Live Sessions; podłączenie tego samego głosu do rozmowy realtime pozostaje osobnym zadaniem.
