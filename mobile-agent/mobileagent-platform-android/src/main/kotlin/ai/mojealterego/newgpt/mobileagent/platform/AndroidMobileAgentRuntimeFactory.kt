@@ -46,7 +46,7 @@ object AndroidMobileAgentRuntimeFactory {
         val clock = AndroidClockPort()
         val random = JvmSecureRandomPort()
         val executablePrivilegeCapabilities = setOf(
-            MobileAgentCapabilityIds.ADB_SESSION_COMMAND,
+            MobileAgentCapabilityIds.LOCAL_SHELL_COMMAND,
             MobileAgentCapabilityIds.ROOT_SHIZUKU_EXEC
         )
         val registry = StaticCapabilityRegistry.defaultNewGptRegistry(

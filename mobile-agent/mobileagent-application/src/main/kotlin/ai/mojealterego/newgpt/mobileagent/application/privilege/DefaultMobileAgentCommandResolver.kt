@@ -22,6 +22,10 @@ class DefaultMobileAgentCommandResolver : PrivilegedCommandResolver {
         val commandId = root["commandId"]?.jsonPrimitive?.content
             ?: throw IllegalArgumentException("Required commandId is missing.")
         require(commandId.length in 1..80) { "commandId length is outside allowed bounds." }
+        require(
+            request.capability.id == MobileAgentCapabilityIds.LOCAL_SHELL_COMMAND ||
+                request.capability.id == MobileAgentCapabilityIds.ROOT_SHIZUKU_EXEC
+        ) { "Command catalogue is only available to local Shell or L3 Root capability." }
         if (commandId == "root.app-data.list") {
             require(
                 request.capability.id == MobileAgentCapabilityIds.ROOT_SHIZUKU_EXEC &&

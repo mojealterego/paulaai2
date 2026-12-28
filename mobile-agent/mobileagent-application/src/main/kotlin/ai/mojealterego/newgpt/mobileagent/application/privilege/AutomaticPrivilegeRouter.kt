@@ -64,12 +64,12 @@ class AutomaticPrivilegeL2L3Adapter(
     transports: List<PrivilegeCommandTransport>,
     private val commandResolver: PrivilegedCommandResolver,
     override val capabilities: Set<CapabilityId> = setOf(
-        MobileAgentCapabilityIds.ADB_SESSION_COMMAND,
+        MobileAgentCapabilityIds.LOCAL_SHELL_COMMAND,
         MobileAgentCapabilityIds.ROOT_SHIZUKU_EXEC
     )
 ) : L2L3AdapterPort {
     override val adapterId = "android-automatic-privilege-router"
-    override val maId = "MA-04/MA-06"
+    override val maId = "MA-04-SHELL/MA-06"
     private val orderedTransports = transports.distinctBy { it.channel }.sortedBy {
         when (it.channel) {
             PrivilegeChannel.SHELL -> 0

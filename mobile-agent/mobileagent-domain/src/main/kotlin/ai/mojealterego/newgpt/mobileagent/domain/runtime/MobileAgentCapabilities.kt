@@ -16,6 +16,7 @@ val APP_LAUNCHER_OPEN = CapabilityId("app.launcher.open")
 // L2 / L3 — default-deny, executableInCurrentBuild = false
 val DEVOPTIONS_GUIDE = CapabilityId("devoptions.status.guide")
 val ADB_SESSION_COMMAND = CapabilityId("adb.session.command")
+val LOCAL_SHELL_COMMAND = CapabilityId("system.shell.read")
 val USB_DEVICE_FRAME = CapabilityId("usb.device.frame")
 val ROOT_SHIZUKU_EXEC = CapabilityId("privilege.root_or_shizuku.exec")
 val BOOTLOADER_FIRMWARE_ANALYZE = CapabilityId("bootloader.firmware.analyze")
@@ -196,6 +197,20 @@ statusChangedAtEpochMs = nowEpochMs,
 evidenceRef = "SPEC-37.1-L1",
 implementationSha = implementationSha,
 allowRemoteOrigin = false
+),
+l2l3Disabled(
+MobileAgentCapabilityIds.LOCAL_SHELL_COMMAND,
+"MA-04-SHELL",
+"Lokalny Shell (katalog read-only)",
+"Stały katalog poleceń diagnostycznych działających przez lokalny Shell; bez dowolnego tekstu skryptu.",
+AccessLevel.L2_PRIVILEGED,
+RiskClass.HIGH,
+SideEffectClass.NONE,
+false,
+"android-automatic-privilege-router",
+"Aktywny wyłącznie po konfiguracji routera i zgody JIT.",
+enabled = MobileAgentCapabilityIds.LOCAL_SHELL_COMMAND in executablePrivilegeCapabilities,
+inputSchemaJson = PRIVILEGED_COMMAND_SCHEMA
 ),
 l2l3Disabled(MobileAgentCapabilityIds.DEVOPTIONS_GUIDE, "MA-03", "Opcje programistyczne", "Przewodnik i walidacja stanu opcji programistycznych.",
 AccessLevel.L2_PRIVILEGED, RiskClass.HIGH, SideEffectClass.NONE, false, "android-devoptions-failclosed", "executableInCurrentBuild=false — wymaga odbioru MA-03."),

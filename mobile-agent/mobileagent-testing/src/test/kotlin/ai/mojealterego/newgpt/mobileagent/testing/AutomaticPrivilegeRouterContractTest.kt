@@ -88,8 +88,39 @@ class AutomaticPrivilegeRouterContractTest {
             PrivilegeTransportOutcome.Succeeded("must not run"))
         val root = FakeTransport(PrivilegeChannel.ROOT, PrivilegeProbeResult.Available,
             PrivilegeTransportOutcome.Succeeded("uid=0"))
-        val result = router(shell, root).invoke(request(MobileAgentCapabilityIds.ADB_SESSION_COMMAND, AccessLevel.L2_PRIVILEGED, false))
+        val result = router(shell, root).invoke(request(MobileAgentCapabilityIds.LOCAL_SHELL_COMMAND, AccessLevel.L2_PRIVILEGED, false))
         assertIs<ExecutionResult.Unsupported>(result)
+        assertEquals(0, root.executeCount)
+    }
+
+    @Test
+    fun adbSessionCapabilityRemainsDisabledUntilPairingTransportExists() = runTest {
+        val shell = FakeTransport(PrivilegeChannel.SHELL, PrivilegeProbeResult.Available,
+            PrivilegeTransportOutcome.Succeeded("must not run"))
+        val root = FakeTransport(PrivilegeChannel.ROOT, PrivilegeProbeResult.Available,
+            PrivilegeTransportOutcome.Succeeded("must not run"))
+        val result = AutomaticPrivilegeL2L3Adapter(listOf(shell, root), resolver).invoke(
+            request(MobileAgentCapabilityIds.ADB_SESSION_COMMAND, AccessLevel.L2_PRIVILEGED, false)
+        )
+        assertIs<ExecutionResult.Unsupported>(result)
+        assertEquals(0, shell.executeCount)
+        assertEquals(0, root.executeCount)
+    }
+
+    @Test
+    fun nonFallbackSafeCommandStopsOnShellPermissionDenial() = runTest {
+        val shell = FakeTransport(PrivilegeChannel.SHELL, PrivilegeProbeResult.Available,
+            PrivilegeTransportOutcome.PermissionDenied("permission denied"))
+        val root = FakeTransport(PrivilegeChannel.ROOT, PrivilegeProbeResult.Available,
+            PrivilegeTransportOutcome.Succeeded("must not run"))
+        val adapter = AutomaticPrivilegeL2L3Adapter(listOf(shell, root), resolver)
+        val result = adapter.invoke(request(
+            MobileAgentCapabilityIds.ROOT_SHIZUKU_EXEC,
+            AccessLevel.L3_SYSTEM_CRITICAL,
+            true
+        ))
+        assertIs<ExecutionResult.Failed>(result)
+        assertEquals(ErrorCode.PERMISSION_DENIED, (result as ExecutionResult.Failed).errorCode)
         assertEquals(0, root.executeCount)
     }
 
@@ -133,7 +164,7 @@ class AutomaticPrivilegeRouterContractTest {
     @Test
     fun defaultResolverMapsAndroidReleaseToFixedArgv() {
         val input = request(
-            MobileAgentCapabilityIds.ADB_SESSION_COMMAND,
+            MobileAgentCapabilityIds.LOCAL_SHELL_COMMAND,
             AccessLevel.L2_PRIVILEGED,
             false,
             argumentsJson = """{"commandId":"android.release"}"""
@@ -146,7 +177,7 @@ class AutomaticPrivilegeRouterContractTest {
     @Test
     fun defaultResolverRejectsUnknownCommandId() {
         val input = request(
-            MobileAgentCapabilityIds.ADB_SESSION_COMMAND,
+            MobileAgentCapabilityIds.LOCAL_SHELL_COMMAND,
             AccessLevel.L2_PRIVILEGED,
             false,
             argumentsJson = """{"commandId":"custom.shell","command":"/system/bin/sh -c id"}"""
@@ -169,7 +200,7 @@ class AutomaticPrivilegeRouterContractTest {
     @Test
     fun rootAppDataCommandRequiresL3Capability() {
         val input = request(
-            MobileAgentCapabilityIds.ADB_SESSION_COMMAND,
+            MobileAgentCapabilityIds.LOCAL_SHELL_COMMAND,
             AccessLevel.L2_PRIVILEGED,
             false,
             argumentsJson = """{"commandId":"root.app-data.list"}"""

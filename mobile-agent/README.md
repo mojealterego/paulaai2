@@ -12,7 +12,9 @@ podłączenia do istniejącej aplikacji.
 
 ## Automatyczny routing Shell -> Shizuku -> Root
 
-AutomaticPrivilegeL2L3Adapter wybiera kanał bez ręcznego wskazywania transportu:
+Dla lokalnej capability MA-04-SHELL aplikacja udostępnia wyłącznie stały katalog read-only.
+Capability ADB_SESSION_COMMAND pozostaje wyłączona do czasu implementacji rzeczywistego
+ADB pairing/Wireless debugging. AutomaticPrivilegeL2L3Adapter wybiera kanał bez ręcznego wskazywania transportu:
 Shell, następnie Shizuku, a następnie Root. Root jest dopuszczany wyłącznie dla MA-06/L3,
 gdy grant potwierdza drugą bramkę platformową.
 
@@ -33,18 +35,18 @@ Po wcześniejszym autoryzowaniu kanału wybór Root odbywa się automatycznie.
 ## Włączenie kanałów
 
 AndroidMobileAgentRuntimeFactory tworzy rejestr MA-04/MA-06, stały resolver commandId i
-DefaultAutomaticPrivilegeAdapters. MA-04/MA-06 trafiają do routera Shell -> Root; pozostałe
+DefaultAutomaticPrivilegeAdapters. MA-04-SHELL/MA-06 trafiają do routera Shell -> Shizuku -> Root; ADB_SESSION_COMMAND i pozostałe
 capability nadal korzystają z fail-closed.
 Ten sam zbiór capability należy przekazać do
 StaticCapabilityRegistry.defaultNewGptRegistry(..., executablePrivilegeCapabilities = set).
-Jeżeli kanały nie zostały skonfigurowane, MA-04/MA-06 pozostają nieaktywne i polityka
+Jeżeli kanały nie zostały skonfigurowane, MA-04-SHELL/MA-06 pozostają nieaktywne i polityka
 default-deny je odrzuca. Nie deklarujemy dostępności Root na podstawie samej obecności su.
 
 ## Testy i ograniczenia
 
 Testy kontraktowe używają transportów symulowanych — nie uruchamiają su, nie wymagają
-root ani nie modyfikują urządzenia. Testują kolejność, fallback, bramkę L3, zakaz eskalacji
-z L2, walidację programu oraz brak retry po wyniku niepewnym.
+root ani nie modyfikują urządzenia. Testują kolejność, fallback tylko dla jawnie oznaczonego read-only polecenia, bramkę L3,
+blokadę ADB bez pairing, zakaz eskalacji z lokalnego Shell do Root, walidację programu i brak retry po wyniku niepewnym.
 
 Użyj lokalnej instalacji Gradle:
     gradle :mobileagent-testing:test
