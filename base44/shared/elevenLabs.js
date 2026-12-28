@@ -135,6 +135,10 @@ export function createPaulaSpeechHandler({
     const auth = await authenticate(createClientFromRequest, request);
     if (auth.error) return auth.error;
 
+    if (auth.user.paula_settings?.elevenlabs_external_processing_consent !== true) {
+      return json(403, { error: 'elevenlabs_consent_required' });
+    }
+
     const input = await readRequest(request);
     if (input.error) return input.error;
     const config = await resolveConfig({ base44: auth.base44, userId: auth.user.id, secrets });
