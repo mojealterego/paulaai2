@@ -304,6 +304,9 @@ export function createPaulaRealtimeSessionHandler({
     if (request.method !== 'POST') return json(405, { error: 'method_not_allowed' });
     const auth = await authenticate(createClientFromRequest, request);
     if (auth.error) return auth.error;
+    if (auth.user.paula_settings?.elevenlabs_external_processing_consent !== true) {
+      return json(403, { error: 'elevenlabs_consent_required' });
+    }
 
     const parsed = await readJsonBody(request);
     if (parsed.error) return parsed.error;
