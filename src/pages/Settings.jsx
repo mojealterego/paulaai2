@@ -156,7 +156,9 @@ export default function Settings() {
         title: 'Klucz ElevenLabs usunięty z Paula AI.',
         description: data?.remoteAgentDeleted === false
           ? 'Prywatny agent może pozostać na koncie ElevenLabs. Usuń go ręcznie w panelu dostawcy.'
-          : 'Prywatny agent został również usunięty u dostawcy.',
+          : data?.remoteAgentDeleted === null
+            ? 'Klucz usunięto. Nie było utworzonego agenta realtime.'
+            : 'Prywatny agent został również usunięty u dostawcy.',
       });
     } catch {
       toast({ title: 'Nie udało się usunąć klucza', variant: 'destructive' });
