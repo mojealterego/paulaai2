@@ -76,11 +76,13 @@ test("complete authenticated PaulaAI request reaches P17 with server-owned model
   const harness = makeHarness();
   const response = await harness.handler(makeRequest());
   assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), {
+  const result = await response.json();
+  assert.deepEqual(result, {
     response: "Odpowiedź Pauli.",
     model: "nvidia/nemotron-3.5-lightning-30b-a3b",
     usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 },
   });
+  assert.equal(JSON.stringify(result).includes(TOKEN), false);
   assert.equal(harness.calls.length, 1);
   assert.equal(harness.calls[0].url, "https://p17.example.net/v1/chat/completions");
   assert.equal(harness.calls[0].init.headers.Authorization, `Bearer ${TOKEN}`);
@@ -94,11 +96,6 @@ test("complete authenticated PaulaAI request reaches P17 with server-owned model
     id: "conversation-1",
     created_by_id: "user-1",
   });
-  assert.equal(JSON.stringify({
-    response: "Odpowiedź Pauli.",
-    model: "nvidia/nemotron-3.5-lightning-30b-a3b",
-    usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 },
-  }).includes(TOKEN), false);
 });
 
 test("unauthenticated users are rejected before conversation or provider access", async () => {
