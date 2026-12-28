@@ -30,7 +30,7 @@ async function makeHarness(options = {}) {
     { role: 'user', content: 'Poprzednie pytanie.' },
     { role: 'assistant', content: 'Poprzednia odpowiedź.' },
   ];
-  const user = Object.hasOwn(options, 'user') ? options.user : { id: 'user-1' };
+  const user = Object.hasOwn(options, 'user') ? options.user : { id: 'user-1', paula_settings: { elevenlabs_external_processing_consent: true } };
   const secretValues = options.secretValues ?? { PAULA_CREDENTIAL_ENCRYPTION_KEY: MASTER_KEY };
   const secrets = { get: (name) => secretValues[name] };
   const records = [];
@@ -143,6 +143,17 @@ test('realtime requires authentication before reading provider credentials or ca
   assert.equal(response.status, 401);
   assert.deepEqual(await response.json(), { error: 'authentication_required' });
   assert.equal(harness.calls.length, 0);
+});
+
+test('realtime refuses audio processing until the user explicitly consents', async () => {
+  const harness = await makeHarness({
+    user: { id: 'user-1', paula_settings: { elevenlabs_external_processing_consent: false } },
+  });
+  const response = await harness.create(request());
+  assert.equal(response.status, 403);
+  assert.deepEqual(await response.json(), { error: 'elevenlabs_consent_required' });
+  assert.equal(harness.calls.length, 0);
+  assert.equal(harness.savedSessions.length, 0);
 });
 
 test('realtime accepts only the conversation ID and rejects unknown browser-controlled fields', async () => {
