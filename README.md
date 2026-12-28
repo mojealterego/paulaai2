@@ -101,7 +101,7 @@ The tests use Node's built-in test runner and do not call Base44, P17 or NVIDIA.
 
 ### Verification status — 2026-12-28
 
-- 31 offline Node.js tests passed in an isolated local harness built from the exact read-back copies of `p17Protocol.js`, `p17Gateway.js`, `modelRouter.js` and their three test files from `main`.
+- 32 offline Node.js tests passed in an isolated local harness built from the exact read-back copies of `p17Protocol.js`, `p17Gateway.js`, `modelRouter.js` and their three test files from `main`.
 - The same harness type-checked the Base44 function wrapper and its shared JavaScript modules using local TypeScript shims for Base44 runtime imports.
 - This is not a full checkout build: `npm test`, Vite production build, real Base44 deploy, browser E2E and real P17/NVIDIA calls were **not run**.
 - Regression tests cover authentication, persistent consent enforcement, ownership, model allowlists, malformed input, HTTPS endpoint validation, secret handling, redirects, provider error mapping, body limits and timeouts (including stalled response-body reads).
