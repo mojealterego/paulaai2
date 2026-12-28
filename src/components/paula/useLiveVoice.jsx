@@ -1,84 +1,202 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Conversation } from '@elevenlabs/client';
 import { base44 } from '@/api/base44Client';
 
 const messageFor = (error) => {
   const status = error?.response?.status || error?.status;
   if (error?.name === 'NotAllowedError') return 'Zezwól na dostęp do mikrofonu, aby rozpocząć rozmowę.';
-  if (status === 401 || status === 403) return 'Zaloguj się, aby rozmawiać z Paulą.';
-  if (status === 402) return 'Asystentka jest teraz niedostępna.';
-  if (status === 429) return 'Asystentka jest zajęta. Spróbuj ponownie za chwilę.';
-  return 'Nie udało się połączyć. Spróbuj ponownie.';
+  if (status === 401 || status === 403) return 'Zaloguj się ponownie, aby rozmawiać z Paulą.';
+  if (status === 402) return 'Konto ElevenLabs wymaga aktywacji odpowiedniego planu.';
+  if (status === 409) return 'Konfiguracja agenta głosowego wymaga ponownego sprawdzenia.';
+  if (status === 429) return 'Limit ElevenLabs został chwilowo osiągnięty. Spróbuj później.';
+  if (status === 503 || status === 504) return 'Usługa głosowa jest chwilowo niedostępna. Spróbuj ponownie.';
+  return 'Nie udało się połączyć z Paulą. Sprawdź połączenie internetowe i spróbuj ponownie.';
 };
+
+function appendCaption(previous, text) {
+  if (typeof text !== 'string' || !text.trim()) return previous;
+  const normalized = text.trim();
+  if (previous.endsWith(normalized)) return previous;
+  return `${previous} ${normalized}`.trim().slice(-1500);
+}
 
 export default function useLiveVoice(conversationId) {
   const [status, setStatus] = useState('idle');
   const [error, setError] = useState('');
   const [captions, setCaptions] = useState({ user: '', assistant: '' });
   const [muted, setMuted] = useState(false);
-  const [needsPlayback, setNeedsPlayback] = useState(false);
-  const audioRef = useRef(null);
+  const [mode, setMode] = useState('listening');
   const callRef = useRef(null);
 
-  const close = useCallback((call, update = true) => {
+  const close = useCallback(async (call, update = true) => {
     if (!call || call.closed) return;
     call.closed = true;
-    call.stream?.getTracks().forEach(track => track.stop());
-    if (call.pc) { call.pc.onconnectionstatechange = null; call.pc.close(); }
-    if (call.sessionId) base44.functions.invoke('endVoiceSession', { sessionId: call.sessionId }).catch(() => {});
+
+    const conversation = call.conversation;
+    call.conversation = null;
+
+    if (conversation) {
+      try {
+        await conversation.endSession();
+      } catch {
+        // The provider session may already have ended.
+      }
+    }
+
+    if (call.sessionId) {
+      base44.functions.invoke('endPaulaRealtimeSession', { sessionId: call.sessionId }).catch(() => {});
+    }
+
     if (callRef.current === call) callRef.current = null;
-    if (update) { setStatus('idle'); setMuted(false); setNeedsPlayback(false); }
+    if (update) {
+      setStatus('idle');
+      setMuted(false);
+      setMode('listening');
+    }
   }, []);
 
   useEffect(() => {
-    const leave = () => close(callRef.current, false);
+    const leave = () => {
+      const current = callRef.current;
+      if (!current || current.closed) return;
+      current.closed = true;
+      const conversation = current.conversation;
+      current.conversation = null;
+      if (conversation) conversation.endSession().catch(() => {});
+      if (current.sessionId) {
+        base44.functions.invoke('endPaulaRealtimeSession', { sessionId: current.sessionId }).catch(() => {});
+      }
+      callRef.current = null;
+    };
     window.addEventListener('pagehide', leave);
-    return () => { window.removeEventListener('pagehide', leave); leave(); };
+    return () => {
+      window.removeEventListener('pagehide', leave);
+      void close(callRef.current, false);
+    };
   }, [close]);
 
-  const start = async () => {
+  const start = useCallback(async () => {
     if (callRef.current) return;
-    const call = { closed: false, stream: null, pc: null, sessionId: null };
-    callRef.current = call;
-    setError(''); setCaptions({ user: '', assistant: '' }); setStatus('connecting');
-    try {
-      call.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
-      if (call.closed) { call.stream.getTracks().forEach(track => track.stop()); return; }
-      const pc = call.pc = new RTCPeerConnection();
-      call.stream.getAudioTracks().forEach(track => pc.addTrack(track, call.stream));
-      pc.ontrack = event => {
-        if (!audioRef.current || call.closed) return;
-        audioRef.current.srcObject = event.streams[0];
-        audioRef.current.play().catch(() => setNeedsPlayback(true));
-      };
-      pc.onconnectionstatechange = () => {
-        if (pc.connectionState === 'failed' || pc.connectionState === 'closed') {
-          close(call); setError('Rozmowa została zakończona. Możesz rozpocząć nową.');
-        }
-      };
-      const channel = pc.createDataChannel('oai-events');
-      channel.onopen = () => { if (!call.closed) { setStatus('live'); channel.send(JSON.stringify({ type: 'session.commentary.append', delegation_id: null, content: 'Begin the conversation now.' })); } };
-      channel.onclose = () => { if (!call.closed) { close(call); setError('Rozmowa zakończyła się. Możesz rozpocząć nową.'); } };
-      channel.onmessage = event => {
-        const data = JSON.parse(event.data);
-        const role = data.type === 'session.input_transcript.delta' ? 'user' : data.type === 'session.output_transcript.delta' ? 'assistant' : null;
-        if (role && typeof data.delta === 'string') setCaptions(prev => ({ ...prev, [role]: (prev[role] + data.delta).slice(-1500) }));
-      };
-      await pc.setLocalDescription(await pc.createOffer());
-      if (pc.iceGatheringState !== 'complete') await new Promise((resolve, reject) => {
-        const timeout = setTimeout(() => { pc.removeEventListener('icegatheringstatechange', check); reject(new Error('ice_timeout')); }, 10000);
-        const check = () => { if (pc.iceGatheringState === 'complete') { clearTimeout(timeout); pc.removeEventListener('icegatheringstatechange', check); resolve(); } };
-        pc.addEventListener('icegatheringstatechange', check); check();
-      });
-      if (call.closed) return;
-      const { data } = await base44.functions.invoke('createVoiceSession', { sdp: pc.localDescription.sdp, ...(conversationId ? { conversationId } : {}) });
-      call.sessionId = data.sessionId;
-      if (call.closed) { base44.functions.invoke('endVoiceSession', { sessionId: data.sessionId }).catch(() => {}); return; }
-      await pc.setRemoteDescription({ type: 'answer', sdp: data.sdp });
-    } catch (err) {
-      if (!call.closed) { close(call); setError(messageFor(err)); }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setError('Ta przeglądarka nie udostępnia dostępu do mikrofonu.');
+      return;
     }
+
+    const call = { closed: false, conversation: null, sessionId: null };
+    callRef.current = call;
+    setError('');
+    setCaptions({ user: '', assistant: '' });
+    setStatus('connecting');
+    setMode('listening');
+
+    try {
+      // Trigger browser permission prompt before requesting the authenticated provider token.
+      const permissionStream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true },
+      });
+      permissionStream.getTracks().forEach((track) => track.stop());
+      if (call.closed) return;
+
+      const { data } = await base44.functions.invoke('startPaulaRealtimeSession', {
+        ...(conversationId ? { conversationId } : {}),
+      });
+
+      if (!data?.conversationToken || typeof data.conversationToken !== 'string'
+        || typeof data.conversationId !== 'string') {
+        throw new Error('invalid_session_response');
+      }
+
+      call.sessionId = data.conversationId;
+      if (call.closed) {
+        base44.functions.invoke('endPaulaRealtimeSession', { sessionId: call.sessionId }).catch(() => {});
+        return;
+      }
+
+      const conversation = await Conversation.startSession({
+        conversationToken: data.conversationToken,
+        connectionType: 'webrtc',
+        onConnect: ({ conversationId: connectedId } = {}) => {
+          if (call.closed) return;
+          if (typeof connectedId === 'string') call.sessionId = connectedId;
+          setStatus('live');
+          setMode('listening');
+        },
+        onDisconnect: () => {
+          if (call.closed) return;
+          void close(call);
+        },
+        onError: () => {
+          if (call.closed) return;
+          setError('Połączenie głosowe zostało przerwane. Możesz rozpocząć nową rozmowę.');
+          void close(call);
+        },
+        onMessage: (event) => {
+          if (call.closed || !event || typeof event.message !== 'string') return;
+          if (event.source === 'user' || event.role === 'user') {
+            setCaptions((previous) => ({
+              ...previous,
+              user: appendCaption(previous.user, event.message),
+            }));
+          } else if (event.source === 'ai' || event.role === 'agent') {
+            setCaptions((previous) => ({
+              ...previous,
+              assistant: appendCaption(previous.assistant, event.message),
+            }));
+          }
+        },
+        onAgentResponseCorrection: ({ corrected_agent_response: corrected } = {}) => {
+          if (call.closed || typeof corrected !== 'string') return;
+          setCaptions((previous) => ({ ...previous, assistant: corrected.slice(-1500) }));
+        },
+      });
+
+      call.conversation = conversation;
+      if (call.closed) {
+        await conversation.endSession().catch(() => {});
+        return;
+      }
+
+      if (typeof data.conversationContext === 'string' && data.conversationContext.trim()) {
+        conversation.sendContextualUpdate(data.conversationContext, {
+          contextId: `paula-history-${data.conversationId}`,
+        });
+      }
+      setStatus('live');
+    } catch (err) {
+      if (!call.closed) {
+        const name = err?.name;
+        if (name === 'NotAllowedError') {
+          setError(messageFor(err));
+        } else {
+          setError(messageFor(err));
+        }
+        await close(call);
+      }
+    }
+  }, [close, conversationId]);
+
+  const toggleMute = useCallback(() => {
+    const conversation = callRef.current?.conversation;
+    if (!conversation || callRef.current.closed) return;
+    const nextMuted = !muted;
+    try {
+      conversation.setMicMuted(nextMuted);
+      setMuted(nextMuted);
+    } catch {
+      setError('Nie udało się zmienić stanu mikrofonu.');
+    }
+  }, [muted]);
+
+  const stop = useCallback(() => close(callRef.current), [close]);
+
+  return {
+    status,
+    error,
+    captions,
+    muted,
+    mode,
+    start,
+    stop,
+    toggleMute,
   };
-  const toggleMute = () => { const track = callRef.current?.stream?.getAudioTracks()[0]; if (track) { track.enabled = !track.enabled; setMuted(!track.enabled); } };
-  const resumePlayback = () => audioRef.current?.play().then(() => setNeedsPlayback(false)).catch(() => setNeedsPlayback(true));
-  return { status, error, captions, muted, needsPlayback, audioRef, start, stop: () => close(callRef.current), toggleMute, resumePlayback };
 }
