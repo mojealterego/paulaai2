@@ -1,20 +1,108 @@
 import React from 'react';
-import { Mic, MicOff, Phone, PhoneOff, Volume2 } from 'lucide-react';
+import { AudioLines, Mic, MicOff, Phone, PhoneOff, Sparkles } from 'lucide-react';
 import useLiveVoice from '@/components/paula/useLiveVoice';
 
-export default function LiveVoice({ conversationId }) {
+export default function LiveVoice({ conversationId, avatarUrl, avatarVideoUrl }) {
   const voice = useLiveVoice(conversationId);
-  return <div className="border-b border-primary/20 bg-background/80 px-4 py-3 text-sm text-foreground backdrop-blur-md">
-    <audio ref={voice.audioRef} autoPlay playsInline />
-    <div className="flex flex-wrap items-center gap-3">
-      {voice.status === 'idle' ? <button type="button" onClick={voice.start} className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 font-medium text-primary-foreground"><Phone className="h-4 w-4" /> Rozmawiaj na żywo</button> : <>
-        <span aria-live="polite" className="text-primary">{voice.status === 'connecting' ? 'Łączenie…' : 'Rozmowa na żywo'}</span>
-        {voice.status === 'live' && <button type="button" onClick={voice.toggleMute} className="rounded-lg border border-primary/30 p-2" aria-label={voice.muted ? 'Włącz mikrofon' : 'Wycisz mikrofon'}>{voice.muted ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}</button>}
-        <button type="button" onClick={voice.stop} className="flex items-center gap-2 rounded-lg border border-primary/30 px-3 py-2"><PhoneOff className="h-4 w-4" /> Zakończ</button>
-      </>}
-      {voice.needsPlayback && <button type="button" onClick={voice.resumePlayback} className="flex items-center gap-2 rounded-lg border border-primary/30 px-3 py-2"><Volume2 className="h-4 w-4" /> Włącz dźwięk</button>}
-      {voice.error && <span role="alert" className="text-destructive">{voice.error}</span>}
-    </div>
-    {voice.status === 'live' && <div aria-live="polite" className="mt-2 max-h-28 space-y-1 overflow-auto text-xs text-muted-foreground">{voice.captions.user && <p><strong>Ty:</strong> {voice.captions.user}</p>}{voice.captions.assistant && <p><strong>Paula:</strong> {voice.captions.assistant}</p>}</div>}
-  </div>;
+  const isLive = voice.status === 'live';
+  const isConnecting = voice.status === 'connecting';
+
+  return (
+    <section
+      className="border-b border-primary/20 bg-background/85 px-4 py-4 text-sm text-foreground backdrop-blur-md"
+      aria-label="Rozmowa głosowa z Paulą"
+    >
+      <div className="mx-auto flex w-full max-w-4xl items-center gap-3">
+        <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full border border-primary/30 bg-card shadow-lg">
+          {avatarVideoUrl ? (
+            <video
+              key={avatarVideoUrl}
+              src={avatarVideoUrl}
+              poster={avatarUrl || undefined}
+              muted
+              autoPlay={isLive}
+              loop
+              playsInline
+              preload="metadata"
+              className="h-full w-full object-cover"
+              aria-label="Wideo awatara Pauli"
+            />
+          ) : avatarUrl ? (
+            <img
+              src={avatarUrl}
+              alt="Awatar Pauli AI"
+              className="h-full w-full object-cover"
+              loading="lazy"
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-primary/25 to-card text-primary">
+              <Sparkles className="h-6 w-6" aria-hidden="true" />
+            </div>
+          )}
+          {isLive && <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-background bg-emerald-400" aria-label="Połączono" />}
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <div className="font-medium">Paula AI</div>
+          <div className="text-xs text-muted-foreground" aria-live="polite">
+            {isConnecting ? 'Łączenie z bezpieczną sesją głosową…' :
+              isLive ? 'Rozmowa na żywo · ElevenLabs WebRTC' :
+                'Asystentka AI · gotowa do rozmowy'}
+          </div>
+        </div>
+
+        {voice.status === 'idle' ? (
+          <button
+            type="button"
+            onClick={voice.start}
+            disabled={isConnecting}
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 py-2 font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <Phone className="h-4 w-4" aria-hidden="true" />
+            Rozmawiaj na żywo
+          </button>
+        ) : (
+          <div className="flex items-center gap-2">
+            {isLive && (
+              <button
+                type="button"
+                onClick={voice.toggleMute}
+                className="rounded-lg border border-primary/30 p-3 transition-colors hover:bg-primary/10"
+                aria-label={voice.muted ? 'Włącz mikrofon' : 'Wycisz mikrofon'}
+                aria-pressed={voice.muted}
+              >
+                {voice.muted ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={voice.stop}
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-primary/30 px-3 py-2 transition-colors hover:bg-primary/10"
+            >
+              <PhoneOff className="h-4 w-4" aria-hidden="true" />
+              Zakończ
+            </button>
+          </div>
+        )}
+      </div>
+
+      {(voice.captions.user || voice.captions.assistant) && (
+        <div className="mx-auto mt-3 max-h-28 w-full max-w-4xl space-y-1 overflow-y-auto rounded-lg bg-card/60 px-3 py-2 text-xs text-muted-foreground" aria-live="polite">
+          {voice.captions.user && <p><strong className="text-foreground">Ty:</strong> {voice.captions.user}</p>}
+          {voice.captions.assistant && <p><strong className="text-primary">Paula:</strong> {voice.captions.assistant}</p>}
+        </div>
+      )}
+
+      {voice.error && (
+        <p role="alert" className="mx-auto mt-2 w-full max-w-4xl text-xs text-destructive">
+          {voice.error}
+        </p>
+      )}
+
+      <p className="mx-auto mt-2 flex w-full max-w-4xl items-center gap-1 text-[10px] text-muted-foreground">
+        <AudioLines className="h-3 w-3" aria-hidden="true" />
+        Głos generowany przez AI. Mikrofon jest używany tylko podczas aktywnej sesji.
+      </p>
+    </section>
+  );
 }
