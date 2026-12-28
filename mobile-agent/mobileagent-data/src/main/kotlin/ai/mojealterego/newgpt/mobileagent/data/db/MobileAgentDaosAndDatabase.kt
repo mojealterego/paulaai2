@@ -217,14 +217,11 @@ abstract fun idempotencyDao(): IdempotencyDao
 abstract fun checkpointDao(): CheckpointDao
 abstract fun receiptDao(): ReceiptDao
 companion object {
-// Wzorzec migracji Room 3.0 oparty o androidx.sqlite.SQLiteConnection.
-// Room 3 migration callback is suspending and uses the SQLiteDriver connection API.
-val MIGRATION_1_TO_2_TEMPLATE = object : Migration(1, 2) {
-override suspend fun migrate(connection: SQLiteConnection) {
+// Room 3 Migration is created from a suspending SQLiteConnection lambda.
+val MIGRATION_1_TO_2_TEMPLATE = Migration(1, 2) { connection ->
 connection.execSQL(
 "CREATE INDEX IF NOT EXISTS index_operations_device_state ON operations(deviceId, state)"
 )
-}
 }
 }
 }
