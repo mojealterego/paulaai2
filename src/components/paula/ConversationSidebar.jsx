@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Plus, MessageSquare, Trash2, ChevronLeft, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Link } from 'react-router-dom';
 
 export default function ConversationSidebar({ conversations, activeId, onSelect, onCreate, onDelete, isOpen, onClose }) {
   return (
@@ -76,6 +77,7 @@ export default function ConversationSidebar({ conversations, activeId, onSelect,
 
         {/* Footer */}
         <div className="p-5 border-t border-primary/15 text-xs text-muted-foreground">
+          <Link to="/connect" className="mb-4 block text-sm text-primary hover:underline">Połącz asystenta AI</Link>
           <div className="flex items-center gap-1">
             <Sparkles className="w-3 h-3" />
             <span>Pamięć długoterminowa aktywna</span>
