@@ -23,7 +23,8 @@ class GatewayInputError extends Error {
 
 async function readRequestJson(request) {
   const contentType = request.headers.get("content-type") || "";
-  if (!contentType.toLowerCase().includes("application/json")) {
+  const mediaType = contentType.split(";", 1)[0].trim().toLowerCase();
+  if (mediaType !== "application/json") {
     throw new GatewayInputError("invalid_content_type");
   }
 
@@ -214,15 +215,16 @@ export function createP17GatewayHandler({
         body: JSON.stringify(requestPayload),
       });
     } catch {
-      return jsonError(controller.signal.aborted ? 504 : 503, controller.signal.aborted ? "p17_timeout" : "p17_unavailable");
-    } finally {
       clearTimeout(timeout);
+      return jsonError(controller.signal.aborted ? 504 : 503, controller.signal.aborted ? "p17_timeout" : "p17_unavailable");
     }
 
     if (upstream.status >= 300 && upstream.status < 400) {
+      clearTimeout(timeout);
       return jsonError(502, "p17_redirect_rejected");
     }
     if (!upstream.ok) {
+      clearTimeout(timeout);
       if (upstream.status === 429) return jsonError(429, "p17_rate_limited");
       if (upstream.status === 401 || upstream.status === 403) {
         return jsonError(502, "p17_upstream_auth_error");
@@ -231,17 +233,17 @@ export function createP17GatewayHandler({
       return jsonError(502, "p17_invalid_upstream_response");
     }
 
-    let result;
     try {
-      result = JSON.parse(await readResponseText(upstream));
+      const result = JSON.parse(await readResponseText(upstream));
+      try {
+        return Response.json(extractP17Completion(result));
+      } catch {
+        return jsonError(502, "p17_invalid_completion");
+      }
     } catch {
-      return jsonError(502, "p17_invalid_upstream_response");
-    }
-
-    try {
-      return Response.json(extractP17Completion(result));
-    } catch {
-      return jsonError(502, "p17_invalid_completion");
+      return jsonError(controller.signal.aborted ? 504 : 502, controller.signal.aborted ? "p17_timeout" : "p17_invalid_upstream_response");
+    } finally {
+      clearTimeout(timeout);
     }
   };
 }
