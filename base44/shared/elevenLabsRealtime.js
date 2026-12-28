@@ -5,6 +5,8 @@ const MAX_CONTEXT_MESSAGES = 10;
 const MAX_CONTEXT_CHARS = 7_000;
 const REQUEST_TIMEOUT_MS = 25_000;
 const PROVIDER = 'elevenlabs';
+const MAX_PROVIDER_RESPONSE_BYTES = 64 * 1024;
+const agentProvisioning = new Map();
 
 function json(status, body) {
   return Response.json(body, { status });
@@ -72,6 +74,44 @@ function providerStatus(status) {
   return { status: 503, error: 'elevenlabs_unavailable' };
 }
 
+async function readJsonResponse(response) {
+  const contentType = (response.headers.get('content-type') || '').split(';', 1)[0].trim().toLowerCase();
+  if (contentType !== 'application/json' && !contentType.endsWith('+json')) return null;
+  const length = response.headers.get('content-length');
+  if (length !== null && (!/^\\d+$/.test(length) || Number(length) > MAX_PROVIDER_RESPONSE_BYTES)) return null;
+  if (!response.body) return null;
+
+  const reader = response.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_PROVIDER_RESPONSE_BYTES) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try {
+    return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+  } catch {
+    return null;
+  }
+}
+
 async function requestJson(fetchImpl, url, init, timeoutMs = REQUEST_TIMEOUT_MS) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
@@ -85,8 +125,8 @@ async function requestJson(fetchImpl, url, init, timeoutMs = REQUEST_TIMEOUT_MS)
     if (response.status >= 300 && response.status < 400) {
       return { error: { status: 502, error: 'elevenlabs_redirect_rejected' } };
     }
-    const body = await response.json().catch(() => null);
     if (!response.ok) return { error: providerStatus(response.status) };
+    const body = await readJsonResponse(response);
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
       return { error: { status: 502, error: 'elevenlabs_invalid_response' } };
     }
@@ -178,9 +218,7 @@ async function createAgent({ credential, fetchImpl }) {
   return { agentId };
 }
 
-async function ensureAgent({ base44, credential, fetchImpl }) {
-  if (credential.agentId) return { agentId: credential.agentId };
-
+async function provisionAgentForUser({ base44, userId, credential, fetchImpl }) {
   const created = await createAgent({ credential, fetchImpl });
   if (created.error) return created;
 
@@ -193,16 +231,39 @@ async function ensureAgent({ base44, credential, fetchImpl }) {
     await entity.upsert([record], { key: ['owner_id', 'provider'] });
     return { agentId: created.agentId };
   } catch {
-    await fetchImpl(
-      `https://api.elevenlabs.io/v1/convai/agents/${encodeURIComponent(created.agentId)}`,
-      {
-        method: 'DELETE',
-        headers: { 'xi-api-key': credential.apiKey },
-        redirect: 'manual',
-        cache: 'no-store',
-      },
-    ).catch(() => {});
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 5000);
+    try {
+      await fetchImpl(
+        `https://api.elevenlabs.io/v1/convai/agents/${encodeURIComponent(created.agentId)}`,
+        {
+          method: 'DELETE',
+          headers: { 'xi-api-key': credential.apiKey },
+          signal: controller.signal,
+          redirect: 'manual',
+          cache: 'no-store',
+        },
+      );
+    } catch {
+      // The unpersisted remote agent may remain orphaned; do not expose credentials or provider details.
+    } finally {
+      clearTimeout(timeout);
+    }
     return { error: { status: 503, error: 'agent_persistence_failed' } };
+  }
+}
+
+async function ensureAgent({ base44, userId, credential, fetchImpl }) {
+  if (credential.agentId) return { agentId: credential.agentId };
+  const existing = agentProvisioning.get(userId);
+  if (existing) return existing;
+
+  const pending = provisionAgentForUser({ base44, userId, credential, fetchImpl });
+  agentProvisioning.set(userId, pending);
+  try {
+    return await pending;
+  } finally {
+    if (agentProvisioning.get(userId) === pending) agentProvisioning.delete(userId);
   }
 }
 
@@ -283,7 +344,7 @@ export function createPaulaRealtimeSessionHandler({
 
     let agentId = credential.agentId;
     if (!agentId) {
-      const agent = await ensureAgent({ base44: auth.base44, credential, fetchImpl });
+      const agent = await ensureAgent({ base44: auth.base44, userId: auth.user.id, credential, fetchImpl });
       if (agent.error) return json(agent.error.status, { error: agent.error.error });
       agentId = agent.agentId;
     }
