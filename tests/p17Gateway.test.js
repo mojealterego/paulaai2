@@ -38,7 +38,9 @@ function makeHarness(options = {}) {
   const calls = [];
   const records = [];
   const filterCalls = [];
-  const user = Object.hasOwn(options, "user") ? options.user : { id: "user-1" };
+  const user = Object.hasOwn(options, "user")
+    ? options.user
+    : { id: "user-1", paula_settings: { p17_external_processing_consent: true } };
   const secretValues = options.secretValues || {
     P17_BASE_URL: BASE_URL,
     P17_API_KEY: TOKEN,
@@ -103,6 +105,15 @@ test("unauthenticated users are rejected before conversation or provider access"
   const response = await harness.handler(makeRequest());
   assert.equal(response.status, 401);
   assert.deepEqual(await response.json(), { error: "authentication_required" });
+  assert.equal(harness.filterCalls.length, 0);
+  assert.equal(harness.calls.length, 0);
+});
+
+test("users without saved external-processing consent are blocked before conversation lookup or P17", async () => {
+  const harness = makeHarness({ user: { id: "user-1", paula_settings: {} } });
+  const response = await harness.handler(makeRequest());
+  assert.equal(response.status, 403);
+  assert.deepEqual(await response.json(), { error: "p17_consent_required" });
   assert.equal(harness.filterCalls.length, 0);
   assert.equal(harness.calls.length, 0);
 });
