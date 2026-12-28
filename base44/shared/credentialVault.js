@@ -226,7 +226,7 @@ export function createSaveElevenLabsCredentialHandler({
       }
 
       const sameProviderConfiguration = currentKey === body.apiKey && current?.voice_id === body.voiceId;
-      let previousAgentDeleted = !current?.agent_id;
+      let previousAgentDeleted = !current?.agent_id || sameProviderConfiguration;
       if (current?.agent_id && !sameProviderConfiguration && currentKey) {
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), timeoutMs);
