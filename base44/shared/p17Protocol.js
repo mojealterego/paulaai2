@@ -12,7 +12,7 @@ export function resolveP17Endpoint(baseUrl, apiKey) {
   if (typeof baseUrl !== "string" || !baseUrl.trim()) {
     throw new TypeError("P17_BASE_URL is not configured.");
   }
-  if (typeof apiKey !== "string" || apiKey.length < 32 || /\\s/.test(apiKey)) {
+  if (typeof apiKey !== "string" || apiKey.length < 32 || /\s/.test(apiKey)) {
     throw new TypeError("P17_API_KEY is missing or malformed.");
   }
 
@@ -23,7 +23,7 @@ export function resolveP17Endpoint(baseUrl, apiKey) {
     throw new TypeError("P17_BASE_URL is invalid.");
   }
 
-  const path = parsed.pathname.replace(/\\/+$/, "");
+  const path = parsed.pathname.replace(/\/+$/, "");
   if (
     parsed.protocol !== "https:" ||
     !parsed.hostname ||
