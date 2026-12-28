@@ -132,7 +132,7 @@ async function makeHarness(options = {}) {
     records,
     savedSessions,
     deletedSessions,
-    create: createPaulaRealtimeSessionHandler({ createClientFromRequest, secrets, fetchImpl: providerFetch }),
+    create: createPaulaRealtimeSessionHandler({ createClientFromRequest, secrets, fetchImpl: providerFetch, timeoutMs: options.timeoutMs ?? 25000 }),
     end: createEndPaulaRealtimeSessionHandler({ createClientFromRequest }),
   };
 }
@@ -284,6 +284,7 @@ test('realtime end does not delete a session when owner lookup fails', async () 
 test('realtime token requests time out with a controlled status', async () => {
   const harness = await makeHarness({
     agentId: 'agent_paula123456',
+    timeoutMs: 1000,
     fetchImpl: async (_url, init) => new Promise((_resolve, reject) => {
       init.signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), { once: true });
     }),
