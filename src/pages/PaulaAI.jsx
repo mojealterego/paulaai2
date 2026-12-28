@@ -447,15 +447,16 @@ export default function PaulaAI() {
       {/* Main chat area */}
       <div className="flex-1 flex flex-col min-w-0 relative z-10">
         {/* Header */}
-        <div className="bg-black/30 backdrop-blur-xl border-b border-white/10 px-4 py-3 flex items-center gap-3">
+        <div className="bg-background/80 backdrop-blur-xl border-b border-primary/20 px-3 sm:px-6 py-3 flex items-center gap-2 sm:gap-4">
           <button
             onClick={() => setSidebarOpen(true)}
-            className="md:hidden p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-xl transition-colors"
+            aria-label="Otwórz rozmowy"
+            className="md:hidden p-2 hover:bg-primary/10 rounded-xl transition-colors"
           >
-            <Menu className="w-5 h-5 text-gray-600 dark:text-gray-300" />
+            <Menu className="w-5 h-5 text-primary" />
           </button>
 
-          <div className="flex items-center gap-2 flex-1">
+          <div className="flex items-center gap-2 flex-1 min-w-0">
             <motion.div
               animate={currentMood.id === 'flirty' ? { scale: [1, 1.12, 1], rotate: [0, 5, -5, 0] } : { scale: 1 }}
               transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
@@ -518,7 +519,7 @@ export default function PaulaAI() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-end gap-2 border-b border-primary/20 bg-background/90 px-4 py-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-primary/15 bg-background/80 backdrop-blur-xl px-4 sm:px-6 py-2">
           <FlirtLevel compact value={flirtLevel} onChange={changeFlirtLevel} disabled={savingFlirt} />
           {flirtError && <span role="alert" className="text-xs text-destructive">{flirtError}</span>}
         </div>
@@ -529,7 +530,7 @@ export default function PaulaAI() {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="flex flex-col items-center justify-center h-full text-center px-4"
+              className="flex min-h-full flex-col items-center justify-center py-8 text-center px-2 sm:px-4"
             >
               <motion.div
                 animate={{ scale: [1, 1.08, 1], rotate: [0, 3, -3, 0] }}
@@ -538,7 +539,7 @@ export default function PaulaAI() {
               >
                 ✨
               </motion.div>
-              <h2 className="text-2xl font-bold text-white mb-2">
+              <h2 className="font-heading text-3xl sm:text-4xl text-foreground mb-3">
                 Cześć! Jestem Paula
               </h2>
               <p className="text-white/50 max-w-sm mb-8">
@@ -557,7 +558,7 @@ export default function PaulaAI() {
                     whileHover={{ scale: 1.03 }}
                     whileTap={{ scale: 0.97 }}
                     onClick={() => handleSend({ content: suggestion.text })}
-                    className="text-left p-3 bg-white/5 backdrop-blur rounded-xl border border-white/10 hover:border-white/30 hover:bg-white/10 transition-all text-sm text-white/70 hover:text-white"
+                    className="text-left p-3 bg-background/60 backdrop-blur rounded-xl border border-primary/20 hover:border-primary/60 hover:bg-card/80 transition-colors text-sm text-foreground/80 hover:text-foreground"
                   >
                     <span className="mr-2">{suggestion.icon}</span>
                     {suggestion.text}

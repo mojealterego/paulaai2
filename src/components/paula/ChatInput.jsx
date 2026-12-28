@@ -69,7 +69,7 @@ export default function ChatInput({ onSend, disabled, onVoiceMessage }) {
   };
 
   return (
-    <div className="p-4 bg-white dark:bg-gray-900 border-t dark:border-gray-700">
+    <div className="px-3 pb-4 pt-3 sm:px-5 bg-background/95 border-t border-primary/15">
       {/* Image preview */}
       {imageUrl && (
         <div className="relative inline-block mb-3">
@@ -88,7 +88,7 @@ export default function ChatInput({ onSend, disabled, onVoiceMessage }) {
         <button
           onClick={() => fileInputRef.current?.click()}
           disabled={disabled || isUploading}
-          className="p-2.5 rounded-xl text-gray-400 hover:text-violet-500 hover:bg-violet-50 dark:hover:bg-violet-900/20 transition-colors"
+          aria-label="Dodaj zdjęcie" className="p-2.5 rounded-xl text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
         >
           {isUploading ? (
             <div className="w-5 h-5 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
@@ -106,7 +106,7 @@ export default function ChatInput({ onSend, disabled, onVoiceMessage }) {
           disabled={disabled || isRecording || isTranscribing}
           placeholder="Napisz do Pauli..."
           rows={1}
-          className="flex-1 resize-none bg-gray-100 dark:bg-gray-800 dark:text-white rounded-2xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-violet-500 max-h-40 overflow-y-auto"
+          aria-label="Wiadomość do Pauli" className="min-w-0 flex-1 resize-none bg-secondary text-foreground border border-primary/15 rounded-2xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/60 max-h-40 overflow-y-auto"
           style={{ lineHeight: '1.5' }}
           onInput={(e) => {
             e.target.style.height = 'auto';
@@ -117,11 +117,12 @@ export default function ChatInput({ onSend, disabled, onVoiceMessage }) {
         {/* Voice button */}
         <button
           onClick={isRecording ? stopRecording : startRecording}
+          aria-label={isRecording ? 'Zatrzymaj nagrywanie' : 'Nagraj wiadomość'}
           disabled={disabled || isTranscribing}
           className={`p-2.5 rounded-xl transition-colors ${
             isRecording
-              ? 'bg-red-500 text-white animate-pulse'
-              : 'text-gray-400 hover:text-violet-500 hover:bg-violet-50 dark:hover:bg-violet-900/20'
+              ? 'bg-destructive text-destructive-foreground animate-pulse'
+              : 'text-muted-foreground hover:text-primary hover:bg-primary/10'
           }`}
         >
           {isRecording ? <Square className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
@@ -130,8 +131,9 @@ export default function ChatInput({ onSend, disabled, onVoiceMessage }) {
         {/* Send button */}
         <button
           onClick={handleSend}
+          aria-label="Wyślij wiadomość"
           disabled={disabled || (!text.trim() && !imageUrl)}
-          className="p-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          className="p-2.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
         >
           <Send className="w-5 h-5" />
         </button>

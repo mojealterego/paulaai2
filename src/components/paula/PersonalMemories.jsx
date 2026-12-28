@@ -13,7 +13,7 @@ export default function PersonalMemories() {
   }, getNextPageParam: (page) => page.has_more ? page.next_cursor : undefined });
   const items = data?.pages.flatMap((page) => page.items) || [];
   const save = useMutation({ mutationFn: (text) => editing ? base44.entities.PaulaMemory.update(editing, { content: text }) : base44.entities.PaulaMemory.create({ content: text }), onSuccess: () => { setContent(''); setEditing(null); client.invalidateQueries({ queryKey: ['personalMemories'] }); client.invalidateQueries({ queryKey: ['personalMemoryList'] }); } });
-  const remove = useMutation({ mutationFn: (id) => base44.entities.PaulaMemory.delete(id), onSuccess: () => client.invalidateQueries({ queryKey: ['personalMemories'] }) });
+  const remove = useMutation({ mutationFn: (id) => base44.entities.PaulaMemory.delete(id), onSuccess: (_, id) => { if (editing === id) { setEditing(null); setContent(''); } client.invalidateQueries({ queryKey: ['personalMemories'] }); client.invalidateQueries({ queryKey: ['personalMemoryList'] }); } });
   return <section className="space-y-4 rounded-2xl border border-primary/25 bg-card p-5">
     <div><h3 className="font-heading text-lg text-primary">Twoja trwała pamięć</h3><p className="mt-1 text-sm text-muted-foreground">Zapisz ważne informacje. Paula uwzględnia do 50 ostatnio zmienionych wspomnień w kolejnych rozmowach.</p></div>
     <form className="space-y-2" onSubmit={(event) => { event.preventDefault(); if (content.trim()) save.mutate(content.trim()); }}>

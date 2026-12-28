@@ -21,7 +21,7 @@ export default function PaulaMemories() {
   const [activeTab, setActiveTab] = useState('gallery');
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-950 via-slate-900 to-gray-950 text-white">
+    <div className="min-h-screen bg-background text-foreground">
       <div className="max-w-3xl mx-auto p-4 sm:p-8">
         {/* Header */}
         <div className="flex items-center gap-3 mb-6">
@@ -38,7 +38,7 @@ export default function PaulaMemories() {
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-xl font-bold">Nasze wspomnienia</h1>
+              <h1 className="font-heading text-2xl text-primary">Nasze wspomnienia</h1>
               <p className="text-xs text-white/50">Wspólne chwile z Paulą</p>
             </div>
           </div>

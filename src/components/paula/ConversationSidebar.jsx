@@ -12,17 +12,17 @@ export default function ConversationSidebar({ conversations, activeId, onSelect,
       )}
 
       <aside className={`
-        fixed md:relative top-0 left-0 h-full w-72 bg-gray-900 dark:bg-gray-950 text-white z-30
+        fixed md:relative top-0 left-0 h-full w-72 bg-background text-foreground border-r border-primary/20 z-30
         flex flex-col transition-transform duration-300
         ${isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}
       `}>
         {/* Header */}
-        <div className="p-4 border-b border-gray-700 flex items-center justify-between">
+        <div className="px-5 py-6 border-b border-primary/15 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-pink-500 to-violet-600 flex items-center justify-center text-sm">
+            <div className="w-9 h-9 rounded-full border border-primary/50 bg-primary/10 text-primary flex items-center justify-center text-sm">
               ✨
             </div>
-            <span className="font-bold text-lg">Paula AI</span>
+            <span className="font-heading text-xl tracking-wide text-primary">Paula AI</span>
           </div>
           <button onClick={onClose} className="md:hidden p-1 hover:bg-gray-700 rounded-lg">
             <ChevronLeft className="w-5 h-5" />
@@ -33,7 +33,7 @@ export default function ConversationSidebar({ conversations, activeId, onSelect,
         <div className="p-3">
           <Button
             onClick={onCreate}
-            className="w-full bg-violet-600 hover:bg-violet-700 rounded-xl flex items-center gap-2"
+            className="w-full bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl flex items-center gap-2"
           >
             <Plus className="w-4 h-4" />
             Nowa rozmowa
@@ -52,8 +52,8 @@ export default function ConversationSidebar({ conversations, activeId, onSelect,
               animate={{ opacity: 1, x: 0 }}
               className={`group flex items-center gap-2 px-3 py-2.5 rounded-xl cursor-pointer transition-colors ${
                 activeId === conv.id
-                  ? 'bg-violet-600/30 border border-violet-500/40'
-                  : 'hover:bg-gray-800'
+                  ? 'bg-primary/10 border border-primary/30'
+                  : 'hover:bg-secondary'
               }`}
               onClick={() => onSelect(conv)}
             >
@@ -66,7 +66,7 @@ export default function ConversationSidebar({ conversations, activeId, onSelect,
               </div>
               <button
                 onClick={(e) => { e.stopPropagation(); onDelete(conv.id); }}
-                className="opacity-0 group-hover:opacity-100 p-1 hover:bg-red-500/20 rounded text-gray-500 hover:text-red-400 transition-all"
+                className="p-2 rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors" aria-label="Usuń rozmowę"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
@@ -75,7 +75,7 @@ export default function ConversationSidebar({ conversations, activeId, onSelect,
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-gray-700 text-xs text-gray-500">
+        <div className="p-5 border-t border-primary/15 text-xs text-muted-foreground">
           <div className="flex items-center gap-1">
             <Sparkles className="w-3 h-3" />
             <span>Pamięć długoterminowa aktywna</span>

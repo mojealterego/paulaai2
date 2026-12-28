@@ -69,7 +69,7 @@ export default function Settings() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-950 via-slate-900 to-gray-950 text-white">
+    <div className="min-h-screen bg-background text-foreground">
       <div className="max-w-2xl mx-auto p-4 sm:p-8">
         {/* Header */}
         <div className="flex items-center gap-3 mb-8">
@@ -81,7 +81,7 @@ export default function Settings() {
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-xl font-bold">Ustawienia Pauli</h1>
+              <h1 className="font-heading text-2xl text-primary">Ustawienia Pauli</h1>
               <p className="text-xs text-white/50">Dostosuj swoją asystentkę AI</p>
             </div>
           </div>
@@ -258,7 +258,7 @@ export default function Settings() {
               <Button
                 onClick={handleSave}
                 disabled={saving}
-                className="flex-1 bg-gradient-to-r from-gold to-burgundy hover:brightness-110 text-obsidian border-0"
+                className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90 border-0"
               >
                 <Save className="w-4 h-4" />
                 {saving ? 'Zapisywanie...' : 'Zapisz ustawienia'}
@@ -280,9 +280,9 @@ export default function Settings() {
 
 function Section({ title, desc, children }) {
   return (
-    <div className="bg-white/5 backdrop-blur rounded-2xl border border-white/10 p-5">
+    <div className="bg-card rounded-2xl border border-primary/20 p-5 sm:p-6">
       <div className="mb-4">
-        <h2 className="font-semibold text-white">{title}</h2>
+        <h2 className="font-heading text-lg text-foreground">{title}</h2>
         {desc && <p className="text-xs text-white/40 mt-0.5">{desc}</p>}
       </div>
       {children}
