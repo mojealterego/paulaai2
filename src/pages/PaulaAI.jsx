@@ -336,20 +336,41 @@ export default function PaulaAI() {
         });
         mediaExtras = { video_url: url };
         aiResponse = 'Nagrałam to dla Ciebie ✨';
+      } else if (route.task) {
+        const result = await base44.functions.invoke('chatWithP17', {
+          conversationId: convId,
+          task: route.task,
+          prompt,
+        });
+        const response = result?.data?.response;
+        if (typeof response !== 'string' || !response.trim()) {
+          throw new Error('p17_invalid_completion');
+        }
+        aiResponse = response;
       } else {
         const result = await base44.integrations.Core.InvokeLLM({
           prompt,
           file_urls: image_url ? [image_url] : undefined,
-          ...(route.model ? { model: route.model } : {}),
           ...(route.webSearch ? { add_context_from_internet: true } : {}),
         });
         aiResponse = typeof result === 'string' ? result : result?.response || '';
       }
     } catch (err) {
       const isLimit = String(err?.message || err).toLowerCase().includes('limit');
-      aiResponse = isLimit
-        ? 'Przepraszam 🌸 — osiągnięto miesięczny limit integracji AI w Twoim planie. Aby kontynuować rozmowę, należy uaktualnić plan w Base44. Do tej pory z przyjemnością Ci pomagałam. 💋'
-        : `Wystąpił błąd: ${err?.message || 'nieznany błąd'}. Spróbuj ponownie za chwilę.`;
+      const p17Code = err?.response?.data?.error || err?.data?.error || '';
+      const p17Messages = {
+        p17_not_configured: 'Połączenie z P17 nie jest skonfigurowane. Backend PaulaAI wymaga sekretów P17_BASE_URL i P17_API_KEY.',
+        p17_rate_limited: 'Model P17 osiągnął limit zapytań. Spróbuj ponownie później.',
+        p17_timeout: 'Model P17 nie odpowiedział w wyznaczonym czasie. Spróbuj ponownie.',
+        p17_unavailable: 'Usługa P17 jest chwilowo niedostępna.',
+        conversation_not_found: 'Nie znaleziono tej rozmowy lub nie masz do niej dostępu.',
+        invalid_task_or_prompt: 'Żądanie do modelu P17 nie przeszło walidacji.',
+      };
+      aiResponse = route.task
+        ? (p17Messages[p17Code] || 'Nie udało się połączyć z modelem P17. Sprawdź dostępność usługi i spróbuj ponownie.')
+        : isLimit
+          ? 'Osiągnięto limit integracji AI. Spróbuj ponownie później.'
+          : 'Wystąpił błąd usługi AI. Spróbuj ponownie za chwilę.';
       setMessages(prev => prev.map(m =>
         m.id === 'streaming' ? { ...m, content: aiResponse, id: `error-${Date.now()}` } : m
       ));
