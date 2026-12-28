@@ -29,19 +29,19 @@ export default function LevelSelector({ currentLevel, problemsSolved, onSelect }
             transition={{ delay: index * 0.1 }}
             className={`relative p-6 rounded-2xl transition-all ${
               isUnlocked
-                ? `bg-gradient-to-br ${level.color} cursor-pointer shadow-lg hover:shadow-xl`
-                : 'bg-gray-200 cursor-not-allowed'
-            } ${isActive ? 'ring-4 ring-white ring-offset-4 ring-offset-gray-100' : ''}`}
+                ? 'bg-card border border-primary/40 cursor-pointer shadow-lg hover:border-primary'
+                : 'bg-secondary border border-border cursor-not-allowed'
+            } ${isActive ? 'ring-2 ring-primary ring-offset-2 ring-offset-background' : ''}`}
           >
             {!isUnlocked && (
-              <div className="absolute inset-0 bg-gray-400/50 rounded-2xl flex items-center justify-center">
-                <div className="bg-white/90 p-3 rounded-full">
+              <div className="absolute inset-0 bg-background/60 rounded-2xl flex items-center justify-center">
+                <div className="bg-secondary p-3 rounded-full">
                   <Lock className="w-6 h-6 text-gray-500" />
                 </div>
               </div>
             )}
             
-            <div className={`flex flex-col items-center ${isUnlocked ? 'text-white' : 'text-gray-400'}`}>
+            <div className={`flex flex-col items-center ${isUnlocked ? 'text-primary' : 'text-muted-foreground'}`}>
               <Icon className="w-10 h-10 mb-2" />
               <span className="font-bold text-lg">{level.name}</span>
               <span className="text-sm opacity-80">

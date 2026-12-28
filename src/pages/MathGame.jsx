@@ -150,19 +150,19 @@ export default function MathGame() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50 flex items-center justify-center">
+      <div className="min-h-screen bg-background text-foreground flex items-center justify-center">
         <motion.div
           animate={{ rotate: 360 }}
           transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
         >
-          <Calculator className="w-12 h-12 text-indigo-500" />
+          <Calculator className="w-12 h-12 text-primary" />
         </motion.div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50">
+    <div className="min-h-screen bg-background text-foreground">
       <Confetti trigger={showConfetti} />
       
       <div className="max-w-4xl mx-auto px-4 py-8">
@@ -177,13 +177,13 @@ export default function MathGame() {
               animate={{ rotate: [0, 10, -10, 0] }}
               transition={{ duration: 2, repeat: Infinity }}
             >
-              <Calculator className="w-10 h-10 text-indigo-600" />
+              <Calculator className="w-10 h-10 text-primary" />
             </motion.div>
-            <h1 className="text-4xl md:text-5xl font-black bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
+            <h1 className="font-heading text-4xl md:text-5xl text-primary">
               Math Quest
             </h1>
           </div>
-          <p className="text-gray-500 font-medium">Practice math and earn rewards!</p>
+          <p className="text-muted-foreground font-medium">Practice math and earn rewards!</p>
         </motion.div>
 
         {/* Stats */}
@@ -208,7 +208,7 @@ export default function MathGame() {
           transition={{ delay: 0.2 }}
           className="mb-6"
         >
-          <h2 className="text-lg font-bold text-gray-700 mb-3">Choose Your Level</h2>
+          <h2 className="text-lg font-bold text-foreground mb-3">Choose Your Level</h2>
           <LevelSelector
             currentLevel={progress.current_level || 1}
             problemsSolved={progress.problems_solved || 0}
@@ -223,7 +223,7 @@ export default function MathGame() {
           transition={{ delay: 0.3 }}
           className="mb-8"
         >
-          <h2 className="text-lg font-bold text-gray-700 mb-3">Choose Operation</h2>
+          <h2 className="text-lg font-bold text-foreground mb-3">Choose Operation</h2>
           <OperationSelector
             selected={operation}
             onSelect={setOperation}
@@ -251,11 +251,11 @@ export default function MathGame() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.5 }}
-          className="bg-white rounded-2xl p-6 shadow-lg border border-gray-100"
+          className="bg-card rounded-2xl p-6 shadow-lg border border-primary/20"
         >
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-bold text-gray-700">Your Badges</h2>
-            <span className="text-sm text-gray-500">
+            <h2 className="text-lg font-bold text-foreground">Your Badges</h2>
+            <span className="text-sm text-muted-foreground">
               {(progress.badges || []).length} / {allBadges.length} earned
             </span>
           </div>

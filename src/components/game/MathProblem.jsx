@@ -92,7 +92,7 @@ export default function MathProblem({ level, operation, onAnswer, disabled }) {
       transition={{ duration: 0.4 }}
       className="w-full"
     >
-      <div className={`bg-gradient-to-br ${operationColors[operation]} p-8 md:p-12 rounded-3xl shadow-2xl`}>
+      <div className={`bg-gradient-to-br from-card to-secondary border border-primary/30 p-8 md:p-12 rounded-3xl shadow-2xl`}>
         <motion.div
           key={`${problem.num1}-${problem.num2}`}
           initial={{ scale: 0.8, opacity: 0 }}
@@ -160,7 +160,7 @@ export default function MathProblem({ level, operation, onAnswer, disabled }) {
             <Button
               type="submit"
               disabled={disabled || !userAnswer || feedback !== null}
-              className="px-8 py-6 text-xl font-bold rounded-2xl bg-white text-gray-800 hover:bg-gray-100 shadow-lg hover:shadow-xl transition-all"
+              className="px-8 py-6 text-xl font-bold rounded-2xl bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg hover:shadow-xl transition-all"
             >
               <Sparkles className="w-5 h-5 mr-2" />
               Check Answer

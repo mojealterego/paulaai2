@@ -35,7 +35,7 @@ export default function MatchPopup({ isOpen, onClose, matchedUser, onSendMessage
             exit={{ scale: 0.5, opacity: 0 }}
             transition={{ type: "spring", damping: 15 }}
             onClick={e => e.stopPropagation()}
-            className="bg-white rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl"
+            className="bg-card border border-primary/30 rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl"
           >
             {/* Close button */}
             <button
@@ -52,13 +52,13 @@ export default function MatchPopup({ isOpen, onClose, matchedUser, onSendMessage
               transition={{ delay: 0.2 }}
               className="relative mx-auto w-24 h-24 mb-6"
             >
-              <div className="absolute inset-0 bg-gradient-to-r from-pink-500 to-rose-500 rounded-full flex items-center justify-center">
+              <div className="absolute inset-0 bg-gradient-to-r from-obsidian-soft to-primary rounded-full flex items-center justify-center">
                 <Heart className="w-12 h-12 text-white" fill="white" />
               </div>
               <motion.div
                 animate={{ scale: [1, 1.3, 1] }}
                 transition={{ repeat: Infinity, duration: 1.5 }}
-                className="absolute inset-0 bg-pink-500/30 rounded-full"
+                className="absolute inset-0 bg-primary/20 rounded-full"
               />
             </motion.div>
 
@@ -66,7 +66,7 @@ export default function MatchPopup({ isOpen, onClose, matchedUser, onSendMessage
               initial={{ y: 20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: 0.3 }}
-              className="text-3xl font-bold bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent mb-2"
+              className="font-heading text-3xl text-primary mb-2"
             >
               {isFromRadar ? 'Połączenie!' : 'To Match!'}
             </motion.h2>
@@ -75,7 +75,7 @@ export default function MatchPopup({ isOpen, onClose, matchedUser, onSendMessage
               initial={{ y: 20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: 0.4 }}
-              className="text-gray-500 mb-6"
+              className="text-muted-foreground mb-6"
             >
               {isFromRadar 
                 ? `${matchedUser?.anonymous_name || 'Ktoś'} odpowiedział/a na Twój ping!`
@@ -88,10 +88,10 @@ export default function MatchPopup({ isOpen, onClose, matchedUser, onSendMessage
               initial={{ y: 20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: 0.5 }}
-              className="bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl p-4 mb-6"
+              className="bg-primary/10 rounded-2xl p-4 mb-6"
             >
               <p className="text-xs text-amber-600 font-semibold mb-1">💡 Spark Question</p>
-              <p className="text-gray-700 text-sm">{randomIcebreaker}</p>
+              <p className="text-foreground text-sm">{randomIcebreaker}</p>
             </motion.div>
 
             <motion.div
@@ -109,7 +109,7 @@ export default function MatchPopup({ isOpen, onClose, matchedUser, onSendMessage
               </Button>
               <Button
                 onClick={onSendMessage}
-                className="flex-1 rounded-xl py-6 bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600"
+                className="flex-1 rounded-xl py-6 bg-gradient-to-r from-obsidian-soft to-primary hover:from-pink-600 hover:to-purple-600"
               >
                 <MessageCircle className="w-5 h-5 mr-2" />
                 Napisz

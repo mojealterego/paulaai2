@@ -7,11 +7,11 @@ export default function ChatList({ matches, profiles, currentUserId, onSelectCha
   if (!matches || matches.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-16 px-4">
-        <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+        <div className="w-20 h-20 bg-secondary rounded-full flex items-center justify-center mb-4">
           <MessageCircle className="w-10 h-10 text-gray-300" />
         </div>
-        <h3 className="text-lg font-semibold text-gray-700 mb-1">Brak rozmów</h3>
-        <p className="text-gray-500 text-center text-sm">
+        <h3 className="text-lg font-semibold text-foreground mb-1">Brak rozmów</h3>
+        <p className="text-muted-foreground text-center text-sm">
           Twoje dopasowania pojawią się tutaj
         </p>
       </div>
@@ -19,7 +19,7 @@ export default function ChatList({ matches, profiles, currentUserId, onSelectCha
   }
 
   return (
-    <div className="divide-y divide-gray-100">
+    <div className="divide-y divide-primary/15">
       {matches.map((match, index) => {
         const otherUserId = match.user1_id === currentUserId ? match.user2_id : match.user1_id;
         const otherProfile = profiles[otherUserId];
@@ -35,15 +35,15 @@ export default function ChatList({ matches, profiles, currentUserId, onSelectCha
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: index * 0.05 }}
-            className="flex items-center gap-4 p-4 hover:bg-gray-50 cursor-pointer transition-colors"
+            className="flex items-center gap-4 p-4 hover:bg-primary/5 cursor-pointer transition-colors"
             onClick={() => onSelectChat(match)}
           >
             {/* Avatar */}
             <div className="relative">
               <div className={`w-14 h-14 rounded-full flex items-center justify-center text-2xl ${
                 isRevealed 
-                  ? 'bg-gradient-to-r from-pink-100 to-purple-100' 
-                  : 'bg-gray-100'
+                  ? 'bg-gradient-to-r from-obsidian-soft to-primary/30' 
+                  : 'bg-secondary'
               }`}>
                 {isRevealed && otherProfile?.photos?.[0] ? (
                   <img 
@@ -65,19 +65,19 @@ export default function ChatList({ matches, profiles, currentUserId, onSelectCha
             {/* Info */}
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
-                <h4 className="font-semibold text-gray-800 truncate">
+                <h4 className="font-semibold text-foreground truncate">
                   {isRevealed 
                     ? otherProfile?.display_name 
                     : otherProfile?.anonymous_name || 'Anonim'}
                 </h4>
                 {!isRevealed && (
-                  <Badge variant="secondary" className="text-xs bg-gray-100">
+                  <Badge variant="secondary" className="text-xs bg-secondary">
                     <EyeOff className="w-3 h-3 mr-1" />
                     Ukryty
                   </Badge>
                 )}
               </div>
-              <p className="text-sm text-gray-500 truncate">
+              <p className="text-sm text-muted-foreground truncate">
                 {match.icebreaker_question || 'Rozpocznij rozmowę...'}
               </p>
             </div>
@@ -91,7 +91,7 @@ export default function ChatList({ matches, profiles, currentUserId, onSelectCha
                   e.stopPropagation();
                   onRevealProfile(match);
                 }}
-                className="p-2 bg-gradient-to-r from-pink-500 to-purple-500 text-white rounded-xl text-xs font-semibold flex items-center gap-1"
+                className="p-2 bg-gradient-to-r from-obsidian-soft to-primary text-white rounded-xl text-xs font-semibold flex items-center gap-1"
               >
                 <Eye className="w-4 h-4" />
                 Pokaż się

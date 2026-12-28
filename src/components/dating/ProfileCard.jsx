@@ -4,12 +4,12 @@ import { MapPin, Heart, Sparkles } from 'lucide-react';
 import { Badge } from "@/components/ui/badge";
 
 const intentLabels = {
-  kawa_teraz: { label: '☕ Kawa teraz', color: 'bg-amber-500', desc: 'Szuka kogoś na kawę teraz' },
-  spacer: { label: '🚶 Spacer', color: 'bg-green-500', desc: 'Chętnie pójdzie na spacer' },
-  rozmowa: { label: '💬 Rozmowa', color: 'bg-blue-500', desc: 'Szuka niezobowiązującej rozmowy' },
-  znajomosc: { label: '👋 Znajomość', color: 'bg-purple-500', desc: 'Otwarta/y na nowe znajomości' },
-  zwiazek: { label: '❤️ Związek', color: 'bg-pink-500', desc: 'Szuka poważnego związku' },
-  offline: { label: '😴 Offline', color: 'bg-gray-400', desc: 'Teraz niedostępna/y' },
+  kawa_teraz: { label: '☕ Kawa teraz', color: 'bg-obsidian-soft', desc: 'Szuka kogoś na kawę teraz' },
+  spacer: { label: '🚶 Spacer', color: 'bg-obsidian-soft', desc: 'Chętnie pójdzie na spacer' },
+  rozmowa: { label: '💬 Rozmowa', color: 'bg-obsidian-soft', desc: 'Szuka niezobowiązującej rozmowy' },
+  znajomosc: { label: '👋 Znajomość', color: 'bg-obsidian-soft', desc: 'Otwarta/y na nowe znajomości' },
+  zwiazek: { label: '❤️ Związek', color: 'bg-obsidian-soft', desc: 'Szuka poważnego związku' },
+  offline: { label: '😴 Offline', color: 'bg-obsidian-soft', desc: 'Teraz niedostępna/y' },
 };
 
 export default function ProfileCard({ profile, onLike, onPass, onSuperLike, style, drag }) {
@@ -25,10 +25,10 @@ export default function ProfileCard({ profile, onLike, onPass, onSuperLike, styl
         else if (offset.x < -100) onPass?.();
       }}
       whileDrag={{ cursor: 'grabbing' }}
-      className="absolute w-full max-w-sm bg-white rounded-3xl shadow-2xl overflow-hidden cursor-grab"
+      className="absolute w-full max-w-sm bg-card border border-primary/30 rounded-3xl shadow-2xl overflow-hidden cursor-grab"
     >
       {/* Photo */}
-      <div className="relative h-[450px] bg-gradient-to-br from-pink-100 to-purple-100">
+      <div className="relative h-[450px] bg-gradient-to-br from-secondary to-background">
         {profile.photos?.[0] ? (
           <img 
             src={profile.photos[0]} 
@@ -92,12 +92,12 @@ export default function ProfileCard({ profile, onLike, onPass, onSuperLike, styl
       </div>
 
       {/* Action buttons */}
-      <div className="flex justify-center gap-4 p-4 bg-white">
+      <div className="flex justify-center gap-4 p-4 bg-card">
         <motion.button
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
           onClick={onPass}
-          className="w-14 h-14 rounded-full bg-gray-100 flex items-center justify-center text-gray-400 hover:bg-gray-200 transition-colors"
+          className="w-14 h-14 rounded-full bg-secondary flex items-center justify-center text-muted-foreground hover:bg-primary/10 transition-colors"
         >
           <span className="text-2xl">✕</span>
         </motion.button>
@@ -106,7 +106,7 @@ export default function ProfileCard({ profile, onLike, onPass, onSuperLike, styl
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
           onClick={onSuperLike}
-          className="w-14 h-14 rounded-full bg-blue-100 flex items-center justify-center text-blue-500 hover:bg-blue-200 transition-colors"
+          className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary/20 transition-colors"
         >
           <Sparkles className="w-6 h-6" />
         </motion.button>
@@ -115,7 +115,7 @@ export default function ProfileCard({ profile, onLike, onPass, onSuperLike, styl
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
           onClick={onLike}
-          className="w-14 h-14 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 flex items-center justify-center text-white shadow-lg hover:shadow-xl transition-all"
+          className="w-14 h-14 rounded-full bg-gradient-to-r from-obsidian-soft to-primary flex items-center justify-center text-white shadow-lg hover:shadow-xl transition-all"
         >
           <Heart className="w-6 h-6" fill="white" />
         </motion.button>

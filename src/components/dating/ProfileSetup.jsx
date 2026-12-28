@@ -78,7 +78,7 @@ export default function ProfileSetup({ existingProfile, onSave, onCancel }) {
       animate={{ opacity: 1, y: 0 }}
       className="max-w-lg mx-auto p-6"
     >
-      <h2 className="text-2xl font-bold text-gray-800 mb-6">
+      <h2 className="font-heading text-3xl text-primary mb-6">
         {existingProfile ? 'Edytuj profil' : 'Stwórz profil'}
       </h2>
 
@@ -100,7 +100,7 @@ export default function ProfileSetup({ existingProfile, onSave, onCancel }) {
               </div>
             ))}
             {profile.photos.length < 6 && (
-              <label className="w-24 h-24 rounded-xl border-2 border-dashed border-gray-300 flex items-center justify-center cursor-pointer hover:border-pink-400 transition-colors">
+              <label className="w-24 h-24 rounded-xl border-2 border-dashed border-primary/30 flex items-center justify-center cursor-pointer hover:border-primary transition-colors">
                 <input
                   type="file"
                   accept="image/*"
@@ -108,7 +108,7 @@ export default function ProfileSetup({ existingProfile, onSave, onCancel }) {
                   className="hidden"
                 />
                 {uploading ? (
-                  <div className="animate-spin w-6 h-6 border-2 border-pink-500 border-t-transparent rounded-full" />
+                  <div className="animate-spin w-6 h-6 border-2 border-primary border-t-transparent rounded-full" />
                 ) : (
                   <Plus className="w-8 h-8 text-gray-400" />
                 )}
@@ -128,8 +128,8 @@ export default function ProfileSetup({ existingProfile, onSave, onCancel }) {
                 onClick={() => setProfile(prev => ({ ...prev, avatar_emoji: emoji }))}
                 className={`w-12 h-12 text-2xl rounded-xl transition-all ${
                   profile.avatar_emoji === emoji 
-                    ? 'bg-pink-100 ring-2 ring-pink-500' 
-                    : 'bg-gray-100 hover:bg-gray-200'
+                    ? 'bg-primary/20 ring-2 ring-primary' 
+                    : 'bg-secondary hover:bg-primary/10'
                 }`}
               >
                 {emoji}
@@ -213,8 +213,8 @@ export default function ProfileSetup({ existingProfile, onSave, onCancel }) {
                 onClick={() => toggleLookingFor(gender)}
                 className={`px-4 py-2 rounded-xl transition-all ${
                   profile.looking_for.includes(gender)
-                    ? 'bg-pink-500 text-white'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-secondary text-foreground hover:bg-primary/10'
                 }`}
               >
                 {gender.charAt(0).toUpperCase() + gender.slice(1)}
@@ -246,8 +246,8 @@ export default function ProfileSetup({ existingProfile, onSave, onCancel }) {
                 onClick={() => toggleInterest(interest)}
                 className={`px-3 py-1.5 rounded-full text-sm transition-all ${
                   profile.interests.includes(interest)
-                    ? 'bg-purple-500 text-white'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-secondary text-foreground hover:bg-primary/10'
                 }`}
               >
                 {interest}
@@ -265,7 +265,7 @@ export default function ProfileSetup({ existingProfile, onSave, onCancel }) {
           )}
           <Button
             type="submit"
-            className="flex-1 rounded-xl bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600"
+            className="flex-1 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90"
           >
             {existingProfile ? 'Zapisz zmiany' : 'Stwórz profil'}
           </Button>

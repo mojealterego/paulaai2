@@ -36,7 +36,7 @@ export default function BadgeDisplay({ earnedBadges = [], newBadge = null, onClo
             <motion.div
               initial={{ y: 50 }}
               animate={{ y: 0 }}
-              className="bg-white rounded-3xl p-8 text-center max-w-sm shadow-2xl"
+              className="bg-card border border-primary/30 rounded-3xl p-8 text-center max-w-sm shadow-2xl"
               onClick={e => e.stopPropagation()}
             >
               <motion.div
@@ -48,7 +48,7 @@ export default function BadgeDisplay({ earnedBadges = [], newBadge = null, onClo
               >
                 <Sparkles className="w-12 h-12 text-amber-400 mx-auto mb-4" />
               </motion.div>
-              <h3 className="text-2xl font-bold text-gray-800 mb-2">New Badge Earned!</h3>
+              <h3 className="font-heading text-2xl text-primary mb-2">New Badge Earned!</h3>
               
               {(() => {
                 const badge = allBadges.find(b => b.id === newBadge);
@@ -59,7 +59,7 @@ export default function BadgeDisplay({ earnedBadges = [], newBadge = null, onClo
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
                     transition={{ delay: 0.2, type: "spring" }}
-                    className={`inline-flex flex-col items-center p-6 rounded-2xl bg-gradient-to-br ${badge.color} text-white mt-4`}
+                    className={`inline-flex flex-col items-center p-6 rounded-2xl bg-gradient-to-br from-secondary to-primary text-foreground mt-4`}
                   >
                     <Icon className="w-16 h-16 mb-3" />
                     <span className="font-bold text-xl">{badge.name}</span>
@@ -70,7 +70,7 @@ export default function BadgeDisplay({ earnedBadges = [], newBadge = null, onClo
               
               <button
                 onClick={onClose}
-                className="mt-6 px-6 py-3 bg-gray-100 hover:bg-gray-200 rounded-xl font-semibold text-gray-700 transition-colors"
+                className="mt-6 px-6 py-3 bg-primary hover:bg-primary/90 rounded-xl font-semibold text-primary-foreground transition-colors"
               >
                 Awesome!
               </button>
@@ -94,13 +94,13 @@ export default function BadgeDisplay({ earnedBadges = [], newBadge = null, onClo
               title={`${badge.name}: ${badge.description}`}
               className={`relative aspect-square rounded-xl flex items-center justify-center transition-all ${
                 isEarned 
-                  ? `bg-gradient-to-br ${badge.color} shadow-lg` 
-                  : 'bg-gray-100'
+                  ? 'bg-gradient-to-br from-secondary to-primary shadow-lg'
+                  : 'bg-secondary'
               }`}
             >
-              <Icon className={`w-6 h-6 ${isEarned ? 'text-white' : 'text-gray-300'}`} />
+              <Icon className={`w-6 h-6 ${isEarned ? 'text-white' : 'text-muted-foreground'}`} />
               {!isEarned && (
-                <div className="absolute inset-0 bg-gray-200/50 rounded-xl" />
+                <div className="absolute inset-0 bg-background/50 rounded-xl" />
               )}
             </motion.div>
           );

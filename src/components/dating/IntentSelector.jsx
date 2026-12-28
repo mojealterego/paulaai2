@@ -14,7 +14,7 @@ const intents = [
 export default function IntentSelector({ selected, onChange }) {
   return (
     <div className="space-y-3">
-      <h3 className="font-semibold text-gray-700 mb-4">Czego teraz szukasz?</h3>
+      <h3 className="font-heading text-lg text-foreground mb-4">Czego teraz szukasz?</h3>
       <div className="grid grid-cols-2 gap-3">
         {intents.map((intent, index) => {
           const isSelected = selected === intent.id;
@@ -31,17 +31,17 @@ export default function IntentSelector({ selected, onChange }) {
               onClick={() => onChange(intent.id)}
               className={`relative p-4 rounded-2xl text-left transition-all ${
                 isSelected 
-                  ? `bg-gradient-to-r ${intent.color} text-white shadow-lg` 
-                  : 'bg-gray-50 hover:bg-gray-100'
+                  ? 'bg-primary/20 border border-primary/60 text-foreground shadow-lg'
+                  : 'bg-card border border-primary/15 hover:border-primary/40'
               }`}
             >
               <div className="flex items-center gap-3">
                 <span className="text-2xl">{intent.emoji}</span>
                 <div>
-                  <p className={`font-semibold ${isSelected ? 'text-white' : 'text-gray-800'}`}>
+                  <p className={`font-semibold ${isSelected ? 'text-primary' : 'text-foreground'}`}>
                     {intent.label}
                   </p>
-                  <p className={`text-xs ${isSelected ? 'text-white/80' : 'text-gray-500'}`}>
+                  <p className={`text-xs ${isSelected ? 'text-foreground/80' : 'text-muted-foreground'}`}>
                     {intent.desc}
                   </p>
                 </div>

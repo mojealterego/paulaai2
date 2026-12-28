@@ -44,21 +44,21 @@ export default function StatsDisplay({ score, streak, bestStreak, problemsSolved
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.1 }}
-            className={`${stat.bgColor} rounded-2xl p-4 flex items-center gap-3`}
+            className="bg-card border border-primary/20 rounded-2xl p-4 flex items-center gap-3"
           >
-            <div className={`p-2 rounded-xl bg-white shadow-sm`}>
-              <Icon className={`w-5 h-5 ${stat.color}`} />
+            <div className={`p-2 rounded-xl bg-primary/10 shadow-sm`}>
+              <Icon className="w-5 h-5 text-primary" />
             </div>
             <div>
               <motion.p 
                 key={stat.value}
                 initial={{ scale: 1.2 }}
                 animate={{ scale: 1 }}
-                className={`text-2xl font-bold ${stat.color}`}
+                className="text-2xl font-bold text-primary"
               >
                 {stat.value}
               </motion.p>
-              <p className="text-xs text-gray-500 font-medium">{stat.label}</p>
+              <p className="text-xs text-muted-foreground font-medium">{stat.label}</p>
             </div>
           </motion.div>
         );

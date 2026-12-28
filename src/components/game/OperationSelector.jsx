@@ -28,13 +28,13 @@ export default function OperationSelector({ selected, onSelect, masteryStats }) 
             onClick={() => onSelect(op.id)}
             className={`relative overflow-hidden p-4 rounded-xl transition-all ${
               isSelected 
-                ? `${op.color} text-white shadow-lg` 
-                : `bg-white border-2 border-gray-200 text-gray-700 ${op.hoverColor.replace('hover:bg', 'hover:border')}`
+                ? 'bg-primary/20 border-2 border-primary text-foreground shadow-lg'
+                : 'bg-card border-2 border-primary/15 text-foreground hover:border-primary/50'
             }`}
           >
             <div className="flex flex-col items-center gap-2">
-              <div className={`p-2 rounded-lg ${isSelected ? 'bg-white/20' : 'bg-gray-100'}`}>
-                <Icon className={`w-6 h-6 ${isSelected ? 'text-white' : 'text-gray-600'}`} />
+              <div className={`p-2 rounded-lg ${isSelected ? 'bg-primary/20' : 'bg-secondary'}`}>
+                <Icon className={`w-6 h-6 ${isSelected ? 'text-primary' : 'text-muted-foreground'}`} />
               </div>
               <span className="font-semibold">{op.name}</span>
               <span className="text-xs opacity-70">{mastery} solved</span>

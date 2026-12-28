@@ -27,10 +27,10 @@ export default function RadarView({ nearbyUsers, onPing, isRadarOn, onToggleRada
       {/* Radar Circle */}
       <div className="relative w-80 h-80 md:w-96 md:h-96">
         {/* Background circles */}
-        <div className="absolute inset-0 rounded-full border-2 border-pink-200/30" />
-        <div className="absolute inset-[15%] rounded-full border-2 border-pink-200/40" />
-        <div className="absolute inset-[30%] rounded-full border-2 border-pink-200/50" />
-        <div className="absolute inset-[45%] rounded-full border-2 border-pink-200/60" />
+        <div className="absolute inset-0 rounded-full border-2 border-primary/30" />
+        <div className="absolute inset-[15%] rounded-full border-2 border-primary/40" />
+        <div className="absolute inset-[30%] rounded-full border-2 border-primary/50" />
+        <div className="absolute inset-[45%] rounded-full border-2 border-primary/60" />
 
         {/* Pulse animation */}
         {isRadarOn && (
@@ -39,7 +39,7 @@ export default function RadarView({ nearbyUsers, onPing, isRadarOn, onToggleRada
             initial={{ scale: 0.3, opacity: 0.8 }}
             animate={{ scale: 1.5, opacity: 0 }}
             transition={{ duration: 2, ease: "easeOut" }}
-            className="absolute inset-0 rounded-full bg-gradient-to-r from-pink-500/30 to-purple-500/30"
+            className="absolute inset-0 rounded-full bg-gradient-to-r from-primary/30 to-transparent"
           />
         )}
 
@@ -47,7 +47,7 @@ export default function RadarView({ nearbyUsers, onPing, isRadarOn, onToggleRada
         <motion.div
           animate={isRadarOn ? { scale: [1, 1.1, 1] } : {}}
           transition={{ repeat: Infinity, duration: 2 }}
-          className="absolute inset-[42%] rounded-full bg-gradient-to-r from-pink-500 to-purple-500 flex items-center justify-center shadow-lg"
+          className="absolute inset-[42%] rounded-full bg-gradient-to-r from-obsidian-soft to-primary flex items-center justify-center shadow-lg"
         >
           <span className="text-white text-2xl">👤</span>
         </motion.div>
@@ -108,8 +108,8 @@ export default function RadarView({ nearbyUsers, onPing, isRadarOn, onToggleRada
         onClick={onToggleRadar}
         className={`mt-8 px-8 py-4 rounded-2xl font-bold text-lg flex items-center gap-3 transition-all ${
           isRadarOn 
-            ? 'bg-gradient-to-r from-pink-500 to-purple-500 text-white shadow-lg' 
-            : 'bg-gray-100 text-gray-600'
+            ? 'bg-gradient-to-r from-obsidian-soft to-primary text-white shadow-lg' 
+            : 'bg-secondary text-muted-foreground'
         }`}
       >
         <Radio className={`w-6 h-6 ${isRadarOn ? 'animate-pulse' : ''}`} />
@@ -117,7 +117,7 @@ export default function RadarView({ nearbyUsers, onPing, isRadarOn, onToggleRada
       </motion.button>
 
       {isRadarOn && (
-        <p className="text-gray-500 text-sm mt-3 text-center">
+        <p className="text-muted-foreground text-sm mt-3 text-center">
           {nearbyUsers.length} osób w pobliżu • Dotknij aby wysłać anonimowy ping
         </p>
       )}

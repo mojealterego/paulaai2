@@ -234,7 +234,7 @@ export default function Dating() {
   // Show profile setup if no profile exists
   if (!profileLoading && !myProfile) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50">
+      <div className="min-h-screen bg-background text-foreground">
         <ProfileSetup onSave={(data) => saveProfile.mutate(data)} />
       </div>
     );
@@ -243,11 +243,11 @@ export default function Dating() {
   // Loading
   if (profileLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center">
+      <div className="min-h-screen bg-background text-foreground flex items-center justify-center">
         <motion.div
           animate={{ rotate: 360 }}
           transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-          className="w-12 h-12 border-4 border-pink-500 border-t-transparent rounded-full"
+          className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full"
         />
       </div>
     );
@@ -263,7 +263,7 @@ export default function Dating() {
                         (selectedChat.user2_id === myProfile.id && selectedChat.user2_revealed);
 
     return (
-      <div className="h-screen bg-gray-50">
+      <div className="h-screen bg-background text-foreground">
         <ChatView
           match={selectedChat}
           otherProfile={otherProfile}
@@ -280,11 +280,11 @@ export default function Dating() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 pb-20">
+    <div className="min-h-screen bg-background text-foreground pb-20">
       {/* Header */}
-      <div className="bg-white/80 backdrop-blur-lg border-b sticky top-0 z-40">
+      <div className="bg-background/90 backdrop-blur-lg border-b border-primary/20 sticky top-0 z-40">
         <div className="max-w-lg mx-auto px-4 py-4">
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent">
+          <h1 className="font-heading text-3xl text-primary tracking-wide">
             💕 Spark
           </h1>
         </div>
@@ -319,8 +319,8 @@ export default function Dating() {
                         onClick={() => updateIntent.mutate(opt.id)}
                         className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${
                           myProfile.current_intent === opt.id
-                            ? 'bg-pink-500 border-pink-500 text-white shadow'
-                            : 'bg-white border-gray-200 text-gray-600 hover:border-pink-300'
+                            ? 'bg-primary border-primary text-primary-foreground shadow'
+                            : 'bg-card border-primary/20 text-muted-foreground hover:border-primary/60'
                         }`}
                       >
                         <span>{opt.emoji}</span>
@@ -344,10 +344,10 @@ export default function Dating() {
               ) : (
                 <div className="text-center py-16">
                   <div className="text-6xl mb-4">🔍</div>
-                  <h3 className="text-xl font-semibold text-gray-700 mb-2">
+                  <h3 className="font-heading text-xl text-foreground mb-2">
                     Brak nowych profili
                   </h3>
-                  <p className="text-gray-500">
+                  <p className="text-muted-foreground">
                     Sprawdź później lub włącz radar!
                   </p>
                 </div>
@@ -383,7 +383,7 @@ export default function Dating() {
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 20 }}
-              className="bg-white rounded-2xl shadow-lg overflow-hidden"
+              className="bg-card border border-primary/20 rounded-2xl shadow-lg overflow-hidden"
             >
               <ChatList
                 matches={matches}
@@ -413,7 +413,7 @@ export default function Dating() {
       </div>
 
       {/* Bottom navigation */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white border-t shadow-lg">
+      <div className="fixed bottom-0 left-0 right-0 bg-background/95 backdrop-blur border-t border-primary/20 shadow-lg">
         <div className="max-w-lg mx-auto flex">
           {TABS.map((tab) => {
             const Icon = tab.icon;
@@ -425,13 +425,13 @@ export default function Dating() {
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex-1 py-4 flex flex-col items-center gap-1 transition-colors relative ${
-                  isActive ? 'text-pink-500' : 'text-gray-400'
+                  isActive ? 'text-primary' : 'text-muted-foreground'
                 }`}
               >
                 <Icon className="w-6 h-6" />
                 <span className="text-xs font-medium">{tab.label}</span>
                 {hasNotification && (
-                  <span className="absolute top-3 right-1/4 w-2 h-2 bg-pink-500 rounded-full" />
+                  <span className="absolute top-3 right-1/4 w-2 h-2 bg-primary rounded-full" />
                 )}
               </button>
             );
