@@ -115,3 +115,17 @@ The tests use Node's built-in test runner and do not call Base44, P17 or NVIDIA.
 The repository contains the server bridge and the frontend call path. The Base44 secrets, function deployment, reachable HTTPS P17 endpoint and live authenticated end-to-end call still require deployment-side configuration and verification. NVIDIA trial access remains evaluation-only; do not treat this integration as production-approved without the applicable terms and privacy review.
 
 The current Base44 Free plan includes backend functions, but the personal Free workspace is limited to 100 integration credits per month. This design does not require a separate paid P17 proxy service; calls still depend on that Base44 allowance and on the P17 service being hosted at a reachable HTTPS endpoint.
+
+
+## App MCP — secure two-way connection
+
+The published Base44 App MCP is the authenticated tool interface for external assistants. The MCP config explicitly disables direct entity access for all nine app entities and exposes only two custom tools:
+
+- `paula_list_llm_models` → `getP17Status`: checks P17 readiness and returns only approved chat-completion trial routes.
+- `paula_chat_with_llm` → `chatWithP17`: calls the existing authenticated P17 bridge. It still enforces the app user's consent, conversation ownership, fixed `fast/deep` task allowlist and server-side provider model mapping.
+
+The App MCP URL must be copied from the Base44 editor's Dashboard → MCP page. Do not assume a URL such as `/api/mcp`. Connect with Streamable HTTP and OAuth, then publish the app to activate the updated tool list. See https://base44.mintlify.app/Integrations/app-mcp.
+
+The App MCP connection is separate from the Base44 platform developer MCP and from GitHub source control. Source-code changes continue through this repository's `main` branch. The app MCP does not expose GitHub write operations or raw entity access.
+
+Run tests with `npm test`. The P17 status handler tests use fake readiness/model responses and never contact NVIDIA.

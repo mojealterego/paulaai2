@@ -7,17 +7,146 @@
       "description": "Rozmowa głosowa bez dostępu do narzędzi i danych aplikacji.",
       "tools": {
         "entity_overrides": {
-          "ChatMessage": { "operations": [] },
-          "Conversation": { "operations": [] },
-          "GameProgress": { "operations": [] },
-          "Like": { "operations": [] },
-          "Match": { "operations": [] },
-          "Message": { "operations": [] },
-          "PaulaMemory": { "operations": [] },
-          "UserProfile": { "operations": [] },
-          "VoiceSession": { "operations": [] }
+          "ChatMessage": {
+            "operations": []
+          },
+          "Conversation": {
+            "operations": []
+          },
+          "GameProgress": {
+            "operations": []
+          },
+          "Like": {
+            "operations": []
+          },
+          "Match": {
+            "operations": []
+          },
+          "Message": {
+            "operations": []
+          },
+          "PaulaMemory": {
+            "operations": []
+          },
+          "UserProfile": {
+            "operations": []
+          },
+          "VoiceSession": {
+            "operations": []
+          }
         }
       }
     }
-  ]
+  ],
+  "tools": {
+    "excluded_agents": [],
+    "entity_overrides": {
+      "ChatMessage": {
+        "operations": []
+      },
+      "Conversation": {
+        "operations": []
+      },
+      "GameProgress": {
+        "operations": []
+      },
+      "Like": {
+        "operations": []
+      },
+      "Match": {
+        "operations": []
+      },
+      "Message": {
+        "operations": []
+      },
+      "PaulaMemory": {
+        "operations": []
+      },
+      "UserProfile": {
+        "operations": []
+      },
+      "VoiceSession": {
+        "operations": []
+      }
+    },
+    "functions": [
+      {
+        "name": "paula_list_llm_models",
+        "title": "Sprawdź modele LLM Pauli",
+        "description": "Sprawdza gotowość P17 i zwraca wyłącznie aktywne modele obsługujące chat completions. Nie zwraca sekretów ani danych rozmów.",
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "handler": "getP17Status",
+        "method": "post",
+        "disabled": false
+      },
+      {
+        "name": "paula_chat_with_llm",
+        "title": "Wyślij wiadomość do modelu Pauli",
+        "description": "Wysyła wiadomość przez istniejący P17 router. Wymaga OAuth, zgody na zewnętrzne przetwarzanie P17 i rozmowy należącej do zalogowanego użytkownika. Dozwolone zadania: fast albo deep. Model i provider wybiera backend.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "conversationId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "task": {
+              "type": "string",
+              "enum": [
+                "fast",
+                "deep"
+              ]
+            },
+            "systemPrompt": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32000
+            },
+            "messages": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 11,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "user",
+                      "assistant"
+                    ]
+                  },
+                  "content": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 16000
+                  }
+                },
+                "required": [
+                  "role",
+                  "content"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "conversationId",
+            "task",
+            "systemPrompt",
+            "messages"
+          ],
+          "additionalProperties": false
+        },
+        "handler": "chatWithP17",
+        "method": "post",
+        "disabled": false
+      }
+    ]
+  }
 }
