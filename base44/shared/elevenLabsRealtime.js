@@ -110,13 +110,6 @@ function buildPaulaAgentPayload(voiceId) {
       auth: {
         enable_auth: true,
       },
-      widget: {
-        variant: 'full',
-        avatar: {
-          type: 'url',
-          url: 'https://app.paula-ai.example/assets/paula-avatar.png',
-        },
-      },
     },
     conversation_config: {
       agent: {
