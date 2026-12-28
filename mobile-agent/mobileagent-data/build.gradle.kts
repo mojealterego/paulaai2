@@ -18,7 +18,6 @@ targetCompatibility = JavaVersion.VERSION_17
 ksp {
 arg("room.schemaLocation", "$projectDir/schemas")
 arg("room.generateKotlin", "true")
-<PARSED TEXT FOR PAGE: 81 / 164>
 }
 dependencies {
 api(project(":mobileagent-domain"))

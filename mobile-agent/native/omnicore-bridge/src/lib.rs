@@ -22,7 +22,6 @@ BridgeError::UnsupportedOmniCoreVersion => "Nieznana lub nieobsługiwana wersja
 systemu OmniCore.",
 BridgeError::InvalidPeerIdentity => "Nieprawidłowa tożsamość peera.",
 BridgeError::NamespaceViolation => "Naruszenie przestrzeni nazw Zenoh.",
-<PARSED TEXT FOR PAGE: 129 / 164>
 BridgeError::PayloadTooLarge => "Rozmiar ładunku przekracza limit 32 KiB.",
 BridgeError::AdapterNotBound => "Adapter dla tej wersji OmniCore nie jest
 powiązany (fail-closed).",
@@ -65,7 +64,6 @@ fn validate_peer_identity(peer: &str) -> bool {
 fn validate_namespace(ns: &str) -> bool {
 if !ns.starts_with(ALLOWED_NAMESPACE_PREFIX) || ns.len() > 160 {
 return false;
-<PARSED TEXT FOR PAGE: 130 / 164>
 }
 !ns.contains("..") && !ns.contains('*') && !ns.contains('?') && !ns.contains('\\')
 }
@@ -110,7 +108,6 @@ let _resolved = resolve_known_version(&request.omnicore_version)
 .ok_or(BridgeError::UnsupportedOmniCoreVersion)?;
 Err(BridgeError::AdapterNotBound)
 }
-<PARSED TEXT FOR PAGE: 131 / 164>
 #[cfg(test)]
 mod tests {
 use super::*;
@@ -153,7 +150,6 @@ BridgeError::PayloadTooLarge
 fn known_versions_return_adapter_not_bound() {
 for ver in ["7.1", "8", "17 PRO"] {
 assert_eq!(
-<PARSED TEXT FOR PAGE: 132 / 164>
 invoke_contract(base_request(ver)).unwrap_err(),
 BridgeError::AdapterNotBound
 );

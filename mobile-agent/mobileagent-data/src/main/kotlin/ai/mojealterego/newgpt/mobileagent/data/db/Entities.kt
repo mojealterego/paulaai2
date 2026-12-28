@@ -22,7 +22,6 @@ val freeStorageBytes: Long?,
 val thermalState: String,
 val batteryPercent: Int?,
 val isCharging: Boolean?,
-<PARSED TEXT FOR PAGE: 84 / 164>
 val connectionState: String,
 val transport: String,
 val provenanceSource: String,
@@ -68,7 +67,6 @@ Index(value = ["deviceId", "updatedAtEpochMs"])
 ]
 )
 data class OperationEntity(
-<PARSED TEXT FOR PAGE: 85 / 164>
 @PrimaryKey val operationId: String,
 val tenantId: String,
 val deviceId: String,
@@ -116,7 +114,6 @@ val consentGrantId: String?,
 val status: String,
 val errorCode: String?,
 val redactedDetailsJson: String,
-<PARSED TEXT FOR PAGE: 86 / 164>
 val timestampEpochMs: Long,
 val createdAtEpochMs: Long,
 val updatedAtEpochMs: Long,
@@ -162,7 +159,6 @@ val revision: Long,
 val completedStepIdsCsv: String,
 val payloadHash: String,
 val encryptedMetadata: ByteArray,
-<PARSED TEXT FOR PAGE: 87 / 164>
 val idempotencyKey: String,
 val artifactRef: String?,
 val stateSnapshot: String,
@@ -208,7 +204,6 @@ val schemaVersion: Int = 1
 data class ConsentAuditEntity(
 @PrimaryKey val consentAuditId: String,
 val tenantId: String,
-<PARSED TEXT FOR PAGE: 88 / 164>
 val grantId: String?,
 val operationId: String,
 val deviceId: String,
@@ -254,7 +249,6 @@ data class AdapterHealthEntity(
 val tenantId: String,
 val adapterId: String,
 val deviceId: String,
-<PARSED TEXT FOR PAGE: 89 / 164>
 val healthState: String,
 val lastErrorCode: String?,
 val lastCheckEpochMs: Long,
@@ -300,7 +294,6 @@ val metricSource: String,
 val unit: String,
 val sampleCount: Int,
 val p50Ms: Long?,
-<PARSED TEXT FOR PAGE: 90 / 164>
 val p95Ms: Long?,
 val p99Ms: Long?,
 val windowStartEpochMs: Long,

@@ -19,7 +19,6 @@ string peer_identity;
 string topic_namespace;
 string capability_id;
 bytes payload;
-<PARSED TEXT FOR PAGE: 128 / 164>
 };
 dictionary BridgeResponse {
 u32 protocol_version;

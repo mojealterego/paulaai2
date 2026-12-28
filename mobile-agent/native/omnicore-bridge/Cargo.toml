@@ -6,7 +6,6 @@ publish = false
 [lib]
 crate-type = ["cdylib", "staticlib", "rlib"]
 name = "omnicore_bridge"
-<PARSED TEXT FOR PAGE: 127 / 164>
 [features]
 default = []
 # Przed włączeniem zweryfikuj dokładną wersję crate `zenoh` odpowiadającą linii zenohd

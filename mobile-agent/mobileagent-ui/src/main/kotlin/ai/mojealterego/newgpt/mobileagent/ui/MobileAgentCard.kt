@@ -11,7 +11,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-<PARSED TEXT FOR PAGE: 136 / 164>
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
@@ -58,7 +57,6 @@ onResume = viewModel::resumeAfterStop
 Spacer(Modifier.height(12.dp))
 StatusBanner(uiState = snapshot.uiState)
 Spacer(Modifier.height(12.dp))
-<PARSED TEXT FOR PAGE: 137 / 164>
 val waiting = snapshot.uiState as? UiScreenState.WaitingForConsent
 if (waiting != null) {
 ConsentPromptCard(
@@ -103,7 +101,6 @@ onResume: () -> Unit
 Row(
 modifier = Modifier.fillMaxWidth(),
 horizontalArrangement = Arrangement.SpaceBetween,
-<PARSED TEXT FOR PAGE: 138 / 164>
 verticalAlignment = Alignment.CenterVertically
 ) {
 Column(modifier = Modifier.weight(1f)) {
@@ -148,7 +145,6 @@ is UiScreenState.NeedsUserReview -> "Wymaga decyzji: ${uiState.reason}" to
 "NEEDS_USER_REVIEW"
 is UiScreenState.Uncertain -> "Wynik niepewny (reconciliation): ${uiState.reason}" to
 "UNCERTAIN"
-<PARSED TEXT FOR PAGE: 139 / 164>
 is UiScreenState.Unsupported -> "Nieobsługiwane: ${uiState.reason}" to
 "UNSUPPORTED"
 }
@@ -195,7 +191,6 @@ Row(verticalAlignment = Alignment.CenterVertically) {
 Checkbox(checked = explicitAck, onCheckedChange = { explicitAck = it })
 Text("Potwierdzam zakres operacji na ${prompt.deviceModelLabel}", style =
 MaterialTheme.typography.bodySmall)
-<PARSED TEXT FOR PAGE: 140 / 164>
 }
 if (prompt.requiresSecondPlatformGate) {
 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -240,7 +235,6 @@ Text(
 "RAM wolny: ${local.availableRamBytes?.let { "${it / (1024 * 1024)} MiB" } ?: "UNKNOWN"} • " +
 "Storage: ${local.freeStorageBytes?.let { "${it / (1024 * 1024)} MiB" } ?: "UNKNOWN"}",
 style = MaterialTheme.typography.bodySmall
-<PARSED TEXT FOR PAGE: 141 / 164>
 )
 Text(
 "Termika: ${local.thermalState.name} • Bateria: ${local.batteryPercent?.let { "$it%" } ?: "UNKNOWN"}",
@@ -285,7 +279,6 @@ modifier = Modifier
 .height(260.dp),
 verticalArrangement = Arrangement.spacedBy(6.dp)
 ) {
-<PARSED TEXT FOR PAGE: 142 / 164>
 items(capabilities, key = { "${it.id.value}@${it.version}" }) { cap ->
 Surface(
 modifier = Modifier.fillMaxWidth(),
@@ -332,7 +325,6 @@ MaterialTheme.typography.titleSmall)
 snapshot.recentAuditEvents.take(5).forEach { e ->
 Text(
 "${e.action} • ${e.policyDecision} • ${e.status}",
-<PARSED TEXT FOR PAGE: 143 / 164>
 style = MaterialTheme.typography.labelSmall,
 fontFamily = FontFamily.Monospace
 )
