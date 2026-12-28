@@ -301,9 +301,9 @@ export function createDeleteElevenLabsCredentialHandler({
       return json(503, { error: 'credential_lookup_failed' });
     }
 
-    if (!current?.id) return json(200, { deleted: true, remoteAgentDeleted: false });
+    if (!current?.id) return json(200, { deleted: true, remoteAgentDeleted: null });
 
-    let remoteAgentDeleted = false;
+    let remoteAgentDeleted = current.agent_id ? false : null;
     if (current.agent_id) {
       const masterSecret = getSecret(secrets, 'PAULA_CREDENTIAL_ENCRYPTION_KEY');
       let apiKey = '';
