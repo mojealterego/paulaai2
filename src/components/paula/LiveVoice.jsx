@@ -2,8 +2,8 @@ import React from 'react';
 import { AudioLines, Mic, MicOff, Phone, PhoneOff, Sparkles } from 'lucide-react';
 import useLiveVoice from '@/components/paula/useLiveVoice';
 
-export default function LiveVoice({ conversationId, avatarUrl, avatarVideoUrl }) {
-  const voice = useLiveVoice(conversationId);
+export default function LiveVoice({ conversationId, avatarUrl, avatarVideoUrl, voiceConsent = false }) {
+  const voice = useLiveVoice(conversationId, voiceConsent);
   const isLive = voice.status === 'live';
   const isConnecting = voice.status === 'connecting';
 
@@ -55,11 +55,11 @@ export default function LiveVoice({ conversationId, avatarUrl, avatarVideoUrl })
           <button
             type="button"
             onClick={voice.start}
-            disabled={isConnecting}
+            disabled={isConnecting || !voiceConsent}
             className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 py-2 font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <Phone className="h-4 w-4" aria-hidden="true" />
-            Rozmawiaj na żywo
+            {voiceConsent ? 'Rozmawiaj na żywo' : 'Wymagana zgoda ElevenLabs'}
           </button>
         ) : (
           <div className="flex items-center gap-2">
@@ -91,6 +91,12 @@ export default function LiveVoice({ conversationId, avatarUrl, avatarVideoUrl })
           {voice.captions.user && <p><strong className="text-foreground">Ty:</strong> {voice.captions.user}</p>}
           {voice.captions.assistant && <p><strong className="text-primary">Paula:</strong> {voice.captions.assistant}</p>}
         </div>
+      )}
+
+      {!voiceConsent && voice.status === 'idle' && (
+        <p className="mx-auto mt-2 w-full max-w-4xl text-xs text-amber-400">
+          Aby uruchomić mikrofon i rozmowę realtime, włącz zgodę ElevenLabs w Ustawieniach Pauli.
+        </p>
       )}
 
       {voice.error && (
