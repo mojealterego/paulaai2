@@ -93,6 +93,15 @@ Run the dependency-free contract and routing tests with:
 
 The tests use Node's built-in test runner and do not call Base44, P17 or NVIDIA. A successful local test run does not prove that the deployed Base44 function can reach the P17 host.
 
+### Verification status — 2026-12-28
+
+- 31 offline Node.js tests passed in an isolated local harness built from the exact read-back copies of `p17Protocol.js`, `p17Gateway.js`, `modelRouter.js` and their three test files from `main`.
+- The same harness type-checked the Base44 function wrapper and its shared JavaScript modules using local TypeScript shims for Base44 runtime imports.
+- This is not a full checkout build: `npm test`, Vite production build, real Base44 deploy, browser E2E and real P17/NVIDIA calls were **not run**.
+- Regression tests cover authentication, ownership, model allowlists, malformed input, HTTPS endpoint validation, secret handling, redirects, provider error mapping, body limits and timeouts (including stalled response-body reads).
+
 ### Integration status
 
 The repository contains the server bridge and the frontend call path. The Base44 secrets, function deployment, reachable HTTPS P17 endpoint and live authenticated end-to-end call still require deployment-side configuration and verification. NVIDIA trial access remains evaluation-only; do not treat this integration as production-approved without the applicable terms and privacy review.
+
+The current Base44 Free plan includes backend functions, but the personal Free workspace is limited to 100 integration credits per month. This design does not require a separate paid P17 proxy service; calls still depend on that Base44 allowance and on the P17 service being hosted at a reachable HTTPS endpoint.
