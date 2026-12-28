@@ -127,7 +127,7 @@ test('save endpoint persists only encrypted credential fields and returns no sec
   const response = await h.save(makeRequest({ apiKey: API_KEY, voiceId: VOICE_ID }));
   assert.equal(response.status, 200);
   const responseBody = await response.json();
-  assert.deepEqual(responseBody, { saved: true, provider: 'elevenlabs', agentReady: false });
+  assert.deepEqual(responseBody, { saved: true, provider: 'elevenlabs', agentReady: false, previousAgentDeleted: true });
   assert.equal(h.records.length, 1);
   assert.equal(h.records[0].ciphertext.includes(API_KEY), false);
   assert.deepEqual(Object.keys(h.records[0]).sort(), ['agent_id', 'ciphertext', 'id', 'iv', 'owner_id', 'provider', 'version', 'voice_id'].sort());
@@ -156,17 +156,24 @@ test('changing a configured voice deletes its previous remote agent before repla
   assert.equal(h.records[0].agent_id, null);
 });
 
-test('changing a configured voice keeps the old credential if remote agent cleanup fails', async () => {
+test('credential rotation completes if remote agent cleanup fails and reports the orphan', async () => {
   const h = createHarness({
     fetchImpl: async () => new Response('provider private error', { status: 401 }),
   });
   await h.save(makeRequest({ apiKey: API_KEY, voiceId: VOICE_ID }));
   h.records[0].agent_id = 'agent_previous123';
-  const response = await h.save(makeRequest({ apiKey: API_KEY, voiceId: 'paula_voice_654321' }));
-  assert.equal(response.status, 503);
-  assert.deepEqual(await response.json(), { error: 'previous_agent_cleanup_failed' });
-  assert.equal(h.records[0].voice_id, VOICE_ID);
-  assert.equal(h.records[0].agent_id, 'agent_previous123');
+  const replacementKey = 'elevenlabs-replacement-api-key-987654321';
+  const response = await h.save(makeRequest({ apiKey: replacementKey, voiceId: 'paula_voice_654321' }));
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), {
+    saved: true,
+    provider: 'elevenlabs',
+    agentReady: false,
+    previousAgentDeleted: false,
+  });
+  assert.equal(h.records[0].voice_id, 'paula_voice_654321');
+  assert.equal(h.records[0].agent_id, null);
+  assert.equal(await decryptProviderCredential({ record: h.records[0], ownerId: 'user-1', masterSecret: MASTER_KEY }), replacementKey);
 });
 
 test('users cannot read another users encrypted credential through the owner-scoped lookup', async () => {
