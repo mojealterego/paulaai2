@@ -3,7 +3,6 @@ import ai.mojealterego.newgpt.mobileagent.domain.model.DeviceId
 import ai.mojealterego.newgpt.mobileagent.domain.model.OperationId
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
-<PARSED TEXT FOR PAGE: 55 / 164>
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 data class ScheduledPermit(
@@ -46,7 +45,6 @@ suspend fun cancelOperation(operationId: OperationId): Boolean = mutex.withLock 
 val job = activeJobs[operationId] ?: return false
 job.cancel(CancellationException("Operacja anulowana przez użytkownika."))
 true
-<PARSED TEXT FOR PAGE: 56 / 164>
 }
 suspend fun cancelAllActive(reason: String): Int = mutex.withLock {
 val jobs = activeJobs.values.toList()

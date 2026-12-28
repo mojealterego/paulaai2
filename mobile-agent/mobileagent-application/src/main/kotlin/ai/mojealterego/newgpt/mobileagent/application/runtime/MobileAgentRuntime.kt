@@ -30,7 +30,6 @@ import ai.mojealterego.newgpt.mobileagent.domain.model.OperationState
 import ai.mojealterego.newgpt.mobileagent.domain.model.PolicyDecision
 import ai.mojealterego.newgpt.mobileagent.domain.model.PrincipalId
 import ai.mojealterego.newgpt.mobileagent.domain.model.ReceiptId
-<PARSED TEXT FOR PAGE: 57 / 164>
 import ai.mojealterego.newgpt.mobileagent.domain.model.SideEffectClass
 import ai.mojealterego.newgpt.mobileagent.domain.model.TaskDefinition
 import ai.mojealterego.newgpt.mobileagent.domain.model.TaskId
@@ -77,7 +76,6 @@ val recentOperations: List<OperationRecord> = emptyList(),
 val recentReceipts: List<OperationReceipt> = emptyList(),
 val recentAuditEvents: List<AuditEvent> = emptyList(),
 val metrics: MobileAgentMetricsSnapshot? = null
-<PARSED TEXT FOR PAGE: 58 / 164>
 )
 data class RecoveryReport(
 val invalidatedVolatileGrantsCleared: Boolean,
@@ -121,7 +119,6 @@ val adapter = deviceAdapters[deviceId]
 updateUi(UiScreenState.Loading("Inwentaryzacja urządzenia ${deviceId.value}...",
 "MA00_INSPECT"))
 return runCatching {
-<PARSED TEXT FOR PAGE: 59 / 164>
 val record = adapter.inspectDevice(deviceId)
 registryMutex.withLock { registeredDevices[deviceId] = record }
 auditSink.append(
@@ -166,7 +163,6 @@ idempotencyKey: IdempotencyKey,
 taskId: TaskId? = null,
 deadlineMs: Long = 60_000L,
 isOffline: Boolean = false
-<PARSED TEXT FOR PAGE: 60 / 164>
 ): PrepareOutcome {
 val now = clock.nowEpochMs()
 if (permissionBroker.isGlobalStopped()) {
@@ -208,7 +204,6 @@ state = OperationState.CREATED,
 idempotencyKey = idempotencyKey,
 sideEffectClass = capability?.sideEffectClass ?: SideEffectClass.NONE
 )
-<PARSED TEXT FOR PAGE: 61 / 164>
 val reserved = idempotencyLedger.reserve(tenantId, deviceId, idempotencyKey,
 operationId, now)
 if (!reserved) {
@@ -253,7 +248,6 @@ is PolicyDecision.Deny -> {
 val validatingAudit = createAudit.copy(
 eventId = AuditEventId("aud-${random.nextUuidString()}"),
 action = "VALIDATING",
-<PARSED TEXT FOR PAGE: 62 / 164>
 status = "VALIDATING"
 )
 val rejectAudit = newAudit(
@@ -302,7 +296,6 @@ PrepareOutcome.Rejected(operationId, decision.errorCode, decision.reason)
 is PolicyDecision.Allow -> {
 val cap = requireNotNull(capability)
 operationStore.transitionAtomically(
-<PARSED TEXT FOR PAGE: 63 / 164>
 operationId = operationId,
 expectedRevision = 0L,
 targetState = OperationState.VALIDATING,
@@ -351,7 +344,6 @@ status = "VALIDATING"
 operationStore.transitionAtomically(
 operationId = operationId,
 expectedRevision = 1L,
-<PARSED TEXT FOR PAGE: 64 / 164>
 targetState = OperationState.WAITING_FOR_CONSENT,
 updatedAtEpochMs = now,
 event = createAudit.copy(
@@ -399,7 +391,6 @@ principalId: PrincipalId,
 secondPlatformGateConfirmed: Boolean = false,
 overrideTtlMs: Long = 60_000L
 ): ExecutionResult {
-<PARSED TEXT FOR PAGE: 65 / 164>
 val consentStartMono = clock.monotonicMs()
 val intent = registryMutex.withLock { pendingIntents[operationId] }
 ?: return ExecutionResult.Failed(ErrorCode.INVALID_ARGUMENT, "Brak oczekującej operacji.", "runtime", false)
@@ -445,7 +436,6 @@ return ExecutionResult.Failed(ErrorCode.RESOURCE_EXHAUSTED, "Konflikt stanu oper
 metrics.recordStateTransition(OperationState.WAITING_FOR_CONSENT,
 OperationState.APPROVED)
 return dispatch(operationId, grant.grantId)
-<PARSED TEXT FOR PAGE: 66 / 164>
 }
 suspend fun declineConsent(operationId: OperationId, principalId: PrincipalId) {
 val intent = registryMutex.withLock { pendingIntents.remove(operationId) } ?: return
@@ -488,7 +478,6 @@ ExecutionResult {
 val intent = registryMutex.withLock { pendingIntents[operationId] }
 ?: return ExecutionResult.Failed(ErrorCode.INVALID_ARGUMENT, "Operacja nie jest gotowa do wykonania.", "runtime", false)
 val adapter = deviceAdapters[intent.record.deviceId]
-<PARSED TEXT FOR PAGE: 67 / 164>
 ?: return ExecutionResult.Failed(ErrorCode.DEVICE_OFFLINE, "Brak adaptera urządzenia.", "runtime", false)
 val now = clock.nowEpochMs()
 val permit = ScheduledPermit(operationId, intent.record.deviceId, intent.record.priority,
@@ -530,7 +519,6 @@ if (grantId == null) {
 return finalizeFailure(intent, ErrorCode.PERMISSION_DENIED, "Brak grantu JIT.", "broker", false)
 }
 when (val consumption = permissionBroker.consumeForDispatch(
-<PARSED TEXT FOR PAGE: 68 / 164>
 grantId = grantId,
 operationId = intent.record.operationId,
 deviceId = intent.record.deviceId,
@@ -575,7 +563,6 @@ status = "RUNNING"
 )
 )
 currentState = OperationState.RUNNING
-<PARSED TEXT FOR PAGE: 69 / 164>
 metrics.recordStateTransition(OperationState.APPROVED,
 OperationState.RUNNING)
 saveCheckpoint(intent, OperationState.RUNNING, lease.currentRevision + 1L)
@@ -622,7 +609,6 @@ fencingToken = lease.fencingToken,
 targetState = OperationState.SUCCEEDED,
 errorCode = null,
 errorMessageRedacted = null,
-<PARSED TEXT FOR PAGE: 70 / 164>
 resultRef = receipt.receiptId.value,
 finishedAtEpochMs = endNow,
 event = newAudit(
@@ -670,7 +656,6 @@ is ExecutionResult.Unsupported -> {
 markUncertainOrFailed(intent, lease.fencingToken,
 ErrorCode.UNSUPPORTED_CAPABILITY, execResult.reason, execResult.adapterId,
 sideEffectPossible = false)
-<PARSED TEXT FOR PAGE: 71 / 164>
 publishSnapshot(UiScreenState.Unsupported(intent.capability.id,
 execResult.reason))
 execResult
@@ -715,7 +700,6 @@ intent: PendingOperationIntent,
 grantId: GrantId?,
 sideEffectPossible: Boolean
 ) {
-<PARSED TEXT FOR PAGE: 72 / 164>
 val opId = intent.record.operationId
 val latest = operationStore.findById(opId) ?: return
 if (latest.state.isTerminal) return
@@ -764,7 +748,6 @@ deviceId = intent.record.deviceId,
 capabilityId = intent.capability.id,
 operationId = opId,
 policyDecision = "DENY",
-<PARSED TEXT FOR PAGE: 73 / 164>
 policyReason = "Cancel/STOP",
 grantId = grantId,
 status = target.name
@@ -811,7 +794,6 @@ action = "GLOBAL_STOP",
 deviceId = null,
 capabilityId = null,
 operationId = null,
-<PARSED TEXT FOR PAGE: 74 / 164>
 policyDecision = "DENY",
 policyReason = SecretRedactor.redactText(reason),
 grantId = null,
@@ -857,7 +839,6 @@ if (op.state == OperationState.RUNNING || op.state ==
 OperationState.CANCEL_REQUESTED) {
 operationStore.transitionAtomically(
 operationId = op.operationId,
-<PARSED TEXT FOR PAGE: 75 / 164>
 expectedRevision = op.revision,
 targetState = OperationState.UNCERTAIN,
 errorCode = ErrorCode.UNCERTAIN,
@@ -905,7 +886,6 @@ status = "RECONCILIATION_REQUIRED"
 uncertainIds.add(op.operationId)
 } else {
 resumableIds.add(op.operationId)
-<PARSED TEXT FOR PAGE: 76 / 164>
 }
 }
 val uiState = if (uncertainIds.isNotEmpty()) {
@@ -952,7 +932,6 @@ grantId = null,
 status = "CANCELLED",
 errorCode = errorCode
 )
-<PARSED TEXT FOR PAGE: 77 / 164>
 )
 metrics.recordStateTransition(latest.state, OperationState.CANCELLED)
 }
@@ -999,7 +978,6 @@ publishSnapshot(UiScreenState.Uncertain(intent.record.operationId, redacted))
 private suspend fun markUncertainOrFailed(
 intent: PendingOperationIntent,
 fencingToken: FencingToken,
-<PARSED TEXT FOR PAGE: 78 / 164>
 errorCode: ErrorCode,
 reason: String,
 adapterId: String,
@@ -1047,7 +1025,6 @@ checkpointId = CheckpointId("chk-${random.nextUuidString()}"),
 tenantId = intent.record.tenantId,
 taskId = intent.record.taskId,
 operationId = intent.record.operationId,
-<PARSED TEXT FOR PAGE: 79 / 164>
 deviceId = intent.record.deviceId,
 version = 1,
 revision = revision,
@@ -1093,7 +1070,6 @@ details: Map<String, String> = emptyMap()
 ) = AuditEvent(
 eventId = AuditEventId("aud-${random.nextUuidString()}"),
 tenantId = tenantId,
-<PARSED TEXT FOR PAGE: 80 / 164>
 timestampEpochMs = clock.nowEpochMs(),
 actor = actor,
 origin = origin,

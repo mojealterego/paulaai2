@@ -33,7 +33,6 @@ import ai.mojealterego.newgpt.mobileagent.mcp.EgressSsrfGuard
 import ai.mojealterego.newgpt.mobileagent.mcp.ElicitationFormRequest
 import ai.mojealterego.newgpt.mobileagent.mcp.ElicitationUserAction
 import ai.mojealterego.newgpt.mobileagent.mcp.McpBridgeResponse
-<PARSED TEXT FOR PAGE: 152 / 164>
 import ai.mojealterego.newgpt.mobileagent.mcp.McpMobileAgentBridge
 import ai.mojealterego.newgpt.mobileagent.mcp.McpRequestMeta
 import ai.mojealterego.newgpt.mobileagent.mcp.McpServerManifest
@@ -80,7 +79,6 @@ val runtime = MobileAgentRuntime(
 deviceAdapters = mapOf(DeviceId.LOCAL_DEVICE to deviceA, DeviceId("device-b")
 to deviceB),
 permissionSnapshotPort = permissions,
-<PARSED TEXT FOR PAGE: 153 / 164>
 registry = registry,
 policy = policy,
 permissionBroker = broker,
@@ -127,7 +125,6 @@ deviceId = DeviceId.LOCAL_DEVICE,
 capabilityId = MobileAgentCapabilityIds.APP_LAUNCHER_OPEN,
 argumentsJson = """{"packageName":"com.example.demo"}""",
 origin = InitiatorOrigin.LOCAL_USER,
-<PARSED TEXT FOR PAGE: 154 / 164>
 principalId = PrincipalId("user:1"),
 idempotencyKey = IdempotencyKey("k-l1-dup")
 )
@@ -174,7 +171,6 @@ assertEquals(0, h.deviceA.executionCount.get())
 fun consentBrokerBlocksReplayArgTamperCrossDeviceAndExpiry() = runTest {
 val h = createHarness()
 val argsHash = CanonicalHasher.sha256Hex("""{"packageName":"com.example.a"}""")
-<PARSED TEXT FOR PAGE: 155 / 164>
 val otherArgsHash =
 CanonicalHasher.sha256Hex("""{"packageName":"com.example.b"}""")
 val grant = h.broker.issueGrant(
@@ -220,7 +216,6 @@ DeviceId.LOCAL_DEVICE, expiring.capabilityId, "1.0.0", argsHash, false)
 @Test
 fun globalStopInvalidatesGrantsAndResumeDoesNotRestoreThem() = runTest {
 val h = createHarness()
-<PARSED TEXT FOR PAGE: 156 / 164>
 val argsHash = CanonicalHasher.sha256Hex("{}")
 val grant = h.broker.issueGrant(
 operationId = OperationId("op-stop"),
@@ -267,7 +262,6 @@ h.store.findById(waiting.intent.record.operationId)?.state)
 }
 @Test
 fun stateMachineForbidsSilentRetryFromFailedToRunning() {
-<PARSED TEXT FOR PAGE: 157 / 164>
 assertFalse(OperationStateMachine.canTransition(OperationState.FAILED,
 OperationState.RUNNING))
 assertTrue(OperationStateMachine.canTransition(OperationState.RUNNING,
@@ -312,7 +306,6 @@ assertEquals(ErrorCode.INVALID_ARGUMENT,
 assertIs<PrepareOutcome.Rejected>(inj).errorCode)
 h.deviceA.thermalState = ThermalState.SEVERE
 h.runtime.registerOrRefreshDevice(DeviceId.LOCAL_DEVICE)
-<PARSED TEXT FOR PAGE: 158 / 164>
 val hot = h.runtime.prepareOperation(
 deviceId = DeviceId.LOCAL_DEVICE,
 capabilityId = MobileAgentCapabilityIds.APP_LAUNCHER_OPEN,
@@ -355,7 +348,6 @@ val rebindGuard = EgressSsrfGuard(
 allowedHosts = setOf("api.example.com"),
 dnsResolver = { arrayOf(InetAddress.getByName("10.0.0.5")) }
 )
-<PARSED TEXT FOR PAGE: 159 / 164>
 assertIs<EgressCheckResult.Blocked>(rebindGuard.validateUrl("https:// api.example.com/mcp"))
 }
 @Test
@@ -402,7 +394,6 @@ targetDeviceId = DeviceId.LOCAL_DEVICE,
 argumentsJson = "{}",
 idempotencyKey = "idem-1",
 meta = McpRequestMeta(callerPrincipal = "remote-agent")
-<PARSED TEXT FOR PAGE: 160 / 164>
 )
 )
 assertIs<McpBridgeResponse.Rejected>(res)

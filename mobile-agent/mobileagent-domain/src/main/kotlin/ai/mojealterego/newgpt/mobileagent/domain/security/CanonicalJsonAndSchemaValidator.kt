@@ -38,7 +38,6 @@ append(HEX_DIGITS[v ushr 4])
 append(HEX_DIGITS[v and 0x0F])
 }
 }
-<PARSED TEXT FOR PAGE: 31 / 164>
 return Sha256Hex(hex)
 }
 fun sha256Hex(text: String): Sha256Hex = sha256Hex(text.encodeToByteArray())
@@ -77,14 +76,14 @@ fun skipWs() {
 while (i < input.length && input[i].isWhitespace()) i++
 }
 fun readString(): String {
-require(i < input.length && input[i] == '"') { "Oczekiwano ciągu JSON." } i++ <PARSED TEXT FOR PAGE: 32 / 164> val sb = StringBuilder() while (i < input.length) { val c = input[i++] when (c) { '"' -> return sb.toString()
+require(i < input.length && input[i] == '"') { "Oczekiwano ciągu JSON." } i++ val sb = StringBuilder() while (i < input.length) { val c = input[i++] when (c) { '"' -> return sb.toString()
 '\\' -> {
 require(i < input.length) { "Niekompletna sekwencja ucieczki JSON." }
 val esc = input[i++]
 when (esc) {
 '"', '\\', '/' -> sb.append(esc) 'b' -> sb.append('\b') 'f' -> sb.append('\u000C') 'n' -> sb.append('\n') 'r' -> sb.append('\r') 't' -> sb.append('\t') 'u' -> { require(i + 4 <= input.length) { "Niekompletny znak \\uXXXX." } val code = input.substring(i, i + 4).toInt(16) sb.append(code.toChar()) i += 4 } else -> throw IllegalArgumentException("Nieznana sekwencja ucieczki: \\
 $esc") } } else -> sb.append(c) } } throw IllegalArgumentException("Niezamknięty ciąg JSON.") } while (i < input.length) { skipWs() if (i >= input.length) break when (input[i]) { '{' -> { depth++ require(depth <= maxDepth) { "Przekroczono maksymalną głębokość JSON
-($maxDepth)." } stack.addLast(ContainerState(isObject = true)) i++ } '}' -> { val top = stack.lastOrNull() require(top != null && top.isObject) { "Niezbalansowany nawias '}'." } stack.removeLast() depth-- i++ <PARSED TEXT FOR PAGE: 33 / 164> } '[' -> { depth++ require(depth <= maxDepth) { "Przekroczono maksymalną głębokość JSON
+($maxDepth)." } stack.addLast(ContainerState(isObject = true)) i++ } '}' -> { val top = stack.lastOrNull() require(top != null && top.isObject) { "Niezbalansowany nawias '}'." } stack.removeLast() depth-- i++ } '[' -> { depth++ require(depth <= maxDepth) { "Przekroczono maksymalną głębokość JSON
 ($maxDepth)." } stack.addLast(ContainerState(isObject = false)) i++ } ']' -> { val top = stack.lastOrNull() require(top != null && !top.isObject) { "Niezbalansowany nawias ']'." } stack.removeLast() depth-- i++ } ':' -> { stack.lastOrNull()?.let { if (it.isObject) it.expectingKey = false } i++ } ',' -> { stack.lastOrNull()?.let { if (it.isObject) it.expectingKey = true } i++ } '"' -> {
 val str = readString()
 val top = stack.lastOrNull()
@@ -108,7 +107,6 @@ private const val HEX_DIGITS = "0123456789abcdef"
 * rozwiązywania $ref. W razie potrzeby pełnej specyfikacji (np. oneOf/allOf/$ref)
 * może być zastąpiony adapterem com.networknt:json-schema-validator:3.0.9.
 */
-<PARSED TEXT FOR PAGE: 34 / 164>
 class StrictJsonSchemaValidator : JsonSchemaValidatorPort {
 private val json = Json {
 ignoreUnknownKeys = false
@@ -151,7 +149,6 @@ schema["enum"]?.let { enumEl ->
 if (enumEl is JsonArray && value !in enumEl) {
 errors.add("$path: wartość spoza dozwolonego zbioru enum.")
 }
-<PARSED TEXT FOR PAGE: 35 / 164>
 }
 when (value) {
 is JsonPrimitive -> {
@@ -200,7 +197,6 @@ errors.add("$path.$req: pole wymagane jest nieobecne.")
 val allowAdditional = (schema["additionalProperties"] as? JsonPrimitive)
 ?.booleanOrNull ?: true
 for ((k, v) in value) {
-<PARSED TEXT FOR PAGE: 36 / 164>
 val propSchema = props[k] as? JsonObject
 if (propSchema != null) {
 validateNode(propSchema, v, "$path.$k", errors, depth + 1)

@@ -2,7 +2,6 @@ package ai.mojealterego.newgpt.mobileagent.testing
 import ai.mojealterego.newgpt.mobileagent.domain.model.AuditEvent
 import ai.mojealterego.newgpt.mobileagent.domain.model.AuditEventId
 import ai.mojealterego.newgpt.mobileagent.domain.model.DeviceId
-<PARSED TEXT FOR PAGE: 161 / 164>
 import ai.mojealterego.newgpt.mobileagent.domain.model.IdempotencyKey
 import ai.mojealterego.newgpt.mobileagent.domain.model.InitiatorOrigin
 import ai.mojealterego.newgpt.mobileagent.domain.model.OperationId
@@ -49,7 +48,6 @@ eventId = AuditEventId("aud-1"),
 tenantId = TenantId.DEFAULT_LOCAL,
 timestampEpochMs = clock.nowEpochMs(),
 actor = PrincipalId("w1"),
-<PARSED TEXT FOR PAGE: 162 / 164>
 origin = InitiatorOrigin.LOCAL_USER,
 action = "DISPATCH_STARTED",
 targetDeviceId = DeviceId.LOCAL_DEVICE,
@@ -97,4 +95,3 @@ clock.nowEpochMs(), audit
 assertTrue(freshWrite)
 }
 }
-<PARSED TEXT FOR PAGE: 163 / 164>
