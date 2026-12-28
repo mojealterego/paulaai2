@@ -40,7 +40,8 @@ test("requires authenticated app user before contacting P17", async () => {
 
 test("rejects non-POST method", async () => {
   const h = harness();
-  assert.equal((await h.handler(request("GET")).status, 405);
+  const response = await h.handler(request("GET"));
+  assert.equal(response.status, 405);
   assert.equal(h.calls.length, 0);
 });
 
@@ -67,8 +68,9 @@ test("missing secrets return a safe not-configured status", async () => {
 
 test("rejects non-HTTPS and malformed P17 endpoint configuration", async () => {
   const h = harness({ secrets: { P17_BASE_URL: "http://127.0.0.1/v1", P17_API_KEY: TOKEN } });
-  assert.equal((await h.handler(request())).status, 200);
-  assert.equal((await (await h.handler(request())).json()).status, "not_configured");
+  const response = await h.handler(request());
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).status, "not_configured");
   assert.equal(h.calls.length, 0);
 });
 
