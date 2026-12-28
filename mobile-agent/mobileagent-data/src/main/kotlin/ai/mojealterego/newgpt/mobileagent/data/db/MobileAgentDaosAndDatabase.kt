@@ -24,7 +24,6 @@ insertEvent(event)
 suspend fun findById(operationId: String): OperationEntity?
 @Query("SELECT * FROM operations WHERE state IN (:states) ORDER BY priority DESC, createdAtEpochMs ASC")
 suspend fun listByStates(states: List<String>): List<OperationEntity>
-<PARSED TEXT FOR PAGE: 91 / 164>
 @Query("SELECT * FROM operations ORDER BY updatedAtEpochMs DESC LIMIT :limit")
 suspend fun listRecent(limit: Int): List<OperationEntity>
 @Query(
@@ -70,7 +69,6 @@ event: OperationEventEntity
 ): Boolean {
 val rows = updateStateCas(
 operationId = operationId,
-<PARSED TEXT FOR PAGE: 92 / 164>
 expectedRevision = expectedRevision,
 targetState = targetState,
 consentGrantId = consentGrantId,
@@ -117,7 +115,6 @@ finishedAtEpochMs = COALESCE(:finishedAtEpochMs, finishedAtEpochMs),
 leaseOwner = NULL,
 leaseExpiresAtEpochMs = NULL,
 revision = revision + 1,
-<PARSED TEXT FOR PAGE: 93 / 164>
 updatedAtEpochMs = :updatedAtEpochMs
 WHERE operationId = :operationId AND fencingToken = :fencingToken
 """
@@ -162,7 +159,6 @@ return false
 }
 @Query("SELECT * FROM operation_events ORDER BY timestampEpochMs DESC LIMIT :limit")
 suspend fun listRecentEvents(limit: Int): List<OperationEventEntity>
-<PARSED TEXT FOR PAGE: 94 / 164>
 // Retencja obejmuje metryki; operation_events i consent_audit nie są kasowane.
 @Query("DELETE FROM metrics_rollups WHERE windowEndEpochMs < :cutoffEpochMs")
 suspend fun pruneOldMetrics(cutoffEpochMs: Long): Int
@@ -200,7 +196,6 @@ DevicePermissionEntity::class,
 OperationEntity::class,
 OperationEventEntity::class,
 TaskEntity::class,
-<PARSED TEXT FOR PAGE: 95 / 164>
 TaskStepEntity::class,
 CheckpointEntity::class,
 IdempotencyLedgerEntity::class,

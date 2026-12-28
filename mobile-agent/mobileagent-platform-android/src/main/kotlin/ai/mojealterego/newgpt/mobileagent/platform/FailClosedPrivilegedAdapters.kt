@@ -3,7 +3,6 @@ import android.content.Context
 import android.content.Intent
 import android.provider.Settings
 import ai.mojealterego.newgpt.mobileagent.domain.model.CapabilityId
-<PARSED TEXT FOR PAGE: 112 / 164>
 import ai.mojealterego.newgpt.mobileagent.domain.model.ExecutionRequest
 import ai.mojealterego.newgpt.mobileagent.domain.model.ExecutionResult
 import ai.mojealterego.newgpt.mobileagent.domain.ports.L2L3AdapterPort
@@ -43,7 +42,6 @@ FailClosedL2L3Adapter("android-usb-failclosed", "MA-05",
 setOf(MobileAgentCapabilityIds.USB_DEVICE_FRAME), "Brak wdrożonego mostu USB Host (MA-05)"),
 FailClosedL2L3Adapter("android-privilege-failclosed", "MA-06",
 setOf(MobileAgentCapabilityIds.ROOT_SHIZUKU_EXEC), "Operacja L3 Shizuku/root zablokowana"),
-<PARSED TEXT FOR PAGE: 113 / 164>
 FailClosedL2L3Adapter("android-bootloader-failclosed", "MA-07",
 setOf(MobileAgentCapabilityIds.BOOTLOADER_FIRMWARE_ANALYZE), "Brak adaptera analizy bootloadera/AVB (MA-07)"),
 FailClosedL2L3Adapter("android-osdeploy-failclosed", "MA-08",

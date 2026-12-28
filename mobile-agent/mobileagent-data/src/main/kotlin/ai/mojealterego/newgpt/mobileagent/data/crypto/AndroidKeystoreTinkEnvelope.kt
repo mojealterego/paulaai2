@@ -29,7 +29,6 @@ class AndroidKeystoreTinkEnvelope(
 context: Context,
 private val keysetName: String = "newgpt_mobileagent_keyset",
 private val prefFileName: String = "newgpt_mobileagent_tink_prefs",
-<PARSED TEXT FOR PAGE: 82 / 164>
 private val masterKeyAlias: String = "newgpt_mobileagent_master_key_v1"
 ) : CryptoEnvelopePort {
 private val appContext = context.applicationContext
@@ -73,7 +72,6 @@ getOrInitAead().encrypt(plaintext, context.toAadBytes())
 } catch (e: GeneralSecurityException) {
 throw CryptoRecoveryRequiredException(ErrorCode.INTEGRITY_FAILURE, "Błąd szyfrowania payloadu.", e)
 }
-<PARSED TEXT FOR PAGE: 83 / 164>
 }
 override suspend fun decrypt(ciphertext: ByteArray, context: EncryptionContext):
 ByteArray =

@@ -2,7 +2,6 @@ package ai.mojealterego.newgpt.mobileagent.application.metrics
 import ai.mojealterego.newgpt.mobileagent.domain.model.OperationState
 import ai.mojealterego.newgpt.mobileagent.domain.ports.ClockPort
 import kotlinx.serialization.Serializable
-<PARSED TEXT FOR PAGE: 51 / 164>
 import kotlin.math.ceil
 @Serializable
 data class LatencyPercentiles(
@@ -45,7 +44,6 @@ if (from != null) {
 val prev = stateCounters[from] ?: 0
 if (prev <= 1) stateCounters.remove(from) else stateCounters[from] = prev - 1
 }
-<PARSED TEXT FOR PAGE: 52 / 164>
 stateCounters[to] = (stateCounters[to] ?: 0) + 1
 }
 fun snapshot(): MobileAgentMetricsSnapshot = synchronized(lock) {
@@ -91,7 +89,6 @@ p50Ms = pct(0.50),
 p95Ms = pct(0.95),
 p99Ms = pct(0.99),
 measuredAtEpochMs = now
-<PARSED TEXT FOR PAGE: 53 / 164>
 )
 }
 }

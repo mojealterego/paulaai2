@@ -13,7 +13,6 @@ class AndroidClockPort : ClockPort {
 override fun nowEpochMs(): Long = System.currentTimeMillis()
 override fun monotonicMs(): Long = SystemClock.elapsedRealtime()
 }
-<PARSED TEXT FOR PAGE: 114 / 164>
 class JvmSecureRandomPort : SecureRandomPort {
 override fun nextUuidString(): String = UUID.randomUUID().toString()
 }

@@ -30,7 +30,6 @@ for (step in task.steps) {
 inDegree[step.stepId] = step.dependsOnStepIds.size
 depth[step.stepId] = 0
 for (dep in step.dependsOnStepIds) {
-<PARSED TEXT FOR PAGE: 54 / 164>
 require(byId.containsKey(dep)) { "Krok '${step.stepId}' zależy od nieistniejącego kroku '$dep'." }
 require(dep != step.stepId) { "Krok '${step.stepId}' nie może zależeć od samego siebie." }
 adjacency.getOrPut(dep) { mutableListOf() }.add(step.stepId)

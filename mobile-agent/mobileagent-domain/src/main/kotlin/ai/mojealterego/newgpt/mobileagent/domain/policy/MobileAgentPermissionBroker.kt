@@ -1,7 +1,6 @@
 package ai.mojealterego.newgpt.mobileagent.domain.policy
 import ai.mojealterego.newgpt.mobileagent.domain.model.CapabilityId
 import ai.mojealterego.newgpt.mobileagent.domain.model.ConsentGrant
-<PARSED TEXT FOR PAGE: 41 / 164>
 import ai.mojealterego.newgpt.mobileagent.domain.model.DeviceId
 import ai.mojealterego.newgpt.mobileagent.domain.model.ErrorCode
 import ai.mojealterego.newgpt.mobileagent.domain.model.GrantId
@@ -45,7 +44,6 @@ maxUsageCount: Int = 1,
 secondPlatformGateConfirmed: Boolean = false
 ): Result<ConsentGrant> = mutex.withLock {
 if (globalStopped) {
-<PARSED TEXT FOR PAGE: 42 / 164>
 return Result.failure(IllegalStateException("Global STOP aktywny — wydawanie grantów zablokowane."))
 }
 require(ttlMs in 1_000L..300_000L) { "TTL grantu musi mieścić się w przedziale 1–300 s." }
@@ -88,7 +86,6 @@ val grant = grants[grantId]
 val now = clock.nowEpochMs()
 if (grant.revoked) {
 return GrantConsumptionResult.Denied(ErrorCode.CONSENT_EXPIRED, "Grant został odwołany.")
-<PARSED TEXT FOR PAGE: 43 / 164>
 }
 if (grant.stopEpochAtIssue != stopEpoch) {
 return GrantConsumptionResult.Denied(ErrorCode.CONSENT_EXPIRED, "Grant unieważniony przez poprzedni STOP.")
@@ -128,7 +125,6 @@ suspend fun invalidateAllOnStop(reason: String): Int = mutex.withLock {
 globalStopped = true
 stopEpoch += 1L
 var count = 0
-<PARSED TEXT FOR PAGE: 44 / 164>
 for ((id, grant) in grants) {
 if (!grant.revoked && grant.usedCount < grant.maxUsageCount) {
 grants[id] = grant.copy(revoked = true, revokeReason = reason)

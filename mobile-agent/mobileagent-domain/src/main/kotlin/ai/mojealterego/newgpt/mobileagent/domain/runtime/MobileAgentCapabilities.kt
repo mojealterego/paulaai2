@@ -19,7 +19,6 @@ val ADB_SESSION_COMMAND = CapabilityId("adb.session.command")
 val USB_DEVICE_FRAME = CapabilityId("usb.device.frame")
 val ROOT_SHIZUKU_EXEC = CapabilityId("privilege.root_or_shizuku.exec")
 val BOOTLOADER_FIRMWARE_ANALYZE = CapabilityId("bootloader.firmware.analyze")
-<PARSED TEXT FOR PAGE: 45 / 164>
 val OS_DEPLOYMENT_APPLY = CapabilityId("os.deployment.apply")
 val MULTI_DEVICE_ROUTE = CapabilityId("multi_device.route")
 val UI_ACCESSIBILITY_ACTION = CapabilityId("ui.accessibility.action")
@@ -63,7 +62,6 @@ description: String,
 level: AccessLevel,
 risk: RiskClass,
 sideEffect: SideEffectClass,
-<PARSED TEXT FOR PAGE: 46 / 164>
 destructive: Boolean,
 adapterId: String,
 reason: String,
@@ -111,7 +109,6 @@ inputSchemaJson = EMPTY_OBJECT_SCHEMA,
 outputSchemaJson = GENERIC_OBJECT_OUTPUT_SCHEMA,
 requiredPermissions = emptySet(),
 preconditions = listOf("Urządzenie lokalne aktywne"),
-<PARSED TEXT FOR PAGE: 47 / 164>
 riskClass = RiskClass.LOW,
 sideEffectClass = SideEffectClass.NONE,
 destructive = false,
@@ -160,7 +157,6 @@ executableInCurrentBuild = true,
 status = CapabilityStatus.EXECUTABLE,
 statusReason = "Zakres L0 diagnostyki read-only.",
 statusChangedAtEpochMs = nowEpochMs,
-<PARSED TEXT FOR PAGE: 48 / 164>
 evidenceRef = "SPEC-37.1-L0",
 implementationSha = implementationSha,
 resourceBudget = ResourceBudget(
@@ -205,7 +201,6 @@ l2l3Disabled(MobileAgentCapabilityIds.DEVOPTIONS_GUIDE, "MA-03", "Opcje programi
 AccessLevel.L2_PRIVILEGED, RiskClass.HIGH, SideEffectClass.NONE, false, "android-devoptions-failclosed", "executableInCurrentBuild=false — wymaga odbioru MA-03."),
 l2l3Disabled(MobileAgentCapabilityIds.ADB_SESSION_COMMAND, "MA-04",
 "Silnik ADB", "Autoryzowane polecenia ADB USB/Wireless.", AccessLevel.L2_PRIVILEGED,
-<PARSED TEXT FOR PAGE: 49 / 164>
 RiskClass.HIGH, SideEffectClass.DESTRUCTIVE, true, "android-adb-failclosed",
 "executableInCurrentBuild=false — brak aktywnego pairing i odbioru MA-04.",
             enabled = MobileAgentCapabilityIds.ADB_SESSION_COMMAND in executablePrivilegeCapabilities,
@@ -247,7 +242,6 @@ l2l3Disabled(MobileAgentCapabilityIds.DEVSTUDIO_WORKSPACE_BUILD,
 "MA-13", "Development Studio", "Ograniczony runner buildów SDK/NDK/Rust.",
 AccessLevel.L2_PRIVILEGED, RiskClass.HIGH, SideEffectClass.DESTRUCTIVE, false,
 "android-devstudio-failclosed", "executableInCurrentBuild=false — wymaga odbioru MA-13."),
-<PARSED TEXT FOR PAGE: 50 / 164>
 l2l3Disabled(MobileAgentCapabilityIds.OMNICORE_SERVICE_CALL, "MA-14",
 "Integracja OmniCore", "Wersjonowane kontrakty 7.1/8/17 PRO (UniFFI/Zenoh).",
 AccessLevel.L2_PRIVILEGED, RiskClass.HIGH, SideEffectClass.REVERSIBLE, false,

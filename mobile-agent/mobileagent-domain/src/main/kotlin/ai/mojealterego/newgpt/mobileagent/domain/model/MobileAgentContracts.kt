@@ -4,7 +4,6 @@ import kotlinx.serialization.Serializable
 @Serializable
 value class DeviceId(val value: String) {
 init {
-<PARSED TEXT FOR PAGE: 9 / 164>
 require(value.isNotBlank() && value.length <= 128 &&
 SAFE_ID_REGEX.matches(value)) {
 "Nieprawidłowy identyfikator DeviceId."
@@ -46,7 +45,6 @@ require(CAPABILITY_REGEX.matches(value) && value.length <= 128) {
 }
 companion object {
 private val CAPABILITY_REGEX = Regex("^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$")
-<PARSED TEXT FOR PAGE: 10 / 164>
 }
 }
 @JvmInline
@@ -87,7 +85,6 @@ val DEFAULT_LOCAL = TenantId("local-tenant")
 @Serializable
 value class FencingToken(val value: Long) {
 init {
-<PARSED TEXT FOR PAGE: 11 / 164>
 require(value >= 0L) { "FencingToken nie może być ujemny." }
 }
 fun next(): FencingToken = FencingToken(value + 1L)
@@ -127,7 +124,6 @@ MEDIUM,
 HIGH,
 CRITICAL
 }
-<PARSED TEXT FOR PAGE: 12 / 164>
 @Serializable
 enum class ConsentMode {
 NONE,
@@ -171,7 +167,6 @@ enum class TransportType {
 LOCAL,
 USB,
 WIRELESS_ADB,
-<PARSED TEXT FOR PAGE: 13 / 164>
 HOST_BRIDGE,
 ZENOH,
 MCP
@@ -215,7 +210,6 @@ LOCAL_NEWDEX,
 REMOTE_MCP,
 REMOTE_ZENOH,
 RECOVERY_WORKER
-<PARSED TEXT FOR PAGE: 14 / 164>
 }
 @Serializable
 enum class ErrorCode {
@@ -261,7 +255,6 @@ val isTerminal: Boolean
 get() = this == REJECTED || this == SUCCEEDED || this == FAILED ||
 this == CANCELLED || this == MANUAL_REVIEW
 }
-<PARSED TEXT FOR PAGE: 15 / 164>
 object OperationStateMachine {
 private val allowedTransitions: Map<OperationState, Set<OperationState>> = mapOf(
 OperationState.CREATED to setOf(OperationState.VALIDATING,
@@ -309,7 +302,6 @@ OperationState.QUEUED,
 OperationState.CANCELLED
 ),
 OperationState.NEEDS_USER_REVIEW to setOf(
-<PARSED TEXT FOR PAGE: 16 / 164>
 OperationState.MANUAL_REVIEW,
 OperationState.CANCELLED,
 OperationState.WAITING_FOR_CONSENT
@@ -350,7 +342,6 @@ UiScreenState
 @Serializable
 data class Error(
 val message: String,
-<PARSED TEXT FOR PAGE: 17 / 164>
 val errorCode: ErrorCode,
 val recoverable: Boolean
 ) : UiScreenState
@@ -389,7 +380,6 @@ val deniedPermissions: Set<String>,
 val specialServicesActive: Set<String>,
 val source: String
 )
-<PARSED TEXT FOR PAGE: 18 / 164>
 @Serializable
 data class DeviceRecord(
 val deviceId: DeviceId,
@@ -436,7 +426,6 @@ val riskClass: RiskClass,
 val sideEffectClass: SideEffectClass,
 val destructive: Boolean,
 val consentMode: ConsentMode,
-<PARSED TEXT FOR PAGE: 19 / 164>
 val timeoutMs: Long,
 val idempotencyMode: IdempotencyMode,
 val minApiLevel: Int,
@@ -483,7 +472,6 @@ val leaseExpiresAtEpochMs: Long? = null,
 val fencingToken: FencingToken = FencingToken(0L),
 val priority: Int = 50
 )
-<PARSED TEXT FOR PAGE: 20 / 164>
 @Serializable
 data class ConsentGrant(
 val grantId: GrantId,
@@ -530,7 +518,6 @@ val rollbackSupported: Boolean,
 val defaultPreselected: Boolean = false
 ) {
 init {
-<PARSED TEXT FOR PAGE: 21 / 164>
 require(!defaultPreselected) { "Domyślnie zaznaczone zgody są zabronione (sekcja 36)." }
 }
 }
@@ -574,7 +561,6 @@ val updatedAtEpochMs: Long
 @Serializable
 data class OperationReceipt(
 val receiptId: ReceiptId,
-<PARSED TEXT FOR PAGE: 22 / 164>
 val tenantId: TenantId = TenantId.DEFAULT_LOCAL,
 val operationId: OperationId,
 val deviceId: DeviceId,
@@ -620,7 +606,6 @@ val grant: ConsentGrant?,
 val timeoutMs: Long,
 val permissionSnapshot: PermissionSnapshot
 )
-<PARSED TEXT FOR PAGE: 23 / 164>
 @Serializable
 sealed interface ExecutionResult {
 @Serializable
@@ -662,7 +647,6 @@ val reason: String
 data class Allow(override val reason: String) : PolicyDecision
 @Serializable
 data class RequireConsent(
-<PARSED TEXT FOR PAGE: 24 / 164>
 override val reason: String,
 val mode: ConsentMode,
 val requiresSecondPlatformGate: Boolean
