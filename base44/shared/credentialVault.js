@@ -232,21 +232,78 @@ export function createSaveElevenLabsCredentialHandler({ createClientFromRequest,
   };
 }
 
-export function createDeleteElevenLabsCredentialHandler({ createClientFromRequest }) {
+export function createDeleteElevenLabsCredentialHandler({
+  createClientFromRequest,
+  secrets,
+  fetchImpl = globalThis.fetch,
+  timeoutMs = 10_000,
+}) {
   if (typeof createClientFromRequest !== 'function') throw new TypeError('createClientFromRequest is required.');
+  if (typeof fetchImpl !== 'function') throw new TypeError('fetchImpl is required.');
+  if (!Number.isInteger(timeoutMs) || timeoutMs < 1000 || timeoutMs > 30_000) {
+    throw new RangeError('timeoutMs must be between 1000 and 30000.');
+  }
+
   return async function handleDeleteElevenLabsCredential(request) {
     if (request.method !== 'POST') return json(405, { error: 'method_not_allowed' });
     const auth = await authenticate(createClientFromRequest, request);
     if (auth.error) return auth.error;
+    const entity = auth.base44.asServiceRole.entities.ProviderCredential;
+
+    let current;
     try {
-      const entity = auth.base44.asServiceRole.entities.ProviderCredential;
       const result = await entity.filter(
         { owner_id: auth.user.id, provider: PROVIDER },
         { limit: 1 },
       );
-      const current = Array.isArray(result?.items) ? result.items[0] : null;
-      if (current?.id) await entity.delete(current.id);
-      return json(200, { deleted: true });
+      current = Array.isArray(result?.items) ? result.items[0] : null;
+    } catch {
+      return json(503, { error: 'credential_lookup_failed' });
+    }
+
+    if (!current?.id) return json(200, { deleted: true, remoteAgentDeleted: false });
+
+    if (current.agent_id) {
+      const masterSecret = getSecret(secrets, 'PAULA_CREDENTIAL_ENCRYPTION_KEY');
+      let apiKey;
+      try {
+        apiKey = await decryptProviderCredential({
+          record: current,
+          ownerId: auth.user.id,
+          masterSecret,
+        });
+      } catch {
+        return json(503, { error: 'credential_decryption_failed' });
+      }
+
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const response = await fetchImpl(
+          `https://api.elevenlabs.io/v1/convai/agents/${encodeURIComponent(current.agent_id)}`,
+          {
+            method: 'DELETE',
+            headers: { 'xi-api-key': apiKey, accept: 'application/json' },
+            signal: controller.signal,
+            redirect: 'manual',
+            cache: 'no-store',
+          },
+        );
+        if (!(response.ok || response.status === 404)) {
+          return json(response.status === 429 ? 429 : 503, { error: 'remote_agent_delete_failed' });
+        }
+      } catch {
+        return json(controller.signal.aborted ? 504 : 503, {
+          error: controller.signal.aborted ? 'remote_agent_delete_timeout' : 'remote_agent_delete_failed',
+        });
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+
+    try {
+      await entity.delete(current.id);
+      return json(200, { deleted: true, remoteAgentDeleted: Boolean(current.agent_id) });
     } catch {
       return json(503, { error: 'credential_delete_failed' });
     }
