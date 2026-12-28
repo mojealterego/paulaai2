@@ -96,9 +96,9 @@ test('AES-GCM rejects a different owner or wrong master key', async () => {
 });
 
 test('credential encryption rejects weak master secrets and malformed API keys', async () => {
-  await assert.rejects(() => encryptProviderCredential({ ownerId: 'user-1', apiKey: API_KEY, masterSecret: 'short' }));
-  await assert.rejects(() => encryptProviderCredential({ ownerId: 'user-1', apiKey: 'short', masterSecret: MASTER_KEY }));
-  await assert.rejects(() => encryptProviderCredential({ ownerId: 'user-1', apiKey: 'bad key with spaces long enough', masterSecret: MASTER_KEY }));
+  await assert.rejects(() => encryptProviderCredential({ ownerId: 'user-1', apiKey: API_KEY, voiceId: VOICE_ID, masterSecret: 'short' }));
+  await assert.rejects(() => encryptProviderCredential({ ownerId: 'user-1', apiKey: 'short', voiceId: VOICE_ID, masterSecret: MASTER_KEY }));
+  await assert.rejects(() => encryptProviderCredential({ ownerId: 'user-1', apiKey: 'bad key with spaces long enough', voiceId: VOICE_ID, masterSecret: MASTER_KEY }));
 });
 
 test('save endpoint requires auth and encryption secret', async () => {
@@ -127,7 +127,7 @@ test('save endpoint persists only encrypted credential fields and returns no sec
   const response = await h.save(makeRequest({ apiKey: API_KEY, voiceId: VOICE_ID }));
   assert.equal(response.status, 200);
   const responseBody = await response.json();
-  assert.deepEqual(responseBody, { saved: true, provider: 'elevenlabs' });
+  assert.deepEqual(responseBody, { saved: true, provider: 'elevenlabs', agentReady: false });
   assert.equal(h.records.length, 1);
   assert.equal(h.records[0].ciphertext.includes(API_KEY), false);
   assert.deepEqual(Object.keys(h.records[0]).sort(), ['agent_id', 'ciphertext', 'id', 'iv', 'owner_id', 'provider', 'version', 'voice_id'].sort());
@@ -197,7 +197,7 @@ test('voice status resolves the per-user key and never returns it', async () => 
   await h.save(makeRequest({ apiKey: API_KEY, voiceId: VOICE_ID }));
   const response = await h.status(makeRequest());
   const responseBody = await response.json();
-  assert.deepEqual(responseBody, { status: 'connected', voiceName: 'Paula Custom Voice' });
+  assert.deepEqual(responseBody, { status: 'connected', voiceName: 'Paula Custom Voice', agentReady: false });
   assert.equal(JSON.stringify(responseBody).includes(API_KEY), false);
 });
 
