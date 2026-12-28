@@ -38,6 +38,7 @@ export default function Settings() {
   const [voiceStatus, setVoiceStatus] = useState('not_checked');
   const [checkingVoice, setCheckingVoice] = useState(false);
   const [voiceName, setVoiceName] = useState('');
+  const [realtimeAgentReady, setRealtimeAgentReady] = useState(false);
   const [elevenLabsKey, setElevenLabsKey] = useState('');
   const [elevenLabsVoiceId, setElevenLabsVoiceId] = useState('');
   const [savingVoiceKey, setSavingVoiceKey] = useState(false);
@@ -66,7 +67,8 @@ export default function Settings() {
       const status = data?.status || 'provider_unavailable';
       setVoiceStatus(status);
       setVoiceName(data?.voiceName || '');
-      setHasSavedVoiceKey(!['key_not_configured', 'encryption_not_configured'].includes(status));
+      setRealtimeAgentReady(data?.agentReady === true);
+      setHasSavedVoiceKey(['connected', 'invalid_credentials', 'voice_not_found', 'rate_limited'].includes(status));
       return status;
     } catch {
       setVoiceStatus('provider_unavailable');
@@ -104,6 +106,7 @@ export default function Settings() {
       setHasSavedVoiceKey(false);
       setVoiceStatus('key_not_configured');
       setVoiceName('');
+      setRealtimeAgentReady(false);
       setElevenLabsKey('');
       toast({ title: 'Klucz ElevenLabs został usunięty.' });
     } catch {
@@ -260,12 +263,12 @@ export default function Settings() {
                   <p className="mt-2 text-amber-300/80">Nie ustawiaj ELEVENLABS_API_KEY ani ELEVENLABS_VOICE_ID w Base44 Secrets. Obie wartości wprowadzasz w tym formularzu. Usunięcie klucza z Paula AI nie unieważnia go u dostawcy.</p>
                 </div>
                 <div className="text-xs" role="status" aria-live="polite">
-                  {voiceStatus === 'connected' ? <span className="text-emerald-400">Połączono: {voiceName}</span> :
+                  {voiceStatus === 'connected' ? <span className="text-emerald-400">Połączono: {voiceName}. {realtimeAgentReady ? 'Agent realtime gotowy.' : 'Agent realtime utworzy się przy pierwszym połączeniu.'}</span> :
                    voiceStatus === 'checking' ? <span className="text-white/60">Sprawdzanie integracji…</span> :
                    voiceStatus === 'key_not_configured' ? <span className="text-amber-400">Nie zapisano jeszcze klucza API.</span> :
                    voiceStatus === 'encryption_not_configured' ? <span className="text-amber-400">Administrator musi skonfigurować PAULA_CREDENTIAL_ENCRYPTION_KEY.</span> :
                    voiceStatus === 'invalid_credentials' ? <span className="text-amber-400">ElevenLabs odrzucił zapisany klucz API.</span> :
-                   voiceStatus === 'voice_not_configured' ? <span className="text-amber-400">Brak ELEVENLABS_VOICE_ID w Base44 Secrets.</span> :
+                   voiceStatus === 'voice_not_configured' ? <span className="text-amber-400">Nie zapisano Voice ID — wklej go w formularzu.</span> :
                    voiceStatus === 'voice_not_found' ? <span className="text-amber-400">Nie znaleziono głosu dla podanego ID.</span> :
                    voiceStatus === 'rate_limited' ? <span className="text-amber-400">Limit API — spróbuj później.</span> :
                    voiceStatus === 'not_checked' ? <span className="text-white/40">Po zapisaniu klucza sprawdź połączenie z ElevenLabs.</span> :
