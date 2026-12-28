@@ -142,6 +142,9 @@ export function createP17GatewayHandler({
       );
     }
     if (!user?.id) return jsonError(401, "authentication_required");
+    if (user.paula_settings?.p17_external_processing_consent !== true) {
+      return jsonError(403, "p17_consent_required");
+    }
 
     let input;
     try {
