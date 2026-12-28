@@ -30,6 +30,7 @@ const DEFAULT_SETTINGS = {
   tts_enabled: true,
   tts_voice: 'honey',
   video_background_enabled: true,
+  mood_notifications_enabled: false,
   video_background_url: 'https://media.base44.com/videos/public/6974f81aacc31c60e817a245/7ebb3cb64_Woman_speaking_with_tattoo_202607040512.mp4',
 };
 
@@ -183,6 +184,25 @@ export default function Settings() {
                   className="bg-white/5 border-white/10 text-white placeholder:text-white/30"
                 />
                 <p className="text-xs text-white/40">Wklej link do pliku wideo (mp4)</p>
+              </div>
+            </Section>
+
+            {/* Mood notifications */}
+            <Section title="Powiadomienia nastrojowe" desc="Dowiedz się, gdy nastrój Pauli się zmieni">
+              <div className="flex items-center justify-between">
+                <div>
+                  <Label>Powiadomienia o nastroju</Label>
+                  <p className="text-xs text-white/40 mt-1">Powiadomienie przeglądarki, gdy Paula zmieni nastrój rozmowy</p>
+                </div>
+                <Switch
+                  checked={settings.mood_notifications_enabled}
+                  onCheckedChange={async (v) => {
+                    if (v && typeof Notification !== 'undefined' && Notification.permission === 'default') {
+                      await Notification.requestPermission();
+                    }
+                    update('mood_notifications_enabled', v);
+                  }}
+                />
               </div>
             </Section>
 

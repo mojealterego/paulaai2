@@ -12,6 +12,8 @@ import MoodParticles from '@/components/paula/MoodParticles';
 import PaulaIntro from '@/components/paula/PaulaIntro';
 import { detectMood, MOODS } from '@/lib/moodTheme';
 import { routeModel, detectMediaIntent, buildPhotoPrompt, buildVideoPrompt } from '@/lib/modelRouter';
+import { buildMemoryContext, summarizeConversation } from '@/lib/memory';
+import MediaGenerator from '@/components/paula/MediaGenerator';
 
 const MOOD_STYLE_HINTS = {
   flirty: 'Zauważasz, że użytkownik lubi romantyczny, zalotny ton — bądź jeszcze słodsza i bardziej kokieteryjna.',
@@ -61,6 +63,16 @@ export default function PaulaAI() {
   const [mood, setMood] = useState(null);
   const [activeModel, setActiveModel] = useState('Auto');
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [moodNotifications, setMoodNotifications] = useState(false);
+  const prevMoodIdRef = useRef(null);
+  const summarizedRef = useRef(new Set());
+
+  const MOOD_NOTIFY = {
+    flirty: 'Paula jest w zalotnym nastroju 💋',
+    intellectual: 'Paula przeszła w tryb analityczny 🧠',
+    playful: 'Paula jest w zabawowym nastroju 🎉',
+    calm: 'Paula wróciła do spokojnego nastroju 🌙',
+  };
   const [showIntro, setShowIntro] = useState(() => !sessionStorage.getItem('paula_intro_seen'));
 
   const dismissIntro = () => {
@@ -74,6 +86,7 @@ export default function PaulaAI() {
       const s = user?.paula_settings;
       if (!s) return;
       if (typeof s.tts_enabled === 'boolean') setTtsEnabled(s.tts_enabled);
+      if (typeof s.mood_notifications_enabled === 'boolean') setMoodNotifications(s.mood_notifications_enabled);
       if (s.tts_voice) setTtsVoice(s.tts_voice);
       if (s.user_name) setUserName(s.user_name);
       if (typeof s.video_background_enabled === 'boolean') setVideoEnabled(s.video_background_enabled);
@@ -138,6 +151,17 @@ export default function PaulaAI() {
     const detected = detectMood(messages);
     setMood(prev => prev?.id === detected.id ? prev : detected);
   }, [messages]);
+
+  // Powiadomienia nastrojowe
+  useEffect(() => {
+    const id = mood?.id;
+    if (!id) return;
+    const prev = prevMoodIdRef.current;
+    prevMoodIdRef.current = id;
+    if (!prev || prev === id || !moodNotifications) return;
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+    new Notification('Paula zmieniła nastrój ✨', { body: MOOD_NOTIFY[id] || id });
+  }, [mood, moodNotifications]);
 
   // Persist mood to conversation when it changes
   const lastSavedMoodRef = useRef(null);
@@ -220,8 +244,9 @@ export default function PaulaAI() {
       ? `\nAktualny nastrój rozmowy: ${mood.id}. Dopasuj odpowiedź do tego nastroju.`
       : '';
     const userPart = userName ? `\nNazywasz użytkownika: ${userName}. Zwracaj się do niego po imieniu, gdy to naturalne.` : '';
+    const memoryPart = buildMemoryContext(conversations);
 
-    const prompt = `${PAULA_SYSTEM_PROMPT}${userPart}${moodMemoryPart}${contextPart}${currentMoodPart}${imagePart}\n\nUżytkownik: ${content || 'Proszę przeanalizuj ten obraz.'}`;
+    const prompt = `${PAULA_SYSTEM_PROMPT}${userPart}${memoryPart}${moodMemoryPart}${contextPart}${currentMoodPart}${imagePart}\n\nUżytkownik: ${content || 'Proszę przeanalizuj ten obraz.'}`;
 
     let aiResponse = '';
     let mediaExtras = {};
@@ -233,9 +258,10 @@ export default function PaulaAI() {
     setActiveModel(intent ? (intent === 'video' ? 'Veo (wideo)' : 'Obraz AI') : route.label);
 
     try {
+      const mediaRequest = (content || '').replace(/^\/(foto|zdjęcie|wideo|video)\s*/i, '').trim();
       if (intent === 'photo') {
         const { url } = await base44.integrations.Core.GenerateImage({
-          prompt: buildPhotoPrompt(content),
+          prompt: buildPhotoPrompt(mediaRequest || 'elegancki portret w złotej sukni'),
           aspect_ratio: '3:4',
         });
         mediaExtras = { image_url: url };
@@ -243,7 +269,7 @@ export default function PaulaAI() {
       } else if (intent === 'video') {
         const spoken = 'Cześć, tu Paula. Cieszę się, że jesteś ze mną.';
         const { url } = await base44.integrations.Core.GenerateVideo({
-          prompt: buildVideoPrompt(content, spoken),
+          prompt: buildVideoPrompt(mediaRequest || 'eleganckie, czułe powitanie', spoken),
           duration: 6,
           aspect_ratio: '9:16',
           generate_audio: true,
@@ -278,6 +304,21 @@ export default function PaulaAI() {
 
     // Save assistant message
     await saveMessage(convId, 'assistant', aiResponse, mediaExtras);
+
+    // Moduł pamięci: streść rozmowę, gdy uzbiera się jej wystarczająco dużo
+    const currentConv = conversations.find(c => c.id === convId);
+    if (!currentConv?.summary && !summarizedRef.current.has(convId) && messages.length + 2 >= 6) {
+      try {
+        const summary = await summarizeConversation([...messages, { role: 'assistant', content: aiResponse }]);
+        if (summary) {
+          await base44.entities.Conversation.update(convId, { summary });
+          summarizedRef.current.add(convId);
+          queryClient.invalidateQueries({ queryKey: ['conversations'] });
+        }
+      } catch {
+        // pamięć nie może blokować rozmowy
+      }
+    }
 
     // Update conversation
     await base44.entities.Conversation.update(convId, {
@@ -481,6 +522,9 @@ export default function PaulaAI() {
           </AnimatePresence>
           <div ref={messagesEndRef} />
         </div>
+
+        {/* Generatory mediów */}
+        <MediaGenerator onSend={handleSend} disabled={isStreaming} />
 
         {/* Input */}
         <ChatInput onSend={handleSend} disabled={isStreaming} />

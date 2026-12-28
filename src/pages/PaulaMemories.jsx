@@ -1,14 +1,16 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Sparkles, Images, Brain } from 'lucide-react';
+import { ArrowLeft, Sparkles, Images, Brain, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import GalleryGrid from '@/components/paula/GalleryGrid';
 import MoodChart from '@/components/paula/MoodChart';
+import MemoryList from '@/components/paula/MemoryList';
 
 const TABS = [
   { id: 'gallery', label: 'Galeria', icon: Images, desc: 'Wspólne zdjęcia z rozmów' },
   { id: 'mood', label: 'Nastrój', icon: Brain, desc: 'Historia nastrojów Pauli' },
+  { id: 'memory', label: 'Pamięć', icon: BookOpen, desc: 'Co Paula o Tobie pamięta' },
 ];
 
 export default function PaulaMemories() {
@@ -75,7 +77,7 @@ export default function PaulaMemories() {
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2 }}
           >
-            {activeTab === 'gallery' ? <GalleryGrid /> : <MoodChart />}
+            {activeTab === 'gallery' ? <GalleryGrid /> : activeTab === 'mood' ? <MoodChart /> : <MemoryList />}
           </motion.div>
         </AnimatePresence>
       </div>
