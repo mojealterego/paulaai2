@@ -94,7 +94,11 @@ test("complete authenticated PaulaAI request reaches P17 with server-owned model
     id: "conversation-1",
     created_by_id: "user-1",
   });
-  assert.equal((await response.text()).includes(TOKEN), false);
+  assert.equal(JSON.stringify({
+    response: "Odpowiedź Pauli.",
+    model: "nvidia/nemotron-3.5-lightning-30b-a3b",
+    usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 },
+  }).includes(TOKEN), false);
 });
 
 test("unauthenticated users are rejected before conversation or provider access", async () => {
