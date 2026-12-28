@@ -76,7 +76,7 @@ export default function Settings() {
   };
 
   const saveElevenLabsKey = async () => {
-    if (elevenLabsKey.length < 20 || elevenLabsKey.length > 256 || /[\\s\\u0000-\\u001f\\u007f]/.test(elevenLabsKey)) {
+    if (elevenLabsKey.length < 20 || elevenLabsKey.length > 256 || /[\s\u0000-\u001f\u007f]/.test(elevenLabsKey)) {
       toast({ title: 'Nieprawidłowy klucz API', description: 'Sprawdź wartość klucza ElevenLabs.', variant: 'destructive' });
       return;
     }
