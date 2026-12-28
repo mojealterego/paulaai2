@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import GalleryGrid from '@/components/paula/GalleryGrid';
 import MoodChart from '@/components/paula/MoodChart';
 import MemoryList from '@/components/paula/MemoryList';
+import PersonalMemories from '@/components/paula/PersonalMemories';
 
 const TABS = [
   { id: 'gallery', label: 'Galeria', icon: Images, desc: 'Wspólne zdjęcia z rozmów' },
@@ -44,7 +45,7 @@ export default function PaulaMemories() {
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-2 mb-6">
+        <div className="flex gap-2 mb-6 overflow-x-auto">
           {TABS.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -79,7 +80,7 @@ export default function PaulaMemories() {
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2 }}
           >
-            {activeTab === 'gallery' ? <GalleryGrid /> : activeTab === 'mood' ? <MoodChart /> : activeTab === 'memory' ? <MemoryList /> : <PrivacyPanel />}
+            {activeTab === 'gallery' ? <GalleryGrid /> : activeTab === 'mood' ? <MoodChart /> : activeTab === 'memory' ? <div className="space-y-5"><PersonalMemories /><MemoryList /></div> : <PrivacyPanel />}
           </motion.div>
         </AnimatePresence>
       </div>

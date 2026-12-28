@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import FlirtLevel from '@/components/paula/FlirtLevel';
 import { ArrowLeft, Save, Sparkles } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 
@@ -27,6 +28,7 @@ const MOODS = [
 const DEFAULT_SETTINGS = {
   user_name: '',
   preferred_mood: 'calm',
+  flirt_level: 'subtle',
   tts_enabled: true,
   tts_voice: 'honey',
   video_background_enabled: true,
@@ -127,6 +129,10 @@ export default function Settings() {
                   </button>
                 ))}
               </div>
+            </Section>
+
+            <Section title="Styl rozmowy" desc="Wybierz, jak kokieteryjna ma być Paula">
+              <FlirtLevel value={settings.flirt_level} onChange={(value) => update('flirt_level', value)} />
             </Section>
 
             {/* Voice */}
