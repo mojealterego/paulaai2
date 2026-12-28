@@ -197,9 +197,9 @@ test('delete endpoint removes only the authenticated users credential', async ()
   await h.save(makeRequest({ apiKey: API_KEY, voiceId: VOICE_ID }));
   const response = await h.remove(makeRequest());
   assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { deleted: true, remoteAgentDeleted: false });
+  assert.deepEqual(await response.json(), { deleted: true, remoteAgentDeleted: null });
   assert.equal(h.records.length, 0);
-  assert.deepEqual(await (await h.remove(makeRequest())).json(), { deleted: true, remoteAgentDeleted: false });
+  assert.deepEqual(await (await h.remove(makeRequest())).json(), { deleted: true, remoteAgentDeleted: null });
 });
 
 test('delete endpoint deletes a private remote agent before deleting the encrypted credential', async () => {
