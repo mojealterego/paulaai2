@@ -37,7 +37,7 @@ export default function PrivacyPanel() {
       <Button
         onClick={forgetLastHour}
         disabled={busy}
-        className="w-full bg-gradient-to-r from-gold to-burgundy text-obsidian border-0 hover:brightness-110"
+        className="w-full bg-primary text-primary-foreground border-0 hover:bg-primary/90"
       >
         <Trash2 className="w-4 h-4" />
         {busy ? 'Usuwanie…' : 'Zapomnij ostatnią godzinę'}

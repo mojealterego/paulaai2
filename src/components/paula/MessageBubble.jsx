@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import ReactMarkdown from 'react-markdown';
 import { Mic, User } from 'lucide-react';
 
-export default function MessageBubble({ message, isStreaming }) {
+export default function MessageBubble({ message, isStreaming, visible = true }) {
   const isUser = message.role === 'user';
 
   return (
@@ -13,11 +13,7 @@ export default function MessageBubble({ message, isStreaming }) {
       className={`flex gap-3 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}
     >
       {/* Avatar */}
-      <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold backdrop-blur-md border ${
-        isUser
-          ? 'bg-gold/30 text-snow border-gold/50'
-          : 'bg-burgundy/30 text-snow border-gold/50'
-      }`}>
+      <div aria-hidden="true" className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold backdrop-blur-md border border-primary/50 bg-background/60 text-primary transition-opacity duration-1000 motion-reduce:transition-none ${visible ? 'opacity-100' : 'opacity-0'}`}>
         {isUser ? <User className="w-4 h-4" /> : '✨'}
       </div>
 
@@ -43,7 +39,7 @@ export default function MessageBubble({ message, isStreaming }) {
 
         {/* Text */}
         {message.content && (
-          <div className={`px-4 py-3 rounded-2xl text-sm leading-relaxed backdrop-blur-md bg-black/20 border border-white/15 text-snow shadow-lg ${
+          <div aria-hidden={!visible} inert={!visible ? '' : undefined} className={`px-4 py-3 rounded-2xl text-sm leading-relaxed backdrop-blur-md bg-background/70 border border-primary/25 text-foreground shadow-lg transition-opacity duration-1000 motion-reduce:transition-none ${visible ? 'opacity-100' : 'opacity-0 pointer-events-none'} ${
             isUser ? 'rounded-tr-md' : 'rounded-tl-md'
           }`}>
             {isUser ? (
@@ -61,7 +57,7 @@ export default function MessageBubble({ message, isStreaming }) {
 
         {/* Voice indicator */}
         {message.is_voice && (
-          <div className="flex items-center gap-1 text-xs text-gray-400">
+          <div aria-hidden={!visible} className={`flex items-center gap-1 text-xs text-muted-foreground transition-opacity duration-1000 motion-reduce:transition-none ${visible ? 'opacity-100' : 'opacity-0'}`}>
             <Mic className="w-3 h-3" />
             <span>Wiadomość głosowa</span>
           </div>

@@ -88,7 +88,7 @@ export default function MoodChart() {
         <>
           <div className="bg-white/5 border border-white/10 rounded-2xl p-4">
             <div className="flex items-center gap-2 mb-1">
-              <Brain className="w-4 h-4 text-pink-400" />
+              <Brain className="w-4 h-4 text-primary" />
               <h3 className="font-semibold text-white text-sm">Historia nastrojów Pauli</h3>
             </div>
             <p className="text-xs text-white/40 mb-4">

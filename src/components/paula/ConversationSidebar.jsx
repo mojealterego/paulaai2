@@ -24,7 +24,7 @@ export default function ConversationSidebar({ conversations, activeId, onSelect,
             </div>
             <span className="font-heading text-xl tracking-wide text-primary">Paula AI</span>
           </div>
-          <button onClick={onClose} className="md:hidden p-1 hover:bg-gray-700 rounded-lg">
+          <button onClick={onClose} className="md:hidden p-1 hover:bg-primary/10 rounded-lg">
             <ChevronLeft className="w-5 h-5" />
           </button>
         </div>
@@ -43,7 +43,7 @@ export default function ConversationSidebar({ conversations, activeId, onSelect,
         {/* Conversations list */}
         <div className="flex-1 overflow-y-auto px-2 space-y-1">
           {conversations.length === 0 && (
-            <p className="text-gray-500 text-sm text-center py-8">Brak rozmów</p>
+            <p className="text-muted-foreground text-sm text-center py-8">Brak rozmów</p>
           )}
           {conversations.map((conv) => (
             <motion.div
@@ -57,11 +57,11 @@ export default function ConversationSidebar({ conversations, activeId, onSelect,
               }`}
               onClick={() => onSelect(conv)}
             >
-              <MessageSquare className="w-4 h-4 text-gray-400 flex-shrink-0" />
+              <MessageSquare className="w-4 h-4 text-primary/70 flex-shrink-0" />
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium truncate">{conv.title}</p>
                 {conv.last_message_preview && (
-                  <p className="text-xs text-gray-500 truncate">{conv.last_message_preview}</p>
+                  <p className="text-xs text-muted-foreground truncate">{conv.last_message_preview}</p>
                 )}
               </div>
               <button

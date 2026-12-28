@@ -74,6 +74,8 @@ export default function PaulaAI() {
   const [activeConversationId, setActiveConversationId] = useState(null);
   const [messages, setMessages] = useState([]);
   const [isStreaming, setIsStreaming] = useState(false);
+  const [messagesVisible, setMessagesVisible] = useState(true);
+  const [manualReveal, setManualReveal] = useState(false);
   const [ttsEnabled, setTtsEnabled] = useState(true);
   const [ttsVoice, setTtsVoice] = useState('honey');
   const [userName, setUserName] = useState('');
@@ -192,7 +194,15 @@ export default function PaulaAI() {
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    setMessagesVisible(true);
+    setManualReveal(false);
   }, [messages]);
+
+  useEffect(() => {
+    if (!videoEnabled || !videoUrl || isStreaming || !messages.length || !messagesVisible || manualReveal) return;
+    const timeout = window.setTimeout(() => setMessagesVisible(false), 20000);
+    return () => window.clearTimeout(timeout);
+  }, [videoEnabled, videoUrl, isStreaming, messages, messagesVisible, manualReveal]);
 
   useEffect(() => {
     const detected = detectMood(messages);
@@ -429,7 +439,7 @@ export default function PaulaAI() {
             className="fixed inset-0 w-full h-full object-cover"
             src={videoUrl}
           />
-          <div className="fixed inset-0 bg-gradient-to-br from-black/50 via-black/30 to-black/60" />
+          <div className="fixed inset-0 bg-gradient-to-br from-background/20 via-transparent to-background/25" />
         </>
       )}
       <MoodParticles mood={currentMood} />
@@ -521,6 +531,7 @@ export default function PaulaAI() {
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-primary/15 bg-background/80 backdrop-blur-xl px-4 sm:px-6 py-2">
           <FlirtLevel compact value={flirtLevel} onChange={changeFlirtLevel} disabled={savingFlirt} />
+          {videoEnabled && videoUrl && messages.length > 0 && <button type="button" disabled={isStreaming} onClick={() => { setManualReveal(!messagesVisible); setMessagesVisible(!messagesVisible); }} className="rounded-lg border border-primary/30 px-3 py-2 text-xs text-primary hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50" aria-pressed={messagesVisible}>{messagesVisible ? 'Ukryj wiadomości' : 'Pokaż wiadomości'}</button>}
           {flirtError && <span role="alert" className="text-xs text-destructive">{flirtError}</span>}
         </div>
 
@@ -573,6 +584,7 @@ export default function PaulaAI() {
               <MessageBubble
                 key={msg.id || index}
                 message={msg}
+                visible={!videoEnabled || !videoUrl || messagesVisible || isStreaming}
                 isStreaming={isStreaming && index === messages.length - 1 && msg.role === 'assistant'}
               />
             ))}

@@ -77,7 +77,7 @@ export default function Settings() {
             <ArrowLeft className="w-5 h-5" />
           </Button>
           <div className="flex items-center gap-2">
-            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-gold to-burgundy flex items-center justify-center shadow-lg shadow-gold/30 text-obsidian">
+            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-gold to-obsidian-soft flex items-center justify-center shadow-lg shadow-gold/30 text-obsidian">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>

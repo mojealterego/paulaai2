@@ -33,7 +33,7 @@ export default function MemoryList() {
   if (!memories.length) {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center px-4">
-        <div className="w-14 h-14 rounded-full bg-gradient-to-br from-gold/30 to-burgundy/30 border border-gold/40 flex items-center justify-center mb-4">
+        <div className="w-14 h-14 rounded-full bg-gradient-to-br from-gold/30 to-obsidian-soft border border-gold/40 flex items-center justify-center mb-4">
           <Brain className="w-7 h-7 text-gold" />
         </div>
         <p className="text-white/60 text-sm max-w-xs">

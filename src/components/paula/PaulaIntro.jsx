@@ -49,7 +49,7 @@ export default function PaulaIntro({ onFinish }) {
         <motion.div
           animate={{ scale: [1, 1.08, 1], boxShadow: ['0 0 40px rgba(212,175,55,0.4)', '0 0 80px rgba(212,175,55,0.7)', '0 0 40px rgba(212,175,55,0.4)'] }}
           transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
-          className="w-24 h-24 rounded-full bg-gradient-to-br from-gold via-[#f0d27a] to-burgundy flex items-center justify-center shadow-2xl border border-gold/40"
+          className="w-24 h-24 rounded-full bg-gradient-to-br from-gold via-snow to-obsidian-soft flex items-center justify-center shadow-2xl border border-gold/40"
         >
           <Sparkles className="w-10 h-10 text-[#0A0A0F]" />
         </motion.div>

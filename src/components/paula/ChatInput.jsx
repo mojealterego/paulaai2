@@ -76,7 +76,7 @@ export default function ChatInput({ onSend, disabled, onVoiceMessage }) {
           <img src={imageUrl} alt="Załącznik" className="h-20 rounded-xl object-cover" />
           <button
             onClick={() => setImageUrl(null)}
-            className="absolute -top-2 -right-2 w-5 h-5 bg-red-500 rounded-full flex items-center justify-center text-white"
+            className="absolute -top-2 -right-2 w-5 h-5 bg-primary rounded-full flex items-center justify-center text-primary-foreground"
           >
             <X className="w-3 h-3" />
           </button>
@@ -91,7 +91,7 @@ export default function ChatInput({ onSend, disabled, onVoiceMessage }) {
           aria-label="Dodaj zdjęcie" className="p-2.5 rounded-xl text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
         >
           {isUploading ? (
-            <div className="w-5 h-5 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
+            <div className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
           ) : (
             <Image className="w-5 h-5" />
           )}
