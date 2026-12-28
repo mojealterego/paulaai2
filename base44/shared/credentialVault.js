@@ -47,10 +47,13 @@ function associatedData(ownerId) {
   return encoder.encode(`${PROVIDER}:${ownerId}:v${RECORD_VERSION}`);
 }
 
-export async function encryptProviderCredential({ ownerId, apiKey, masterSecret }) {
+export async function encryptProviderCredential({ ownerId, apiKey, voiceId, masterSecret }) {
   if (typeof ownerId !== 'string' || !ownerId.trim()) throw new TypeError('ownerId is required.');
   if (typeof apiKey !== 'string' || apiKey.length < MIN_API_KEY_LENGTH || apiKey.length > MAX_API_KEY_LENGTH || /[\s\u0000-\u001f\u007f]/.test(apiKey)) {
     throw new TypeError('apiKey is malformed.');
+  }
+  if (typeof voiceId !== 'string' || !/^[a-zA-Z0-9_-]{8,128}$/.test(voiceId)) {
+    throw new TypeError('voiceId is malformed.');
   }
   const key = await deriveKey(masterSecret);
   const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -66,6 +69,7 @@ export async function encryptProviderCredential({ ownerId, apiKey, masterSecret 
     ciphertext: toBase64(new Uint8Array(ciphertext)),
     iv: toBase64(iv),
     version: RECORD_VERSION,
+    voice_id: voiceId,
   };
 }
 
@@ -105,7 +109,10 @@ export async function loadElevenLabsCredential({ base44, ownerId, secrets }) {
     const record = Array.isArray(result?.items) ? result.items[0] : null;
     if (!record) return { error: 'key_not_configured' };
     const apiKey = await decryptProviderCredential({ record, ownerId, masterSecret });
-    return { apiKey };
+    if (typeof record.voice_id !== 'string' || !/^[a-zA-Z0-9_-]{8,128}$/.test(record.voice_id)) {
+      return { error: 'voice_not_configured' };
+    }
+    return { apiKey, voiceId: record.voice_id, agentId: typeof record.agent_id === 'string' ? record.agent_id : null, record };
   } catch {
     return { error: 'credential_unavailable' };
   }
@@ -178,24 +185,47 @@ export function createSaveElevenLabsCredentialHandler({ createClientFromRequest,
     if (parsed.error) return parsed.error;
     const body = parsed.body;
     if (!body || typeof body !== 'object' || Array.isArray(body)
-      || Object.keys(body).some((key) => key !== 'apiKey')
+      || Object.keys(body).some((key) => !['apiKey', 'voiceId'].includes(key))
       || typeof body.apiKey !== 'string'
       || body.apiKey.length < MIN_API_KEY_LENGTH
       || body.apiKey.length > MAX_API_KEY_LENGTH
-      || /[\s\u0000-\u001f\u007f]/.test(body.apiKey)) {
-      return json(400, { error: 'invalid_api_key' });
+      || /[\s\u0000-\u001f\u007f]/.test(body.apiKey)
+      || typeof body.voiceId !== 'string'
+      || !/^[a-zA-Z0-9_-]{8,128}$/.test(body.voiceId)) {
+      return json(400, { error: 'invalid_credential_input' });
     }
 
     try {
+      const entity = auth.base44.asServiceRole.entities.ProviderCredential;
+      const existing = await entity.filter(
+        { owner_id: auth.user.id, provider: PROVIDER },
+        { limit: 1 },
+      );
+      const current = Array.isArray(existing?.items) ? existing.items[0] : null;
+      let currentKey = null;
+      if (current?.voice_id === body.voiceId) {
+        try {
+          currentKey = await decryptProviderCredential({
+            record: current,
+            ownerId: auth.user.id,
+            masterSecret,
+          });
+        } catch {
+          currentKey = null;
+        }
+      }
       const record = await encryptProviderCredential({
         ownerId: auth.user.id,
         apiKey: body.apiKey,
+        voiceId: body.voiceId,
         masterSecret,
       });
-      const entity = auth.base44.asServiceRole.entities.ProviderCredential;
+      record.agent_id = currentKey === body.apiKey && typeof current?.agent_id === 'string'
+        ? current.agent_id
+        : null;
       if (typeof entity.upsert !== 'function') throw new Error('provider_credential_upsert_unavailable');
       await entity.upsert([record], { key: ['owner_id', 'provider'] });
-      return json(200, { saved: true, provider: PROVIDER });
+      return json(200, { saved: true, provider: PROVIDER, agentReady: Boolean(record.agent_id) });
     } catch {
       return json(503, { error: 'credential_save_failed' });
     }
