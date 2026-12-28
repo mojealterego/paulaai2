@@ -29,3 +29,5 @@ include(":mobileagent-platform-android")
 include(":mobileagent-mcp")
 include(":mobileagent-ui")
 include(":mobileagent-testing")
+
+include(":app")

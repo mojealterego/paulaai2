@@ -1,6 +1,8 @@
 package ai.mojealterego.newgpt.mobileagent.application.privilege
 
+import ai.mojealterego.newgpt.mobileagent.domain.model.AccessLevel
 import ai.mojealterego.newgpt.mobileagent.domain.model.ExecutionRequest
+import ai.mojealterego.newgpt.mobileagent.domain.runtime.MobileAgentCapabilityIds
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -20,6 +22,12 @@ class DefaultMobileAgentCommandResolver : PrivilegedCommandResolver {
         val commandId = root["commandId"]?.jsonPrimitive?.content
             ?: throw IllegalArgumentException("Required commandId is missing.")
         require(commandId.length in 1..80) { "commandId length is outside allowed bounds." }
+        if (commandId == "root.app-data.list") {
+            require(
+                request.capability.id == MobileAgentCapabilityIds.ROOT_SHIZUKU_EXEC &&
+                    request.capability.accessLevel == AccessLevel.L3_SYSTEM_CRITICAL
+            ) { "This command is restricted to the explicitly authorized L3 capability." }
+        }
 
         val definition = when (commandId) {
             "device.identity" -> "/system/bin/id" to listOf("-u")

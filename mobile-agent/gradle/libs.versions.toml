@@ -1,5 +1,6 @@
 [versions]
 agp = "9.5.3"
+activity = "1.13.1"
 kotlin = "2.5.0"
 ksp = "2.3.16"
 coroutines = "1.11.0"
@@ -17,6 +18,8 @@ compileSdk = "37"
 minSdk = "26"
 targetSdk = "36"
 [libraries]
+androidx-activity-ktx = { group = "androidx.activity", name = "activity-ktx", version.ref = "activity" }
+androidx-compose-runtime = { group = "androidx.compose.runtime", name = "runtime" }
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
 <PARSED TEXT FOR PAGE: 7 / 164>
@@ -38,6 +41,7 @@ tink-android = { group = "com.google.crypto.tink", name = "tink-android", versio
 networknt-json-schema-validator = { group = "com.networknt", name = "json-schema-validator", version.ref = "networkntJsonSchema" }
 kotlin-test = { group = "org.jetbrains.kotlin", name = "kotlin-test", version.ref = "kotlin" }
 [plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }

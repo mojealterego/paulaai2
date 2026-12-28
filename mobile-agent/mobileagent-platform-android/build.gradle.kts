@@ -16,5 +16,6 @@ targetCompatibility = JavaVersion.VERSION_17
 dependencies {
 api(project(":mobileagent-domain"))
 implementation(project(":mobileagent-application"))
+implementation(project(":mobileagent-data"))
 implementation(libs.kotlinx.coroutines.android)
 }

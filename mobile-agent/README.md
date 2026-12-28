@@ -32,9 +32,9 @@ Po wcześniejszym autoryzowaniu kanału wybór Root odbywa się automatycznie.
 
 ## Włączenie kanałów
 
-Host tworzy transporty i resolver, a następnie przekazuje adaptery do
-MobileAgentDeviceAdapter. Do listy adapterów dodaje DefaultFailClosedAdapters.all()
-bez MA-04/MA-06 oraz instancję AutomaticPrivilegeL2L3Adapter.
+AndroidMobileAgentRuntimeFactory tworzy rejestr MA-04/MA-06, stały resolver commandId i
+DefaultAutomaticPrivilegeAdapters. MA-04/MA-06 trafiają do routera Shell -> Root; pozostałe
+capability nadal korzystają z fail-closed.
 Ten sam zbiór capability należy przekazać do
 StaticCapabilityRegistry.defaultNewGptRegistry(..., executablePrivilegeCapabilities = set).
 Jeżeli kanały nie zostały skonfigurowane, MA-04/MA-06 pozostają nieaktywne i polityka
@@ -52,4 +52,7 @@ Użyj lokalnej instalacji Gradle:
 
 PDF oznacza testy i build jako NOT RUN. Samo umieszczenie kodu nie jest dowodem
 kompilacji, testów na urządzeniu ani integracji z działającym hostem.
+Room 3 używa BundledSQLiteDriver i fabryki MobileAgentDatabaseFactory. Pierwsze nadanie uprawnień su
+nadal wymaga decyzji menedżera Root; późniejszy routing jest automatyczny.
+
 APK/AAB pozostaje poza zakresem do nadrzędnego punktu 8 roadmapy.

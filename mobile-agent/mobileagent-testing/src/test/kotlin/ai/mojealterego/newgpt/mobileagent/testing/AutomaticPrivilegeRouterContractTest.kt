@@ -1,6 +1,7 @@
 package ai.mojealterego.newgpt.mobileagent.testing
 
 import ai.mojealterego.newgpt.mobileagent.application.privilege.AutomaticPrivilegeL2L3Adapter
+import ai.mojealterego.newgpt.mobileagent.application.privilege.DefaultMobileAgentCommandResolver
 import ai.mojealterego.newgpt.mobileagent.application.privilege.PrivilegeChannel
 import ai.mojealterego.newgpt.mobileagent.application.privilege.PrivilegeCommand
 import ai.mojealterego.newgpt.mobileagent.application.privilege.PrivilegeCommandResolver
@@ -119,13 +120,54 @@ class AutomaticPrivilegeRouterContractTest {
         assertEquals(0, shell.executeCount)
     }
 
+
+    @Test
+    fun defaultResolverMapsAndroidReleaseToFixedArgv() {
+        val input = request(
+            MobileAgentCapabilityIds.ADB_SESSION_COMMAND,
+            AccessLevel.L2_PRIVILEGED,
+            false,
+            argumentsJson = """{"commandId":"android.release"}"""
+        )
+        val resolved = DefaultMobileAgentCommandResolver().resolve(input).getOrThrow()
+        assertEquals("/system/bin/getprop", resolved.executable)
+        assertEquals(listOf("ro.build.version.release"), resolved.arguments)
+    }
+
+    @Test
+    fun defaultResolverRejectsUnknownCommandId() {
+        val input = request(
+            MobileAgentCapabilityIds.ADB_SESSION_COMMAND,
+            AccessLevel.L2_PRIVILEGED,
+            false,
+            argumentsJson = """{"commandId":"custom.shell","command":"/system/bin/sh -c id"}"""
+        )
+        assertIs<IllegalArgumentException>(DefaultMobileAgentCommandResolver().resolve(input).exceptionOrNull())
+    }
+
+    @Test
+    fun rootAppDataCommandRequiresL3Capability() {
+        val input = request(
+            MobileAgentCapabilityIds.ADB_SESSION_COMMAND,
+            AccessLevel.L2_PRIVILEGED,
+            false,
+            argumentsJson = """{"commandId":"root.app-data.list"}"""
+        )
+        assertIs<IllegalArgumentException>(DefaultMobileAgentCommandResolver().resolve(input).exceptionOrNull())
+    }
+
     private fun router(shell: FakeTransport, root: FakeTransport) =
         AutomaticPrivilegeL2L3Adapter(listOf(root, shell), resolver)
 
-    private fun request(capabilityId: CapabilityId, level: AccessLevel, secondGate: Boolean): ExecutionRequest {
+    private fun request(
+        capabilityId: CapabilityId,
+        level: AccessLevel,
+        secondGate: Boolean,
+        argumentsJson: String = """{"commandId":"identity"}"""
+    ): ExecutionRequest {
         val operationId = OperationId("op-router")
         val deviceId = DeviceId.LOCAL_DEVICE
-        val args = """{"commandId":"identity"}"""
+        val args = argumentsJson
         val hash = CanonicalHasher.sha256Hex(args)
         val isRoot = level == AccessLevel.L3_SYSTEM_CRITICAL
         val capability = CapabilityDescriptor(
