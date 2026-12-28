@@ -23,7 +23,6 @@ import ai.mojealterego.newgpt.mobileagent.domain.model.ThermalState
 import ai.mojealterego.newgpt.mobileagent.domain.model.TransportType
 import ai.mojealterego.newgpt.mobileagent.domain.ports.CapabilityRegistryPort
 import ai.mojealterego.newgpt.mobileagent.domain.ports.ClockPort
-<PARSED TEXT FOR PAGE: 106 / 164>
 import ai.mojealterego.newgpt.mobileagent.domain.ports.DevicePort
 import ai.mojealterego.newgpt.mobileagent.domain.ports.L2L3AdapterPort
 import ai.mojealterego.newgpt.mobileagent.domain.ports.PermissionSnapshotPort
@@ -68,7 +67,6 @@ val executable = registry.listAll()
 && it.id in supportedCapabilities }
 .map { it.id }
 .toSet()
-<PARSED TEXT FOR PAGE: 107 / 164>
 val fpHash = CanonicalHasher.sha256Hex("${Build.MANUFACTURER}|${Build.MODEL}|${Build.FINGERPRINT}")
 DeviceRecord(
 deviceId = deviceId,
@@ -114,7 +112,6 @@ MobileAgentCapabilityIds.DEVICE_INVENTORY_READ ->
 handleInventoryRead(request.deviceId)
 MobileAgentCapabilityIds.DEVICE_HEALTH_READ ->
 handleHealthRead(request.deviceId)
-<PARSED TEXT FOR PAGE: 108 / 164>
 MobileAgentCapabilityIds.APP_LAUNCHER_OPEN ->
 handleAppLauncherOpen(request.canonicalArgumentsJson)
 else -> {
@@ -160,7 +157,6 @@ val health = when {
 device.thermalState == ThermalState.CRITICAL || device.thermalState ==
 ThermalState.EMERGENCY ->
 HealthState.CRITICAL
-<PARSED TEXT FOR PAGE: 109 / 164>
 device.thermalState == ThermalState.SEVERE -> HealthState.WARNING
 device.availableRamBytes != null && device.availableRamBytes < 128L * 1024L *
 1024L ->
@@ -206,7 +202,6 @@ sideEffectPossible = false
 val launchIntent =
 appContext.packageManager.getLaunchIntentForPackage(pkgName)
 ?: return ExecutionResult.NeedsUserAction(
-<PARSED TEXT FOR PAGE: 110 / 164>
 errorCode = ErrorCode.UNSUPPORTED_CAPABILITY,
 userInstruction = "Aplikacja '$pkgName' nie posiada widocznej aktywności launchera w scoped <queries> lub nie jest zainstalowana.",
 adapterId = adapterId
@@ -250,7 +245,6 @@ stat.availableBytes
 private fun readThermalState(): ThermalState {
 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
 ThermalState.UNKNOWN
-<PARSED TEXT FOR PAGE: 111 / 164>
 val pm = appContext.getSystemService(Context.POWER_SERVICE) as?
 PowerManager ?: return ThermalState.UNKNOWN
 return when (pm.currentThermalStatus) {

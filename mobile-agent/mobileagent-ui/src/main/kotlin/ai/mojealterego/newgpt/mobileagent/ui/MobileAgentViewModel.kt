@@ -30,7 +30,6 @@ val runtimeState: StateFlow<RuntimeSnapshot> = runtime.state
 private val _selectedTab = MutableStateFlow(MobileAgentTab.DASHBOARD)
 val selectedTab: StateFlow<MobileAgentTab> = _selectedTab.asStateFlow()
 private val _packageInput = MutableStateFlow("")
-<PARSED TEXT FOR PAGE: 134 / 164>
 val packageInput: StateFlow<String> = _packageInput.asStateFlow()
 fun selectTab(tab: MobileAgentTab) {
 _selectedTab.value = tab
@@ -73,7 +72,6 @@ idempotencyKey = IdempotencyKey("ui-open-${UUID.randomUUID()}")
 )
 }
 }
-<PARSED TEXT FOR PAGE: 135 / 164>
 fun approveConsent(operationId: OperationId, secondGateConfirmed: Boolean) {
 viewModelScope.launch {
 runtime.approveAndExecute(

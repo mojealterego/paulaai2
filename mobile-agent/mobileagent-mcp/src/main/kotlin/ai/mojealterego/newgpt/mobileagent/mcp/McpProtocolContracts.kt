@@ -17,7 +17,6 @@ const val MAX_METADATA_RECORDS = 4096
 const val TERMINAL_RETENTION_DAYS = 30L
 }
 @Serializable
-<PARSED TEXT FOR PAGE: 116 / 164>
 enum class McpTaskStatus {
 working,
 input_required,
@@ -62,7 +61,6 @@ val consentRequired: Boolean,
 val sideEffectClass: SideEffectClass,
 val timeoutMs: Long,
 val maxPayloadBytes: Int = 32 * 1024,
-<PARSED TEXT FOR PAGE: 117 / 164>
 val mappedCapabilityId: CapabilityId,
 val mappedCapabilityVersion: String = "1.0.0"
 )
@@ -106,7 +104,6 @@ sealed interface ElicitationUserAction {
 @Serializable
 data class Accept(val formValuesJson: String, val explicitlyConfirmedByUser: Boolean) :
 ElicitationUserAction
-<PARSED TEXT FOR PAGE: 118 / 164>
 @Serializable
 data object Decline : ElicitationUserAction
 @Serializable

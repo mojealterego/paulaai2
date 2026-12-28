@@ -1,4 +1,3 @@
-<PARSED TEXT FOR PAGE: 144 / 164>
 package ai.mojealterego.newgpt.mobileagent.testing
 import ai.mojealterego.newgpt.mobileagent.domain.model.AuditEvent
 import ai.mojealterego.newgpt.mobileagent.domain.model.CapabilityId
@@ -44,7 +43,6 @@ import javax.crypto.spec.SecretKeySpec
 class FakeClock(initialEpochMs: Long = 1_766_390_400_000L) : ClockPort {
 private val epoch = AtomicLong(initialEpochMs)
 private val mono = AtomicLong(1_000L)
-<PARSED TEXT FOR PAGE: 145 / 164>
 override fun nowEpochMs(): Long = epoch.get()
 override fun monotonicMs(): Long = mono.get()
 fun advanceMs(deltaMs: Long) {
@@ -86,7 +84,6 @@ private val deviceId: DeviceId,
 private val permissionPort: PermissionSnapshotPort,
 private val clock: ClockPort
 ) : DevicePort {
-<PARSED TEXT FOR PAGE: 146 / 164>
 override val adapterId: String = "fake-device-simulator"
 override val supportedCapabilities: Set<CapabilityId> = setOf(
 MobileAgentCapabilityIds.DEVICE_INVENTORY_READ,
@@ -132,7 +129,6 @@ override suspend fun execute(request: ExecutionRequest): ExecutionResult {
 when (val f = faultMode) {
 is FaultMode.SlowDelayMs -> delay(f.delayMs)
 FaultMode.ThrowSecurityError -> return ExecutionResult.Failed(
-<PARSED TEXT FOR PAGE: 147 / 164>
 ErrorCode.PERMISSION_DENIED,
 "Symulowany SecurityException",
 adapterId,
@@ -174,7 +170,6 @@ ops.values.filter { it.state in states }
 override suspend fun listAll(limit: Int): List<OperationRecord> =
 ops.values.toList().takeLast(limit)
 override suspend fun transitionAtomically(
-<PARSED TEXT FOR PAGE: 148 / 164>
 operationId: OperationId,
 expectedRevision: Long,
 targetState: OperationState,
@@ -222,7 +217,6 @@ fencingToken = nextFence,
 revision = current.revision + 1L
 )
 ops[operationId] = updated
-<PARSED TEXT FOR PAGE: 149 / 164>
 return LeaseAcquisition(true, nextFence, updated.revision)
 }
 override suspend fun releaseOrCompleteWithFence(
@@ -266,7 +260,6 @@ if (idempotency.containsKey(k)) return false
 idempotency[k] = operationId
 return true
 }
-<PARSED TEXT FOR PAGE: 150 / 164>
 override suspend fun save(checkpoint: CheckpointRecord, safeMetadataJson: String) {
 checkpoints[checkpoint.operationId] = checkpoint
 }
@@ -304,7 +297,6 @@ override suspend fun decrypt(ciphertext: ByteArray, context: EncryptionContext):
 ByteArray {
 check(!keyInvalidated) { "INTEGRITY_FAILURE: symulowane unieważnienie klucza Keystore." }
 val iv = ciphertext.copyOfRange(0, 12)
-<PARSED TEXT FOR PAGE: 151 / 164>
 val body = ciphertext.copyOfRange(12, ciphertext.size)
 val cipher = Cipher.getInstance("AES/GCM/NoPadding")
 cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, iv))

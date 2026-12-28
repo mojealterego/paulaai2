@@ -26,7 +26,6 @@ fun nextUuidString(): String
 }
 interface PermissionSnapshotPort {
 suspend fun capture(deviceId: DeviceId): PermissionSnapshot
-<PARSED TEXT FOR PAGE: 25 / 164>
 }
 interface DevicePort {
 val adapterId: String
@@ -68,7 +67,6 @@ fun validate(schemaJson: String, payloadJson: String): SchemaValidationOutcome
 interface AuditSinkPort {
 suspend fun append(event: AuditEvent)
 suspend fun listRecent(limit: Int): List<AuditEvent>
-<PARSED TEXT FOR PAGE: 26 / 164>
 }
 interface ReceiptSinkPort {
 suspend fun store(receipt: OperationReceipt)
@@ -112,7 +110,6 @@ finishedAtEpochMs: Long? = null,
 updatedAtEpochMs: Long,
 event: AuditEvent
 ): Boolean
-<PARSED TEXT FOR PAGE: 27 / 164>
 suspend fun acquireLease(
 operationId: OperationId,
 workerId: String,

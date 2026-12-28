@@ -1,5 +1,4 @@
 package ai.mojealterego.newgpt.mobileagent.mcp
-<PARSED TEXT FOR PAGE: 121 / 164>
 import ai.mojealterego.newgpt.mobileagent.application.runtime.MobileAgentRuntime
 import ai.mojealterego.newgpt.mobileagent.application.runtime.PrepareOutcome
 import ai.mojealterego.newgpt.mobileagent.domain.model.ErrorCode
@@ -44,7 +43,6 @@ for (server in servers) {
 require(serversById.put(server.serverId, server) == null) {
 "Zduplikowany serverId w rejestrze MCP: ${server.serverId}"
 }
-<PARSED TEXT FOR PAGE: 122 / 164>
 require(server.protocolVersion == McpSpecConstants.PROTOCOL_VERSION) {
 "Nieobsługiwana wersja protokołu MCP '${server.protocolVersion}' (wymagana ${McpSpecConstants.PROTOCOL_VERSION})."
 }
@@ -86,7 +84,6 @@ envelope.argumentsJson)) {
 SchemaValidationOutcome.Valid -> Unit
 is SchemaValidationOutcome.Invalid -> {
 return McpBridgeResponse.Rejected(
-<PARSED TEXT FOR PAGE: 123 / 164>
 ErrorCode.INVALID_ARGUMENT,
 SecretRedactor.redactText(schemaCheck.errors.joinToString("; "))
 )
@@ -131,7 +128,6 @@ ttlMs: Long?
 ): Result<McpTaskRecordMetadata> = runCatching {
 synchronized(lock) {
 val now = clock.nowEpochMs()
-<PARSED TEXT FOR PAGE: 124 / 164>
 pruneExpiredTerminalLocked(now)
 val existing = taskMetaStore[taskId]
 if (existing == null && !status.isTerminal) {
@@ -176,7 +172,6 @@ return McpBridgeResponse.Rejected(ErrorCode.UNSUPPORTED_CAPABILITY,
 "Obsługiwany wyłącznie tryb form-only elicitation.")
 }
 return when (userAction) {
-<PARSED TEXT FOR PAGE: 125 / 164>
 ElicitationUserAction.Decline ->
 McpBridgeResponse.ElicitationAborted("DECLINED")
 ElicitationUserAction.Cancel ->
@@ -223,7 +218,6 @@ val continuation = MrtrPendingContinuation(
 callId = callId,
 taskId = taskId,
 serverId = serverId,
-<PARSED TEXT FOR PAGE: 126 / 164>
 requestHash = reqHash,
 expiresAtEpochMs = clock.nowEpochMs() + ttlMs
 )

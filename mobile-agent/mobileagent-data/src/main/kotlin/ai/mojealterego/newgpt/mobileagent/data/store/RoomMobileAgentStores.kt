@@ -6,7 +6,6 @@ import ai.mojealterego.newgpt.mobileagent.data.db.OperationEntity
 import ai.mojealterego.newgpt.mobileagent.data.db.OperationEventEntity
 import ai.mojealterego.newgpt.mobileagent.data.db.ReceiptEntity
 import ai.mojealterego.newgpt.mobileagent.domain.model.AuditEvent
-<PARSED TEXT FOR PAGE: 96 / 164>
 import ai.mojealterego.newgpt.mobileagent.domain.model.AuditEventId
 import ai.mojealterego.newgpt.mobileagent.domain.model.CapabilityId
 import ai.mojealterego.newgpt.mobileagent.domain.model.CheckpointId
@@ -51,7 +50,6 @@ db.operationDao().findById(operationId.value)?.toDomain()
 override suspend fun listByState(states: Set<OperationState>): List<OperationRecord> =
 if (states.isEmpty()) emptyList()
 else db.operationDao().listByStates(states.map { it.name }).map { it.toDomain() }
-<PARSED TEXT FOR PAGE: 97 / 164>
 override suspend fun listAll(limit: Int): List<OperationRecord> =
 db.operationDao().listRecent(limit.coerceIn(1, 500)).map { it.toDomain() }
 override suspend fun transitionAtomically(
@@ -97,7 +95,6 @@ nowEpochMs = nowEpochMs,
 leaseExpiresAt = nowEpochMs + leaseDurationMs
 )
 val refreshed = db.operationDao().findById(operationId.value)
-<PARSED TEXT FOR PAGE: 98 / 164>
 return if (rows == 1 && refreshed != null) {
 LeaseAcquisition(true, FencingToken(refreshed.fencingToken), refreshed.revision)
 } else {
@@ -142,7 +139,6 @@ deviceId = deviceId.value,
 taskId = taskId?.value,
 parentOperationId = parentOperationId?.value,
 capabilityId = capabilityId.value,
-<PARSED TEXT FOR PAGE: 99 / 164>
 capabilityVersion = capabilityVersion,
 canonicalArgumentsHash = canonicalArgumentsHash.value,
 origin = origin.name,
@@ -190,7 +186,6 @@ checkpointId = checkpointId?.let(::CheckpointId),
 resultRef = resultRef,
 errorCode = errorCode?.let(ErrorCode::valueOf),
 errorMessageRedacted = errorMessageRedacted,
-<PARSED TEXT FOR PAGE: 100 / 164>
 revision = revision,
 leaseOwner = leaseOwner,
 leaseExpiresAtEpochMs = leaseExpiresAtEpochMs,
@@ -237,7 +232,6 @@ status = status,
 errorCode = errorCode?.let(ErrorCode::valueOf),
 redactedDetails = runCatching {
 codec.decodeFromString<Map<String, String>>(redactedDetailsJson)
-<PARSED TEXT FOR PAGE: 101 / 164>
 }.getOrDefault(emptyMap())
 )
 }
@@ -283,7 +277,6 @@ tenantId = checkpoint.tenantId,
 deviceId = checkpoint.deviceId,
 rowId = checkpoint.checkpointId.value,
 schemaVersion = 1,
-<PARSED TEXT FOR PAGE: 102 / 164>
 revision = checkpoint.revision
 )
 val encrypted = crypto.encrypt(redacted.encodeToByteArray(), context)
@@ -331,7 +324,6 @@ completedStepIds = entity.completedStepIdsCsv.split(",").filter
 payloadHash = Sha256Hex(entity.payloadHash),
 idempotencyKey = IdempotencyKey(entity.idempotencyKey),
 artifactRef = entity.artifactRef,
-<PARSED TEXT FOR PAGE: 103 / 164>
 stateSnapshot = OperationState.valueOf(entity.stateSnapshot),
 updatedAtEpochMs = entity.updatedAtEpochMs
 )
@@ -376,7 +368,6 @@ capabilityVersion = capabilityVersion,
 requestHash = Sha256Hex(requestHash),
 resultHash = Sha256Hex(resultHash),
 timestampEpochMs = timestampEpochMs,
-<PARSED TEXT FOR PAGE: 104 / 164>
 sourceAdapterId = sourceAdapterId,
 finalState = OperationState.valueOf(finalState),
 errorCode = errorCode?.let(ErrorCode::valueOf),

@@ -3,7 +3,6 @@ import ai.mojealterego.newgpt.mobileagent.domain.model.AccessLevel
 import ai.mojealterego.newgpt.mobileagent.domain.model.CapabilityDescriptor
 import ai.mojealterego.newgpt.mobileagent.domain.model.CapabilityStatus
 import ai.mojealterego.newgpt.mobileagent.domain.model.ConnectionState
-<PARSED TEXT FOR PAGE: 37 / 164>
 import ai.mojealterego.newgpt.mobileagent.domain.model.ConsentMode
 import ai.mojealterego.newgpt.mobileagent.domain.model.DeviceRecord
 import ai.mojealterego.newgpt.mobileagent.domain.model.ErrorCode
@@ -47,7 +46,6 @@ if (!capability.executableInCurrentBuild || capability.status !=
 CapabilityStatus.EXECUTABLE) {
 return PolicyDecision.Deny(
 "Zdolność ${capability.id.value} (${capability.maId}) nie jest wykonywalna w bieżącym buildzie (status=${capability.status}).",
-<PARSED TEXT FOR PAGE: 38 / 164>
 ErrorCode.UNSUPPORTED_CAPABILITY
 )
 }
@@ -93,7 +91,6 @@ ErrorCode.UNSUPPORTED_CAPABILITY
 )
 }
 }
-<PARSED TEXT FOR PAGE: 39 / 164>
 if (input.isOffline && capability.id.value.startsWith("network.")) {
 return PolicyDecision.Deny("Urządzenie jest offline.", ErrorCode.DEVICE_OFFLINE)
 }
@@ -138,7 +135,6 @@ ErrorCode.THERMAL_LIMIT
 }
 if (device.availableRamBytes != null && device.availableRamBytes <
 budget.minAvailableRamBytes) {
-<PARSED TEXT FOR PAGE: 40 / 164>
 return PolicyDecision.Deny("Niewystarczająca wolna pamięć RAM.",
 ErrorCode.RESOURCE_EXHAUSTED)
 }

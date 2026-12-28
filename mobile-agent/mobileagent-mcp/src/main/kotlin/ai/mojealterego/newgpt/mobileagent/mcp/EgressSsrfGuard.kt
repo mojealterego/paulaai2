@@ -22,7 +22,6 @@ private val dnsResolver: (String) -> Array<InetAddress> =
 ) {
 private val normalizedAllowedHosts = allowedHosts.map
 { it.lowercase().trimEnd('.') }.toSet()
-<PARSED TEXT FOR PAGE: 119 / 164>
 fun validateUrl(rawUrl: String): EgressCheckResult {
 val uri = runCatching { URI(rawUrl.trim()) }.getOrElse {
 return EgressCheckResult.Blocked("Nieprawidłowy URL.")
@@ -65,7 +64,6 @@ return EgressCheckResult.Blocked("Przekroczono limit przekierowań ($maxRedirect
 }
 return validateUrl(redirectUrl)
 }
-<PARSED TEXT FOR PAGE: 120 / 164>
 private fun isLiteralLocalOrMetadataHost(host: String): Boolean =
 host == "localhost" || host.endsWith(".localhost") || host == "metadata.google.internal"
 private fun isDisallowedIp(address: InetAddress): Boolean {

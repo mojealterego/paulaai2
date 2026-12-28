@@ -10,7 +10,6 @@ import kotlin.math.ln
 object SecretRedactor {
 private const val REDACTED = "[REDACTED]"
 private const val MAX_LOG_LENGTH = 2_048
-<PARSED TEXT FOR PAGE: 28 / 164>
 private val sensitiveKeyFragments = listOf(
 "password", "passwd", "pwd", "secret", "token", "bearer", "authorization",
 "cookie", "session", "api_key", "apikey", "private_key", "privatekey",
@@ -51,7 +50,6 @@ k to if (isSensitiveKey(k)) REDACTED else redactText(v)
 }
 fun redactJson(element: JsonElement, depth: Int = 0): JsonElement {
 if (depth > 16) return JsonPrimitive("[MAX_DEPTH_REDACTED]")
-<PARSED TEXT FOR PAGE: 29 / 164>
 return when (element) {
 is JsonNull -> element
 is JsonPrimitive -> {
