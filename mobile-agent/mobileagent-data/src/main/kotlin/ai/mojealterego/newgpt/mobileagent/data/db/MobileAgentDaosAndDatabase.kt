@@ -7,7 +7,6 @@ import androidx.room3.Query
 import androidx.room3.RoomDatabase
 import androidx.room3.Transaction
 import androidx.room3.migration.Migration
-import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
 @Dao
 interface OperationDao {
@@ -217,7 +216,7 @@ abstract fun idempotencyDao(): IdempotencyDao
 abstract fun checkpointDao(): CheckpointDao
 abstract fun receiptDao(): ReceiptDao
 companion object {
-// Room 3 Migration is created from a suspending SQLiteConnection lambda.
+// Room 3 migration is created from the suspending SQLiteDriver migration API.
 val MIGRATION_1_TO_2_TEMPLATE = Migration(1, 2) { connection ->
 connection.execSQL(
 "CREATE INDEX IF NOT EXISTS index_operations_device_state ON operations(deviceId, state)"

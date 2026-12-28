@@ -42,6 +42,18 @@ for (const [path, content] of contents) {
   }
 }
 
+const wrapperProperties = await source("gradle/wrapper/gradle-wrapper.properties");
+const distributionUrlLine = wrapperProperties.split("\n").find(line => line.startsWith("distributionUrl="));
+const checksumLine = wrapperProperties.split("\n").find(line => line.startsWith("distributionSha256Sum="));
+if (!distributionUrlLine ||
+    distributionUrlLine.startsWith("distributionUrl=https\\\\://") ||
+    !distributionUrlLine.startsWith("distributionUrl=https\\://")) {
+  fail("Gradle Wrapper distributionUrl must use one escaped colon separator.");
+}
+if (!checksumLine || !/^distributionSha256Sum=[0-9a-f]{64}$/.test(checksumLine)) {
+  fail("Gradle Wrapper distribution SHA-256 is missing or malformed.");
+}
+
 const catalog = await source("gradle/libs.versions.toml");
 for (const requiredVersion of [
   'agp = "9.6.0"',
