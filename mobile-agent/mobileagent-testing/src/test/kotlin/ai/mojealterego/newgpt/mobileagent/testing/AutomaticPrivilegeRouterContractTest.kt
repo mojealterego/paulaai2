@@ -44,7 +44,16 @@ class AutomaticPrivilegeRouterContractTest {
             PrivilegeTransportOutcome.Succeeded("15"))
         val root = FakeTransport(PrivilegeChannel.ROOT, PrivilegeProbeResult.Available,
             PrivilegeTransportOutcome.Succeeded("uid=0"))
-        val result = router(shell, root).invoke(request(MobileAgentCapabilityIds.ROOT_SHIZUKU_EXEC, AccessLevel.L3_SYSTEM_CRITICAL, true))
+        val fallbackCommand = PrivilegeCommandResolver {
+            Result.success(PrivilegeCommand(
+                "/system/bin/ls",
+                listOf("-la", "/data/data"),
+                2_000L,
+                fallbackSafeOnPermissionDenied = true
+            ))
+        }
+        val adapter = AutomaticPrivilegeL2L3Adapter(listOf(root, shell), fallbackCommand)
+        val result = adapter.invoke(request(MobileAgentCapabilityIds.ROOT_SHIZUKU_EXEC, AccessLevel.L3_SYSTEM_CRITICAL, true))
         assertIs<ExecutionResult.Succeeded>(result)
         assertEquals(1, shell.executeCount)
         assertEquals(0, root.executeCount)
@@ -143,6 +152,18 @@ class AutomaticPrivilegeRouterContractTest {
             argumentsJson = """{"commandId":"custom.shell","command":"/system/bin/sh -c id"}"""
         )
         assertIs<IllegalArgumentException>(DefaultMobileAgentCommandResolver().resolve(input).exceptionOrNull())
+    }
+
+    @Test
+    fun rootAppDataCommandIsMarkedSafeForPermissionFallback() {
+        val input = request(
+            MobileAgentCapabilityIds.ROOT_SHIZUKU_EXEC,
+            AccessLevel.L3_SYSTEM_CRITICAL,
+            true,
+            argumentsJson = """{"commandId":"root.app-data.list"}"""
+        )
+        val resolved = DefaultMobileAgentCommandResolver().resolve(input).getOrThrow()
+        assertEquals(true, resolved.fallbackSafeOnPermissionDenied)
     }
 
     @Test

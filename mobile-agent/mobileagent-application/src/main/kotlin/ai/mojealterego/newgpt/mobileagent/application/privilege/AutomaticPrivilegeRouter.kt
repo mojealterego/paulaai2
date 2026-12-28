@@ -29,7 +29,12 @@ sealed interface PrivilegeTransportOutcome {
     data class Uncertain(val errorCode: ErrorCode, val reason: String) : PrivilegeTransportOutcome
 }
 
-data class PrivilegedCommand(val executable: String, val arguments: List<String>, val timeoutMs: Long)
+data class PrivilegedCommand(
+    val executable: String,
+    val arguments: List<String>,
+    val timeoutMs: Long,
+    val fallbackSafeOnPermissionDenied: Boolean = false
+)
 
 fun interface PrivilegedCommandResolver {
     fun resolve(request: ExecutionRequest): Result<PrivilegedCommand>
@@ -95,7 +100,7 @@ class AutomaticPrivilegeL2L3Adapter(
                 grant.capabilityId != capability.id ||
                 grant.capabilityVersion != capability.version ||
                 grant.canonicalArgumentsHash != request.canonicalArgumentsHash ||
-                grant.usedCount < 1 ||
+                grant.usedCount !in 1..grant.maxUsageCount ||
                 grant.revoked
             )
         ) {
@@ -126,7 +131,7 @@ class AutomaticPrivilegeL2L3Adapter(
                 sideEffectPossible = false
             )
         }
-        if (!isSafeCommand(command, capability.timeoutMs)) {
+        if (!isSafeCommand(command, capability.timeoutMs, capability.id)) {
             return ExecutionResult.Failed(
                 ErrorCode.SECURITY_VIOLATION,
                 "Command violates allowlist, argument bounds, or timeout.",
@@ -185,8 +190,17 @@ class AutomaticPrivilegeL2L3Adapter(
                 }
                 is PrivilegeTransportOutcome.Unavailable ->
                     unavailable += transport.channel.name + ": " + SecretRedactor.redactText(outcome.reason)
-                is PrivilegeTransportOutcome.PermissionDenied ->
+                is PrivilegeTransportOutcome.PermissionDenied -> {
+                    if (!command.fallbackSafeOnPermissionDenied) {
+                        return ExecutionResult.Failed(
+                            ErrorCode.PERMISSION_DENIED,
+                            SecretRedactor.redactText(outcome.reason),
+                            adapterId + ":" + transport.channel.name.lowercase(),
+                            sideEffectPossible = false
+                        )
+                    }
                     unavailable += transport.channel.name + ": " + SecretRedactor.redactText(outcome.reason)
+                }
                 is PrivilegeTransportOutcome.Failed ->
                     return ExecutionResult.Failed(
                         outcome.errorCode,
@@ -214,8 +228,9 @@ class AutomaticPrivilegeL2L3Adapter(
         )
     }
 
-    private fun isSafeCommand(command: PrivilegedCommand, maxTimeoutMs: Long): Boolean {
+    private fun isSafeCommand(command: PrivilegedCommand, maxTimeoutMs: Long, capabilityId: CapabilityId): Boolean {
         if (command.executable !in PrivilegeCommandAllowlist.executables) return false
+        if (command.fallbackSafeOnPermissionDenied && capabilityId != MobileAgentCapabilityIds.ROOT_SHIZUKU_EXEC) return false
         if (command.arguments.size > 64) return false
         if (command.arguments.any { argument ->
                 argument.length > 4096 || argument.any { it == '\u0000' || it == '\n' || it == '\r' }

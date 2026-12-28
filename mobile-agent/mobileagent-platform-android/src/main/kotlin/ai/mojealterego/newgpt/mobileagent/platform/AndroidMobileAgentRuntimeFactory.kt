@@ -17,6 +17,7 @@ import ai.mojealterego.newgpt.mobileagent.domain.model.DeviceId
 import ai.mojealterego.newgpt.mobileagent.domain.policy.MobileAgentPermissionBroker
 import ai.mojealterego.newgpt.mobileagent.domain.policy.MobileAgentPolicy
 import ai.mojealterego.newgpt.mobileagent.domain.runtime.MobileAgentCapabilityIds
+import ai.mojealterego.newgpt.mobileagent.domain.runtime.MobileAgentBuildFingerprint
 import ai.mojealterego.newgpt.mobileagent.domain.runtime.StaticCapabilityRegistry
 import ai.mojealterego.newgpt.mobileagent.domain.security.StrictJsonSchemaValidator
 
@@ -50,6 +51,7 @@ object AndroidMobileAgentRuntimeFactory {
         )
         val registry = StaticCapabilityRegistry.defaultNewGptRegistry(
             nowEpochMs = clock.nowEpochMs(),
+            implementationSha = MobileAgentBuildFingerprint.SHA256,
             executablePrivilegeCapabilities = executablePrivilegeCapabilities
         )
         val database = MobileAgentDatabaseFactory.create(appContext)

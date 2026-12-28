@@ -147,11 +147,22 @@ class AndroidProcessPrivilegeTransport(
                     val value = if (result.truncated) result.output + "\n[OUTPUT_TRUNCATED]" else result.output
                     PrivilegeTransportOutcome.Succeeded(value)
                 } else {
-                    PrivilegeTransportOutcome.Failed(
-                        ErrorCode.INVALID_RESPONSE,
-                        "Command exited with code ${result.exitCode}.",
-                        sideEffectPossible = false
-                    )
+                    val permissionDenied = result.output.lowercase().let { output ->
+                        output.contains("permission denied") ||
+                            output.contains("operation not permitted") ||
+                            output.contains("not permitted") ||
+                            output.contains("access denied")
+                    }
+                    if (permissionDenied && command.fallbackSafeOnPermissionDenied) {
+                        PrivilegeTransportOutcome.PermissionDenied("Selected channel denied read access.")
+                    } else {
+                        PrivilegeTransportOutcome.Failed(
+                            if (permissionDenied) ErrorCode.PERMISSION_DENIED else ErrorCode.INVALID_RESPONSE,
+                            if (permissionDenied) "Channel denied this read-only operation."
+                            else "Command exited with code ${result.exitCode}.",
+                            sideEffectPossible = !command.fallbackSafeOnPermissionDenied
+                        )
+                    }
                 }
             }
             is ProcessCommandResult.TimedOut -> PrivilegeTransportOutcome.Uncertain(

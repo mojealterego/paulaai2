@@ -51,7 +51,7 @@ private const val LAUNCH_APP_SCHEMA =
 """{"type":"object","additionalProperties":true}"""
 fun defaultNewGptRegistry(
         nowEpochMs: Long,
-        implementationSha: String = "UNPINNED_LOCAL",
+        implementationSha: String,
         executablePrivilegeCapabilities: Set<CapabilityId> = emptySet()
     ): StaticCapabilityRegistry {
 fun l2l3Disabled(

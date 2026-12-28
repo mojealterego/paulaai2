@@ -47,7 +47,8 @@ class DefaultMobileAgentCommandResolver : PrivilegedCommandResolver {
         PrivilegedCommand(
             executable = definition.first,
             arguments = definition.second,
-            timeoutMs = minOf(request.timeoutMs, request.capability.timeoutMs, 15_000L)
+            timeoutMs = minOf(request.timeoutMs, request.capability.timeoutMs, 15_000L),
+            fallbackSafeOnPermissionDenied = commandId == "root.app-data.list"
         )
     }
 }
