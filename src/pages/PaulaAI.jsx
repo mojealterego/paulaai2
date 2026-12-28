@@ -78,6 +78,7 @@ export default function PaulaAI() {
   const [messagesVisible, setMessagesVisible] = useState(true);
   const [manualReveal, setManualReveal] = useState(false);
   const [ttsEnabled, setTtsEnabled] = useState(true);
+  const [elevenLabsConsent, setElevenLabsConsent] = useState(false);
   const [userName, setUserName] = useState('');
   const [paulaAvatarUrl, setPaulaAvatarUrl] = useState('');
   const [paulaAvatarVideoUrl, setPaulaAvatarVideoUrl] = useState('');
@@ -118,6 +119,7 @@ export default function PaulaAI() {
     base44.auth.me().then((user) => {
       const s = user?.paula_settings;
       setP17Consent(s?.p17_external_processing_consent === true);
+      setElevenLabsConsent(s?.elevenlabs_external_processing_consent === true);
       if (!s) return;
       if (typeof s.tts_enabled === 'boolean') setTtsEnabled(s.tts_enabled);
       if (typeof s.mood_notifications_enabled === 'boolean') setMoodNotifications(s.mood_notifications_enabled);
@@ -439,7 +441,7 @@ export default function PaulaAI() {
     setIsStreaming(false);
 
     // TTS: use the user-configured Paula voice through the authenticated backend.
-    if (ttsEnabled && aiResponse && !mediaExtras.video_url) {
+    if (ttsEnabled && elevenLabsConsent && aiResponse && !mediaExtras.video_url) {
       try {
         const { data } = await base44.functions.invoke('generatePaulaSpeech', { text: aiResponse.slice(0, 1000) });
         if (data?.audioBase64 && data?.mimeType === 'audio/mpeg') {
@@ -695,7 +697,7 @@ export default function PaulaAI() {
           {flirtError && <span role="alert" className="text-xs text-destructive">{flirtError}</span>}
         </div>
 
-        <LiveVoice conversationId={activeConversationId} avatarUrl={paulaAvatarUrl} avatarVideoUrl={paulaAvatarVideoUrl} />
+        <LiveVoice conversationId={activeConversationId} avatarUrl={paulaAvatarUrl} avatarVideoUrl={paulaAvatarVideoUrl} voiceConsent={elevenLabsConsent} />
 
         {/* Messages */}
         <div className="flex-1 overflow-y-auto px-4 py-6 space-y-4 relative z-10">
