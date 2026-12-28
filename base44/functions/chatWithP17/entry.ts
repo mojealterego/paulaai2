@@ -124,14 +124,15 @@ export default async function(req: Request): Promise<Response> {
     body.conversationId.length < 1 ||
     body.conversationId.length > 256 ||
     typeof body.task !== "string" ||
-    typeof body.prompt !== "string"
+    typeof body.systemPrompt !== "string" ||
+    !Array.isArray(body.messages)
   ) {
     return jsonError(400, "invalid_request");
   }
 
   let requestPayload: ReturnType<typeof buildP17Payload>;
   try {
-    requestPayload = buildP17Payload(body.task, body.prompt);
+    requestPayload = buildP17Payload(body.task, body.systemPrompt, body.messages);
   } catch {
     return jsonError(400, "invalid_task_or_prompt");
   }
