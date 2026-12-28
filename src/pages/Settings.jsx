@@ -193,9 +193,13 @@ export default function Settings() {
       const parsedUrl = new URL(upload.file_url);
       if (parsedUrl.protocol !== 'https:') throw new Error('invalid_upload_url');
 
-      const nextSettings = { ...settings, [field]: parsedUrl.toString() };
+      const currentUser = await base44.auth.me();
+      const nextSettings = {
+        ...(currentUser?.paula_settings || {}),
+        [field]: parsedUrl.toString(),
+      };
       await base44.auth.updateMe({ paula_settings: nextSettings });
-      setSettings(nextSettings);
+      setSettings({ ...DEFAULT_SETTINGS, ...nextSettings });
       toast({
         title: isAvatar ? 'Portret Pauli zapisany.' : 'Wideo awatara Pauli zapisane.',
       });
@@ -213,10 +217,14 @@ export default function Settings() {
 
   const detachPaulaMedia = async (kind) => {
     const field = kind === 'avatar' ? 'paula_avatar_url' : 'paula_avatar_video_url';
-    const nextSettings = { ...settings, [field]: '' };
     try {
+      const currentUser = await base44.auth.me();
+      const nextSettings = {
+        ...(currentUser?.paula_settings || {}),
+        [field]: '',
+      };
       await base44.auth.updateMe({ paula_settings: nextSettings });
-      setSettings(nextSettings);
+      setSettings({ ...DEFAULT_SETTINGS, ...nextSettings });
       toast({ title: kind === 'avatar' ? 'Portret został odłączony.' : 'Klip został odłączony.' });
     } catch {
       toast({ title: 'Nie udało się zmienić awatara.', variant: 'destructive' });
