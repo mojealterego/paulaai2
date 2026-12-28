@@ -72,7 +72,7 @@ function createHarness(options = {}) {
     calls,
     records,
     secrets,
-    save: createSaveElevenLabsCredentialHandler({ createClientFromRequest, secrets }),
+    save: createSaveElevenLabsCredentialHandler({ createClientFromRequest, secrets, fetchImpl, timeoutMs: 2000 }),
     remove: createDeleteElevenLabsCredentialHandler({ createClientFromRequest, secrets, fetchImpl }),
     speech: createPaulaSpeechHandler({ createClientFromRequest, secrets, fetchImpl, timeoutMs: 2000 }),
     status: createPaulaVoiceStatusHandler({ createClientFromRequest, secrets, fetchImpl, timeoutMs: 2000 }),
@@ -142,6 +142,31 @@ test('saving the key twice updates the existing account record instead of duplic
   assert.equal(h.records.length, 1);
   assert.equal(h.records[0].id, firstId);
   assert.equal(await decryptProviderCredential({ record: h.records[0], ownerId: 'user-1', masterSecret: MASTER_KEY }), 'elevenlabs-replacement-api-key-987654321');
+});
+
+test('changing a configured voice deletes its previous remote agent before replacing its ID', async () => {
+  const h = createHarness();
+  await h.save(makeRequest({ apiKey: API_KEY, voiceId: VOICE_ID }));
+  h.records[0].agent_id = 'agent_previous123';
+  const response = await h.save(makeRequest({ apiKey: API_KEY, voiceId: 'paula_voice_654321' }));
+  assert.equal(response.status, 200);
+  assert.deepEqual(h.calls.map((call) => call.init.method), ['DELETE']);
+  assert.match(h.calls[0].url, /agent_previous123$/);
+  assert.equal(h.records[0].voice_id, 'paula_voice_654321');
+  assert.equal(h.records[0].agent_id, null);
+});
+
+test('changing a configured voice keeps the old credential if remote agent cleanup fails', async () => {
+  const h = createHarness({
+    fetchImpl: async () => new Response('provider private error', { status: 401 }),
+  });
+  await h.save(makeRequest({ apiKey: API_KEY, voiceId: VOICE_ID }));
+  h.records[0].agent_id = 'agent_previous123';
+  const response = await h.save(makeRequest({ apiKey: API_KEY, voiceId: 'paula_voice_654321' }));
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { error: 'previous_agent_cleanup_failed' });
+  assert.equal(h.records[0].voice_id, VOICE_ID);
+  assert.equal(h.records[0].agent_id, 'agent_previous123');
 });
 
 test('users cannot read another users encrypted credential through the owner-scoped lookup', async () => {
