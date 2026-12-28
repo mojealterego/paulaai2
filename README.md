@@ -129,3 +129,19 @@ The App MCP URL must be copied from the Base44 editor's Dashboard → MCP page. 
 The App MCP connection is separate from the Base44 platform developer MCP and from GitHub source control. Source-code changes continue through this repository's `main` branch. The app MCP does not expose GitHub write operations or raw entity access.
 
 Run tests with `npm test`. The P17 status handler tests use fake readiness/model responses and never contact NVIDIA.
+
+## Własny głos Pauli przez ElevenLabs
+
+Aplikacja obsługuje serwerową integrację TTS z ElevenLabs. Klucze API nie mogą być przechowywane w `paula_settings`, kodzie frontendowym ani repozytorium.
+
+W Base44 Dashboard → Secrets skonfiguruj:
+- `ELEVENLABS_API_KEY` — klucz API workspace ElevenLabs;
+- `ELEVENLABS_VOICE_ID` — identyfikator utworzonego i autoryzowanego głosu Pauli.
+
+Następnie opublikuj funkcje Base44:
+- `checkPaulaVoice` — sprawdza połączenie i dostępność głosu;
+- `generatePaulaSpeech` — generuje MP3 po stronie serwera.
+
+W aplikacji otwórz Ustawienia → Głos Pauli → Sprawdź połączenie. Frontend otrzymuje wyłącznie status i zakodowane audio; klucz API nigdy nie jest zwracany do klienta.
+
+Aktualny zakres: własny głos jest wykorzystywany przez TTS odpowiedzi tekstowych. Rozmowa realtime nadal korzysta z osobnego Base44 Live Sessions i nie jest jeszcze połączona z ElevenLabs; nie należy traktować tego etapu jako ukończonej unifikacji głosu.
