@@ -91,6 +91,11 @@ export default function PaulaAI() {
   const [flirtLevel, setFlirtLevel] = useState('subtle');
   const [savingFlirt, setSavingFlirt] = useState(false);
   const [flirtError, setFlirtError] = useState('');
+  const [p17Consent, setP17Consent] = useState(false);
+  const [p17ConsentModalOpen, setP17ConsentModalOpen] = useState(false);
+  const [p17ConsentSaving, setP17ConsentSaving] = useState(false);
+  const [p17ConsentError, setP17ConsentError] = useState('');
+  const [pendingP17Message, setPendingP17Message] = useState(null);
   const prevMoodIdRef = useRef(null);
   const summarizedRef = useRef(new Set());
 
@@ -111,6 +116,7 @@ export default function PaulaAI() {
   useEffect(() => {
     base44.auth.me().then((user) => {
       const s = user?.paula_settings;
+      setP17Consent(s?.p17_external_processing_consent === true);
       if (!s) return;
       if (typeof s.tts_enabled === 'boolean') setTtsEnabled(s.tts_enabled);
       if (typeof s.mood_notifications_enabled === 'boolean') setMoodNotifications(s.mood_notifications_enabled);
@@ -268,8 +274,17 @@ export default function PaulaAI() {
     return recent.map(m => `${m.role === 'user' ? 'Użytkownik' : 'Paula'}: ${m.content}`).join('\n');
   };
 
-  const handleSend = async ({ content, image_url, is_voice }) => {
+  const handleSend = async ({ content, image_url, is_voice }, { p17ConsentApproved = false } = {}) => {
     if (!content && !image_url) return;
+
+    const intent = detectMediaIntent(content || '');
+    const route = routeModel({ content: content || '', hasImage: !!image_url });
+    if (!intent && route.task && !p17Consent && !p17ConsentApproved) {
+      setPendingP17Message({ content, image_url, is_voice });
+      setP17ConsentError('');
+      setP17ConsentModalOpen(true);
+      return;
+    }
 
     let convId = activeConversationId;
 
@@ -322,8 +337,6 @@ export default function PaulaAI() {
     const tempAssistantMsg = { role: 'assistant', content: '', id: 'streaming', conversation_id: convId };
     setMessages(prev => [...prev, tempAssistantMsg]);
 
-    const intent = detectMediaIntent(content || '');
-    const route = routeModel({ content: content || '', hasImage: !!image_url });
     setActiveModel(intent ? (intent === 'video' ? 'Veo (wideo)' : 'Obraz AI') : route.label);
 
     try {
@@ -436,6 +449,51 @@ export default function PaulaAI() {
     }
   };
 
+  const handleAcceptP17Consent = async () => {
+    setP17ConsentSaving(true);
+    setP17ConsentError('');
+    try {
+      const me = await base44.auth.me();
+      await base44.auth.updateMe({
+        paula_settings: {
+          ...(me?.paula_settings || {}),
+          p17_external_processing_consent: true,
+          p17_external_processing_consent_at: new Date().toISOString(),
+        },
+      });
+      const pending = pendingP17Message;
+      setP17Consent(true);
+      setP17ConsentModalOpen(false);
+      setPendingP17Message(null);
+      if (pending) await handleSend(pending, { p17ConsentApproved: true });
+    } catch {
+      setP17ConsentError('Nie udało się zapisać zgody. Żadna wiadomość nie została wysłana do P17.');
+    } finally {
+      setP17ConsentSaving(false);
+    }
+  };
+
+  const handleRevokeP17Consent = async () => {
+    setP17ConsentSaving(true);
+    setP17ConsentError('');
+    try {
+      const me = await base44.auth.me();
+      await base44.auth.updateMe({
+        paula_settings: {
+          ...(me?.paula_settings || {}),
+          p17_external_processing_consent: false,
+        },
+      });
+      setP17Consent(false);
+      setPendingP17Message(null);
+      setP17ConsentModalOpen(false);
+    } catch {
+      setP17ConsentError('Nie udało się cofnąć zgody. Spróbuj ponownie.');
+    } finally {
+      setP17ConsentSaving(false);
+    }
+  };
+
   const handleNewConversation = () => {
     setActiveConversationId(null);
     setMessages([]);
@@ -455,6 +513,53 @@ export default function PaulaAI() {
 
   return (
     <div className="relative flex h-[100dvh] overflow-hidden bg-background text-foreground">
+      {p17ConsentModalOpen && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4"
+          role="presentation"
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="p17-consent-title"
+            aria-describedby="p17-consent-description"
+            className="w-full max-w-lg rounded-2xl border border-primary/30 bg-background p-6 shadow-2xl"
+          >
+            <h2 id="p17-consent-title" className="mb-3 text-xl font-semibold text-foreground">
+              Przetwarzanie rozmowy przez NVIDIA
+            </h2>
+            <p id="p17-consent-description" className="mb-3 text-sm leading-6 text-foreground/80">
+              Tryby Fast i Deep wysyłają do zewnętrznego modelu NVIDIA treść wiadomości, do 10 poprzednich tur rozmowy oraz instrukcje i wybrane wspomnienia Pauli. Żądanie przechodzi przez serwer P17. Nie wysyłaj w tych trybach haseł, kluczy API ani informacji, których nie chcesz przekazywać temu dostawcy.
+            </p>
+            <p className="mb-5 text-sm leading-6 text-foreground/80">
+              Usługa NVIDIA używana przez tę integrację działa w trybie próbnym/evaluacyjnym. Zgoda jest zapisywana na Twoim koncie. Możesz ją później cofnąć przyciskiem „Wyłącz P17”.
+            </p>
+            {p17ConsentError && <p role="alert" className="mb-4 text-sm text-destructive">{p17ConsentError}</p>}
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                disabled={p17ConsentSaving}
+                onClick={() => {
+                  setPendingP17Message(null);
+                  setP17ConsentModalOpen(false);
+                  setP17ConsentError('');
+                }}
+                className="rounded-xl border border-primary/30 px-4 py-2 text-sm text-foreground hover:bg-primary/10 disabled:opacity-50"
+              >
+                Nie akceptuję
+              </button>
+              <button
+                type="button"
+                disabled={p17ConsentSaving}
+                onClick={handleAcceptP17Consent}
+                className="rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50"
+              >
+                {p17ConsentSaving ? 'Zapisywanie…' : 'Akceptuję i kontynuuję'}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
       <AnimatePresence>
         {showIntro && <PaulaIntro onFinish={dismissIntro} />}
       </AnimatePresence>
@@ -564,6 +669,18 @@ export default function PaulaAI() {
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-primary/10 bg-background/55 backdrop-blur-md px-4 sm:px-6 py-2">
           <FlirtLevel compact value={flirtLevel} onChange={changeFlirtLevel} disabled={savingFlirt} />
           {videoEnabled && videoUrl && messages.length > 0 && <button type="button" disabled={isStreaming} onClick={() => { setManualReveal(!messagesVisible); setMessagesVisible(!messagesVisible); }} className="rounded-lg border border-primary/30 px-3 py-2 text-xs text-primary hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50" aria-pressed={messagesVisible}>{messagesVisible ? 'Ukryj wiadomości' : 'Pokaż wiadomości'}</button>}
+          {p17Consent && (
+            <button
+              type="button"
+              disabled={p17ConsentSaving}
+              onClick={handleRevokeP17Consent}
+              className="rounded-lg border border-primary/30 px-3 py-2 text-xs text-primary hover:bg-primary/10 disabled:opacity-50"
+              aria-label="Cofnij zgodę na przesyłanie rozmów do NVIDIA przez P17"
+            >
+              Wyłącz P17
+            </button>
+          )}
+          {p17ConsentError && !p17ConsentModalOpen && <span role="alert" className="text-xs text-destructive">{p17ConsentError}</span>}
           {flirtError && <span role="alert" className="text-xs text-destructive">{flirtError}</span>}
         </div>
 
