@@ -125,11 +125,12 @@ test('save endpoint persists only encrypted credential fields and returns no sec
   const h = createHarness();
   const response = await h.save(makeRequest({ apiKey: API_KEY }));
   assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { saved: true, provider: 'elevenlabs' });
+  const responseBody = await response.json();
+  assert.deepEqual(responseBody, { saved: true, provider: 'elevenlabs' });
   assert.equal(h.records.length, 1);
   assert.equal(h.records[0].ciphertext.includes(API_KEY), false);
   assert.deepEqual(Object.keys(h.records[0]).sort(), ['ciphertext', 'id', 'iv', 'owner_id', 'provider', 'version'].sort());
-  assert.equal(JSON.stringify(await response.clone().json()).includes(API_KEY), false);
+  assert.equal(JSON.stringify(responseBody).includes(API_KEY), false);
 });
 
 test('saving the key twice updates the existing account record instead of duplicating it', async () => {
@@ -173,9 +174,10 @@ test('speech endpoint decrypts the saved key server-side and returns audio only'
   await h.save(makeRequest({ apiKey: API_KEY }));
   const response = await h.speech(makeRequest({ text: 'Witaj.' }));
   assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { audioBase64: 'SUQz', mimeType: 'audio/mpeg' });
+  const responseBody = await response.json();
+  assert.deepEqual(responseBody, { audioBase64: 'SUQz', mimeType: 'audio/mpeg' });
   assert.equal(h.calls[0].init.headers['xi-api-key'], API_KEY);
-  assert.equal(JSON.stringify(await response.clone().json()).includes(API_KEY), false);
+  assert.equal(JSON.stringify(responseBody).includes(API_KEY), false);
 });
 
 test('speech endpoint refuses to call ElevenLabs when key or voice ID is missing', async () => {
@@ -193,8 +195,9 @@ test('voice status resolves the per-user key and never returns it', async () => 
   const h = createHarness();
   await h.save(makeRequest({ apiKey: API_KEY }));
   const response = await h.status(makeRequest());
-  assert.deepEqual(await response.json(), { status: 'connected', voiceName: 'Paula Custom Voice' });
-  assert.equal(JSON.stringify(await response.clone().json()).includes(API_KEY), false);
+  const responseBody = await response.json();
+  assert.deepEqual(responseBody, { status: 'connected', voiceName: 'Paula Custom Voice' });
+  assert.equal(JSON.stringify(responseBody).includes(API_KEY), false);
 });
 
 test('voice status distinguishes an unsaved key and an invalid provider key', async () => {
