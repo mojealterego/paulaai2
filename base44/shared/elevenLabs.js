@@ -220,7 +220,11 @@ export function createPaulaVoiceStatusHandler({ createClientFromRequest, secrets
       }
       const payload = await response.json().catch(() => null);
       if (!payload || payload.voice_id !== config.voiceId) return json(200, { status: 'invalid_response' });
-      return json(200, { status: 'connected', voiceName: typeof payload.name === 'string' ? payload.name.slice(0, 80) : 'Custom voice' });
+      return json(200, {
+        status: 'connected',
+        voiceName: typeof payload.name === 'string' ? payload.name.slice(0, 80) : 'Custom voice',
+        agentReady: Boolean(config.agentId),
+      });
     } catch (error) {
       return json(200, { status: error?.name === 'AbortError' ? 'timeout' : 'provider_unavailable' });
     } finally {
