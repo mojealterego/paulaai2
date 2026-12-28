@@ -73,7 +73,7 @@ function createHarness(options = {}) {
     records,
     secrets,
     save: createSaveElevenLabsCredentialHandler({ createClientFromRequest, secrets }),
-    remove: createDeleteElevenLabsCredentialHandler({ createClientFromRequest }),
+    remove: createDeleteElevenLabsCredentialHandler({ createClientFromRequest, secrets, fetchImpl }),
     speech: createPaulaSpeechHandler({ createClientFromRequest, secrets, fetchImpl, timeoutMs: 2000 }),
     status: createPaulaVoiceStatusHandler({ createClientFromRequest, secrets, fetchImpl, timeoutMs: 2000 }),
   };
@@ -160,14 +160,39 @@ test('users cannot read another users encrypted credential through the owner-sco
   assert.deepEqual(result, { error: 'key_not_configured' });
 });
 
-test('delete endpoint removes only the authenticated users provider credential', async () => {
+test('delete endpoint removes only the authenticated users credential', async () => {
   const h = createHarness();
   await h.save(makeRequest({ apiKey: API_KEY, voiceId: VOICE_ID }));
   const response = await h.remove(makeRequest());
   assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { deleted: true });
+  assert.deepEqual(await response.json(), { deleted: true, remoteAgentDeleted: false });
   assert.equal(h.records.length, 0);
-  assert.deepEqual(await (await h.remove(makeRequest())).json(), { deleted: true });
+  assert.deepEqual(await (await h.remove(makeRequest())).json(), { deleted: true, remoteAgentDeleted: false });
+});
+
+test('delete endpoint deletes a private remote agent before deleting the encrypted credential', async () => {
+  const h = createHarness();
+  await h.save(makeRequest({ apiKey: API_KEY, voiceId: VOICE_ID }));
+  h.records[0].agent_id = 'agent_paula123456';
+  const response = await h.remove(makeRequest());
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { deleted: true, remoteAgentDeleted: true });
+  assert.equal(h.calls[0].init.method, 'DELETE');
+  assert.match(h.calls[0].url, /agent_paula123456$/);
+  assert.equal(h.calls[0].init.headers['xi-api-key'], API_KEY);
+  assert.equal(h.records.length, 0);
+});
+
+test('delete endpoint keeps the encrypted key if remote agent deletion fails', async () => {
+  const h = createHarness({
+    fetchImpl: async () => new Response('private provider details', { status: 401 }),
+  });
+  await h.save(makeRequest({ apiKey: API_KEY, voiceId: VOICE_ID }));
+  h.records[0].agent_id = 'agent_paula123456';
+  const response = await h.remove(makeRequest());
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { error: 'remote_agent_delete_failed' });
+  assert.equal(h.records.length, 1);
 });
 
 test('speech endpoint decrypts the saved key server-side and returns audio only', async () => {
