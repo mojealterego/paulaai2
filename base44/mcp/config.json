@@ -80,7 +80,6 @@
           "additionalProperties": false
         },
         "handler": "getP17Status",
-        "method": "post",
         "disabled": false
       },
       {
@@ -144,7 +143,6 @@
           "additionalProperties": false
         },
         "handler": "chatWithP17",
-        "method": "post",
         "disabled": false
       }
     ]
