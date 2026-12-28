@@ -61,6 +61,10 @@ Before the first Fast/Deep request, PaulaAI explains that the current message, u
 
 Do not send credentials, API keys, or confidential material in a P17 conversation. The connected NVIDIA endpoint is a trial/evaluation route, not a production availability commitment.
 
+### Koszty i limity
+
+Nie jest potrzebny osobny płatny abonament na backend Base44: dokumentacja Base44 wskazuje, że backend functions są dostępne także w planie Free. Plan Free ma obecnie 100 integration credits miesięcznie i 25 message credits; wywołania funkcji/integracji zużywają pulę integracji. Po wyczerpaniu limitu nie podbijaj automatycznie planu i nie przełączaj ruchu na płatne modele — P17 nie ma płatnego fallbacku. Zobacz [limity planu Free](https://docs.base44.com/Account-and-billing/Billing-and-plans).
+
 ### Required server configuration
 
 Configure these as **Base44 backend secrets**, not Vite variables, not `.env.local`, and not source-code constants:
