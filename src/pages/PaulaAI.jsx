@@ -78,7 +78,6 @@ export default function PaulaAI() {
   const [messagesVisible, setMessagesVisible] = useState(true);
   const [manualReveal, setManualReveal] = useState(false);
   const [ttsEnabled, setTtsEnabled] = useState(true);
-  const [ttsVoice, setTtsVoice] = useState('honey');
   const [userName, setUserName] = useState('');
   const [videoEnabled, setVideoEnabled] = useState(true);
   const [videoUrl, setVideoUrl] = useState('https://media.base44.com/videos/public/6974f81aacc31c60e817a245/7ebb3cb64_Woman_speaking_with_tattoo_202607040512.mp4');
@@ -121,7 +120,6 @@ export default function PaulaAI() {
       if (typeof s.tts_enabled === 'boolean') setTtsEnabled(s.tts_enabled);
       if (typeof s.mood_notifications_enabled === 'boolean') setMoodNotifications(s.mood_notifications_enabled);
       if (FLIRT_LEVELS.some((level) => level.value === s.flirt_level)) setFlirtLevel(s.flirt_level);
-      if (s.tts_voice) setTtsVoice(s.tts_voice);
       if (s.user_name) setUserName(s.user_name);
       if (typeof s.video_background_enabled === 'boolean') setVideoEnabled(s.video_background_enabled);
       if (s.video_background_url) setVideoUrl(s.video_background_url);
@@ -436,16 +434,24 @@ export default function PaulaAI() {
 
     setIsStreaming(false);
 
-    // TTS - read response aloud
+    // TTS: use the user-configured Paula voice through the authenticated backend.
     if (ttsEnabled && aiResponse && !mediaExtras.video_url) {
-      const shortResponse = aiResponse.slice(0, 500);
-      const { url } = await base44.integrations.Core.GenerateSpeech({ text: shortResponse, voice: ttsVoice || 'honey', language_code: 'pl' });
-      if (url) {
-        const audio = new Audio(url);
-        audio.onplay = () => setIsSpeaking(true);
-        audio.onended = () => setIsSpeaking(false);
-        audio.onpause = () => setIsSpeaking(false);
-        audio.play();
+      try {
+        const { data } = await base44.functions.invoke('generatePaulaSpeech', { text: aiResponse.slice(0, 1000) });
+        if (data?.audioBase64 && data?.mimeType === 'audio/mpeg') {
+          const binary = atob(data.audioBase64);
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+          const audioUrl = URL.createObjectURL(new Blob([bytes], { type: data.mimeType }));
+          const audio = new Audio(audioUrl);
+          const releaseAudio = () => URL.revokeObjectURL(audioUrl);
+          audio.onplay = () => setIsSpeaking(true);
+          audio.onended = () => { setIsSpeaking(false); releaseAudio(); };
+          audio.onerror = () => { setIsSpeaking(false); releaseAudio(); };
+          await audio.play().catch(() => { setIsSpeaking(false); releaseAudio(); });
+        }
+      } catch {
+        setIsSpeaking(false);
       }
     }
   };
