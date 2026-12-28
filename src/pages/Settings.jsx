@@ -39,6 +39,7 @@ export default function Settings() {
   const [checkingVoice, setCheckingVoice] = useState(false);
   const [voiceName, setVoiceName] = useState('');
   const [elevenLabsKey, setElevenLabsKey] = useState('');
+  const [elevenLabsVoiceId, setElevenLabsVoiceId] = useState('');
   const [savingVoiceKey, setSavingVoiceKey] = useState(false);
   const [deletingVoiceKey, setDeletingVoiceKey] = useState(false);
   const [hasSavedVoiceKey, setHasSavedVoiceKey] = useState(false);
@@ -76,13 +77,13 @@ export default function Settings() {
   };
 
   const saveElevenLabsKey = async () => {
-    if (elevenLabsKey.length < 20 || elevenLabsKey.length > 256 || /[\s\u0000-\u001f\u007f]/.test(elevenLabsKey)) {
+    if (elevenLabsKey.length < 20 || elevenLabsKey.length > 256 || /[\s\u0000-\u001f\u007f]/.test(elevenLabsKey) || !/^[a-zA-Z0-9_-]{8,128}$/.test(elevenLabsVoiceId.trim())) {
       toast({ title: 'Nieprawidłowy klucz API', description: 'Sprawdź wartość klucza ElevenLabs.', variant: 'destructive' });
       return;
     }
     setSavingVoiceKey(true);
     try {
-      await base44.functions.invoke('saveElevenLabsCredential', { apiKey: elevenLabsKey });
+      await base44.functions.invoke('saveElevenLabsCredential', { apiKey: elevenLabsKey, voiceId: elevenLabsVoiceId.trim() });
       setElevenLabsKey('');
       setHasSavedVoiceKey(true);
       toast({ title: 'Klucz ElevenLabs został zapisany szyfrowanym kanałem.' });
@@ -209,7 +210,7 @@ export default function Settings() {
                   <Label htmlFor="elevenlabs_api_key">Klucz API ElevenLabs</Label>
                 </div>
                 <p className="text-sm text-white/60">
-                  Wklej klucz API tutaj. Zostanie przesłany do autoryzowanego backendu, zaszyfrowany AES-256-GCM i zapisany dla Twojego konta. Po zapisie pole zostanie wyczyszczone. Klucz nie jest zapisywany w profilu ani repozytorium.
+                  Wklej klucz API i identyfikator własnego głosu. Klucz będzie zaszyfrowany AES-256-GCM i zapisany dla Twojego konta. Po udanym zapisie pole klucza zostanie wyczyszczone.
                 </p>
                 <div className="space-y-2">
                   <Input
@@ -224,8 +225,21 @@ export default function Settings() {
                     aria-label="Klucz API ElevenLabs"
                     className="bg-black/30 border-white/10 text-white placeholder:text-white/30"
                   />
+                  <Label htmlFor="elevenlabs_voice_id" className="mt-3 block">Voice ID własnego głosu Pauli</Label>
+                  <Input
+                    id="elevenlabs_voice_id"
+                    type="text"
+                    value={elevenLabsVoiceId}
+                    onChange={(event) => setElevenLabsVoiceId(event.target.value)}
+                    placeholder="Wklej Voice ID z ElevenLabs"
+                    autoComplete="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    aria-label="ElevenLabs Voice ID"
+                    className="bg-black/30 border-white/10 text-white placeholder:text-white/30"
+                  />
                   <div className="flex flex-wrap gap-2">
-                    <Button type="button" disabled={savingVoiceKey || !elevenLabsKey.trim()} onClick={saveElevenLabsKey}>
+                    <Button type="button" disabled={savingVoiceKey || !elevenLabsKey.trim() || !elevenLabsVoiceId.trim()} onClick={saveElevenLabsKey}>
                       {savingVoiceKey ? 'Szyfrowanie i zapis…' : 'Zapisz klucz API'}
                     </Button>
                     {hasSavedVoiceKey && (
@@ -243,9 +257,7 @@ export default function Settings() {
                   <p className="font-medium text-white/80">Jednorazowa konfiguracja administratora w Base44 → Secrets</p>
                   <code className="mt-2 block rounded bg-black/30 p-2 text-white/80">PAULA_CREDENTIAL_ENCRYPTION_KEY</code>
                   <p className="mt-1">Wartość: losowy sekret o długości co najmniej 32 znaków. Wygeneruj go poleceniem <code>openssl rand -base64 32</code>.</p>
-                  <code className="mt-2 block rounded bg-black/30 p-2 text-white/80">ELEVENLABS_VOICE_ID</code>
-                  <p className="mt-1">Identyfikator docelowego głosu Pauli z biblioteki ElevenLabs.</p>
-                  <p className="mt-2 text-amber-300/80">Nie ustawiaj ELEVENLABS_API_KEY w Base44 Secrets — klucz dostawcy wklejasz w powyższe pole. Usunięcie go z Paula AI nie unieważnia klucza w panelu ElevenLabs.</p>
+                  <p className="mt-2 text-amber-300/80">Nie ustawiaj ELEVENLABS_API_KEY ani ELEVENLABS_VOICE_ID w Base44 Secrets. Obie wartości wprowadzasz w tym formularzu. Usunięcie klucza z Paula AI nie unieważnia go u dostawcy.</p>
                 </div>
                 <div className="text-xs" role="status" aria-live="polite">
                   {voiceStatus === 'connected' ? <span className="text-emerald-400">Połączono: {voiceName}</span> :
