@@ -55,7 +55,7 @@ export default function MediaGenerator({ onSend, disabled }) {
               key={m.id}
               onClick={() => setMode(m.id)}
               disabled={disabled}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/40 backdrop-blur border border-white/15 text-xs text-white/70 hover:text-gold hover:border-gold/50 transition-colors disabled:opacity-40"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur border border-primary/25 text-xs text-foreground/80 hover:text-primary hover:border-primary/60 transition-colors disabled:opacity-40"
             >
               <m.icon className="w-3.5 h-3.5" />
               {m.label}

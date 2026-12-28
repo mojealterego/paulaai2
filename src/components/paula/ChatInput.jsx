@@ -69,7 +69,7 @@ export default function ChatInput({ onSend, disabled, onVoiceMessage }) {
   };
 
   return (
-    <div className="px-3 pb-4 pt-3 sm:px-5 bg-background/95 border-t border-primary/15">
+    <div className="px-3 pb-4 pt-3 sm:px-5 bg-background/80 backdrop-blur-xl border-t border-primary/15">
       {/* Image preview */}
       {imageUrl && (
         <div className="relative inline-block mb-3">
@@ -106,7 +106,7 @@ export default function ChatInput({ onSend, disabled, onVoiceMessage }) {
           disabled={disabled || isRecording || isTranscribing}
           placeholder="Napisz do Pauli..."
           rows={1}
-          aria-label="Wiadomość do Pauli" className="min-w-0 flex-1 resize-none bg-secondary text-foreground border border-primary/15 rounded-2xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/60 max-h-40 overflow-y-auto"
+          aria-label="Wiadomość do Pauli" className="min-w-0 flex-1 resize-none bg-card/80 text-foreground placeholder:text-muted-foreground border border-primary/25 rounded-2xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/60 max-h-40 overflow-y-auto"
           style={{ lineHeight: '1.5' }}
           onInput={(e) => {
             e.target.style.height = 'auto';

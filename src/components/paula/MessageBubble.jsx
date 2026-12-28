@@ -1,19 +1,23 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import ReactMarkdown from 'react-markdown';
 import { Mic, User } from 'lucide-react';
 
 export default function MessageBubble({ message, isStreaming, visible = true }) {
   const isUser = message.role === 'user';
+  const reduceMotion = useReducedMotion();
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      className={`flex gap-3 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}
+      initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+      animate={{ opacity: visible ? 1 : 0, y: 0 }}
+      transition={{ duration: reduceMotion ? 0 : 0.9, ease: 'easeInOut' }}
+      aria-hidden={!visible}
+      inert={!visible ? '' : undefined}
+      className={`flex gap-2.5 ${visible ? '' : 'pointer-events-none'} ${isUser ? 'flex-row-reverse' : 'flex-row'}`}
     >
       {/* Avatar */}
-      <div aria-hidden="true" className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold backdrop-blur-md border border-primary/50 bg-background/60 text-primary transition-opacity duration-1000 motion-reduce:transition-none ${visible ? 'opacity-100' : 'opacity-0'}`}>
+      <div aria-hidden="true" className="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold backdrop-blur-md border border-primary/35 bg-background/55 text-primary">
         {isUser ? <User className="w-4 h-4" /> : '✨'}
       </div>
 
@@ -39,8 +43,8 @@ export default function MessageBubble({ message, isStreaming, visible = true }) 
 
         {/* Text */}
         {message.content && (
-          <div aria-hidden={!visible} inert={!visible ? '' : undefined} className={`px-4 py-3 rounded-2xl text-sm leading-relaxed backdrop-blur-md bg-background/70 border border-primary/25 text-foreground shadow-lg transition-opacity duration-1000 motion-reduce:transition-none ${visible ? 'opacity-100' : 'opacity-0 pointer-events-none'} ${
-            isUser ? 'rounded-tr-md' : 'rounded-tl-md'
+          <div className={`px-4 py-3 rounded-2xl text-sm leading-relaxed backdrop-blur-md text-foreground shadow-lg ${
+            isUser ? 'rounded-tr-md bg-primary/15 border border-primary/30' : 'rounded-tl-md bg-background/65 border border-primary/20'
           }`}>
             {isUser ? (
               <p>{message.content}</p>
@@ -57,7 +61,7 @@ export default function MessageBubble({ message, isStreaming, visible = true }) 
 
         {/* Voice indicator */}
         {message.is_voice && (
-          <div aria-hidden={!visible} className={`flex items-center gap-1 text-xs text-muted-foreground transition-opacity duration-1000 motion-reduce:transition-none ${visible ? 'opacity-100' : 'opacity-0'}`}>
+          <div className="flex items-center gap-1 text-xs text-muted-foreground">
             <Mic className="w-3 h-3" />
             <span>Wiadomość głosowa</span>
           </div>

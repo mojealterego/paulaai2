@@ -422,7 +422,7 @@ export default function PaulaAI() {
   const currentMood = mood || MOODS.calm;
 
   return (
-    <div className="relative flex h-screen overflow-hidden transition-all duration-1000">
+    <div className="relative flex h-[100dvh] overflow-hidden bg-background text-foreground">
       <AnimatePresence>
         {showIntro && <PaulaIntro onFinish={dismissIntro} />}
       </AnimatePresence>
@@ -439,7 +439,7 @@ export default function PaulaAI() {
             className="fixed inset-0 w-full h-full object-cover"
             src={videoUrl}
           />
-          <div className="fixed inset-0 bg-gradient-to-br from-background/20 via-transparent to-background/25" />
+          <div className="pointer-events-none fixed inset-0 bg-gradient-to-b from-background/35 via-transparent to-background/45" />
         </>
       )}
       <MoodParticles mood={currentMood} />
@@ -457,7 +457,7 @@ export default function PaulaAI() {
       {/* Main chat area */}
       <div className="flex-1 flex flex-col min-w-0 relative z-10">
         {/* Header */}
-        <div className="bg-background/80 backdrop-blur-xl border-b border-primary/20 px-3 sm:px-6 py-3 flex items-center gap-2 sm:gap-4">
+        <div className="bg-background/75 backdrop-blur-xl border-b border-primary/20 px-3 sm:px-6 py-3 flex items-center gap-2 sm:gap-4">
           <button
             onClick={() => setSidebarOpen(true)}
             aria-label="Otwórz rozmowy"
@@ -486,7 +486,7 @@ export default function PaulaAI() {
               ) : '✨'}
             </motion.div>
             <div>
-              <h1 className="font-heading text-xl font-bold text-gold leading-none tracking-wide">Paula AI</h1>
+              <h1 className="font-heading text-xl font-medium text-primary leading-none tracking-wide">Paula AI</h1>
               <p className={`text-xs bg-gradient-to-r ${currentMood.accent} bg-clip-text text-transparent font-medium`}>
                 {isSpeaking ? 'Mówi…' : isStreaming ? `Pisze… · ${activeModel}` : currentMood.id === 'flirty' ? 'W zalotnym nastroju 💋' : currentMood.id === 'intellectual' ? 'W trybie analitycznym 🧠' : currentMood.id === 'playful' ? 'W zabawowym nastroju 🎉' : 'Twoja asystentka AI'}
               </p>
@@ -529,14 +529,14 @@ export default function PaulaAI() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-primary/15 bg-background/80 backdrop-blur-xl px-4 sm:px-6 py-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-primary/10 bg-background/55 backdrop-blur-md px-4 sm:px-6 py-2">
           <FlirtLevel compact value={flirtLevel} onChange={changeFlirtLevel} disabled={savingFlirt} />
           {videoEnabled && videoUrl && messages.length > 0 && <button type="button" disabled={isStreaming} onClick={() => { setManualReveal(!messagesVisible); setMessagesVisible(!messagesVisible); }} className="rounded-lg border border-primary/30 px-3 py-2 text-xs text-primary hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50" aria-pressed={messagesVisible}>{messagesVisible ? 'Ukryj wiadomości' : 'Pokaż wiadomości'}</button>}
           {flirtError && <span role="alert" className="text-xs text-destructive">{flirtError}</span>}
         </div>
 
         {/* Messages */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-4 relative z-10">
+        <div className="flex-1 overflow-y-auto px-4 py-6 space-y-4 relative z-10">
           {messages.length === 0 && (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
