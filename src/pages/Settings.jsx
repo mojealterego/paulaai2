@@ -122,10 +122,16 @@ export default function Settings() {
     }
     setSavingVoiceKey(true);
     try {
-      await base44.functions.invoke('saveElevenLabsCredential', { apiKey: elevenLabsKey, voiceId: elevenLabsVoiceId.trim() });
+      const { data } = await base44.functions.invoke('saveElevenLabsCredential', { apiKey: elevenLabsKey, voiceId: elevenLabsVoiceId.trim() });
       setElevenLabsKey('');
       setHasSavedVoiceKey(true);
-      toast({ title: 'Klucz ElevenLabs został zapisany szyfrowanym kanałem.' });
+      toast({
+        title: 'Klucz ElevenLabs zapisany szyfrowanym kanałem.',
+        description: data?.previousAgentDeleted === false
+          ? 'Poprzedni prywatny agent może pozostać na koncie ElevenLabs. Usuń go ręcznie w panelu dostawcy.'
+          : 'Głos Pauli jest gotowy do użycia.',
+        variant: 'default',
+      });
       await checkElevenLabsConnection();
     } catch {
       toast({ title: 'Nie udało się zapisać klucza', description: 'Sprawdź konfigurację szyfrowania i spróbuj ponownie.', variant: 'destructive' });
