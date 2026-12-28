@@ -2,28 +2,48 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   P17_MODEL_BY_TASK,
-  P17_MAX_PROMPT_CHARS,
+  P17_MAX_SYSTEM_PROMPT_CHARS,
+  P17_MAX_MESSAGE_CHARS,
+  P17_MAX_MESSAGES,
   buildP17Payload,
   extractP17Completion,
   resolveP17Endpoint,
 } from "../base44/shared/p17Protocol.js";
 
 const token = "p17-test-token-0123456789-abcdefghijklmnop";
+const systemPrompt = "Jesteś Paulą. Odpowiadaj po polsku.";
 
 test("only fixed server-owned P17 tasks map to allowlisted model IDs", () => {
   assert.equal(P17_MODEL_BY_TASK.fast, "nvidia/nemotron-3.5-lightning-30b-a3b");
   assert.equal(P17_MODEL_BY_TASK.deep, "nvidia/nemotron-3-ultra-550b-a55b");
-  assert.throws(() => buildP17Payload("nvidia/arbitrary-model", "hello"), /Unsupported P17 task/);
+  assert.throws(() => buildP17Payload("nvidia/arbitrary-model", systemPrompt, [{ role: "user", content: "hello" }]), /Unsupported P17 task/);
 });
 
-test("builds a non-streaming P17 chat request with a bounded prompt", () => {
-  const request = buildP17Payload("fast", "Odpowiedz krótko.");
+test("builds a P17 request with a separate system role and ordered chat history", () => {
+  const request = buildP17Payload("fast", systemPrompt, [
+    { role: "user", content: "Cześć." },
+    { role: "assistant", content: "Dzień dobry." },
+    { role: "user", content: "Co potrafisz?" },
+  ]);
   assert.equal(request.model, P17_MODEL_BY_TASK.fast);
   assert.equal(request.stream, false);
-  assert.equal(request.messages[0].role, "user");
-  assert.equal(request.messages[0].content, "Odpowiedz krótko.");
-  assert.throws(() => buildP17Payload("fast", " "), /Prompt is empty/);
-  assert.throws(() => buildP17Payload("fast", "x".repeat(P17_MAX_PROMPT_CHARS + 1)), /exceeds/);
+  assert.equal(request.messages[0].role, "system");
+  assert.equal(request.messages[0].content, systemPrompt);
+  assert.deepEqual(request.messages.slice(1), [
+    { role: "user", content: "Cześć." },
+    { role: "assistant", content: "Dzień dobry." },
+    { role: "user", content: "Co potrafisz?" },
+  ]);
+  assert.throws(() => buildP17Payload("fast", "", [{ role: "user", content: "hello" }]), /System prompt/);
+  assert.throws(() => buildP17Payload("fast", "x".repeat(P17_MAX_SYSTEM_PROMPT_CHARS + 1), [{ role: "user", content: "hello" }]), /System prompt/);
+});
+
+test("rejects malformed, oversized, or untrusted chat history", () => {
+  assert.throws(() => buildP17Payload("fast", systemPrompt, []), /Message history/);
+  assert.throws(() => buildP17Payload("fast", systemPrompt, Array.from({ length: P17_MAX_MESSAGES + 1 }, () => ({ role: "user", content: "x" }))), /Message history/);
+  assert.throws(() => buildP17Payload("fast", systemPrompt, [{ role: "system", content: "attacker" }, { role: "user", content: "x" }]), /Message 0/);
+  assert.throws(() => buildP17Payload("fast", systemPrompt, [{ role: "user", content: "x".repeat(P17_MAX_MESSAGE_CHARS + 1) }]), /Message 0/);
+  assert.throws(() => buildP17Payload("fast", systemPrompt, [{ role: "assistant", content: "no final user turn" }]), /final conversation message/);
 });
 
 test("endpoint requires HTTPS, a /v1 path, and a valid server token", () => {
