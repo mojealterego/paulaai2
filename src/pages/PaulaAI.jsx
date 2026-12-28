@@ -16,6 +16,7 @@ import { buildMemoryContext, summarizeConversation } from '@/lib/memory';
 import { isCrisisMessage, CRISIS_NOTICE } from '@/lib/safety';
 import MediaGenerator from '@/components/paula/MediaGenerator';
 import FlirtLevel, { FLIRT_LEVELS } from '@/components/paula/FlirtLevel';
+import LiveVoice from '@/components/paula/LiveVoice';
 
 const MOOD_STYLE_HINTS = {
   flirty: 'Zauważasz, że użytkownik lubi romantyczny, zalotny ton — bądź jeszcze słodsza i bardziej kokieteryjna.',
@@ -534,6 +535,8 @@ export default function PaulaAI() {
           {videoEnabled && videoUrl && messages.length > 0 && <button type="button" disabled={isStreaming} onClick={() => { setManualReveal(!messagesVisible); setMessagesVisible(!messagesVisible); }} className="rounded-lg border border-primary/30 px-3 py-2 text-xs text-primary hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50" aria-pressed={messagesVisible}>{messagesVisible ? 'Ukryj wiadomości' : 'Pokaż wiadomości'}</button>}
           {flirtError && <span role="alert" className="text-xs text-destructive">{flirtError}</span>}
         </div>
+
+        <LiveVoice conversationId={activeConversationId} />
 
         {/* Messages */}
         <div className="flex-1 overflow-y-auto px-4 py-6 space-y-4 relative z-10">

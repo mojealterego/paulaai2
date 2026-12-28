@@ -1,3 +1,23 @@
 {
-  "auth": "oauth"
+  "auth": "oauth",
+  "profiles": [
+    {
+      "id": "8c4f1269a0b2de357914fc68",
+      "name": "Paula rozmowa głosowa",
+      "description": "Rozmowa głosowa bez dostępu do narzędzi i danych aplikacji.",
+      "tools": {
+        "entity_overrides": {
+          "ChatMessage": { "operations": [] },
+          "Conversation": { "operations": [] },
+          "GameProgress": { "operations": [] },
+          "Like": { "operations": [] },
+          "Match": { "operations": [] },
+          "Message": { "operations": [] },
+          "PaulaMemory": { "operations": [] },
+          "UserProfile": { "operations": [] },
+          "VoiceSession": { "operations": [] }
+        }
+      }
+    }
+  ]
 }
