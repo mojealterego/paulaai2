@@ -151,3 +151,8 @@ Funkcje Base44:
 Po konfiguracji opublikuj aplikację i funkcje, następnie otwórz **Ustawienia → Głos Pauli** i sprawdź połączenie. Formularz czyści pole po udanym zapisie; nie ma endpointu odczytującego klucz z powrotem.
 
 Zakres bieżący: własny głos jest wykorzystywany przez TTS odpowiedzi tekstowych. Rozmowa realtime nadal korzysta z osobnego Base44 Live Sessions; podłączenie tego samego głosu do rozmowy realtime pozostaje osobnym zadaniem.
+
+
+## NewGPT Mobile Agent — punkt 4.12
+
+Natywny projekt Android Mobile Agent znajduje się w katalogu [mobile-agent](./mobile-agent/README.md). Został wydzielony jako osobny projekt Gradle, aby nie naruszyć istniejącego builda Vite/React. Routing kanałów uprzywilejowanych wybiera automatycznie Shell -> Shizuku -> Root. Root wymaga wcześniej autoryzowanego dostępu oraz drugiej bramki dla L3.

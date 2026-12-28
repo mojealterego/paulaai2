@@ -1,0 +1,55 @@
+# NewGPT Mobile Agent — punkt 4.12
+
+Ten katalog zawiera natywny projekt Android Mobile Agent oparty na PDF punktu 4.12.
+Główny projekt repozytorium pozostaje aplikacją webową Vite/React; jego root build i
+istniejące kontrakty Base44/P17 nie są zastępowane.
+
+Projekt Gradle zawiera siedem modułów: mobileagent-domain, mobileagent-application,
+mobileagent-data, mobileagent-platform-android, mobileagent-mcp, mobileagent-ui
+i mobileagent-testing. Kod referencyjny 42 plików znajduje się w katalogu mobile-agent/.
+Host Android :app nie był częścią PDF ani aktualnego repozytorium i wymaga osobnego
+podłączenia do istniejącej aplikacji.
+
+## Automatyczny routing Shell -> Shizuku -> Root
+
+AutomaticPrivilegeL2L3Adapter wybiera kanał bez ręcznego wskazywania transportu:
+Shell, następnie Shizuku, a następnie Root. Root jest dopuszczany wyłącznie dla MA-06/L3,
+gdy grant potwierdza drugą bramkę platformową.
+
+Fallback działa tylko po wykryciu niedostępnego kanału albo odmowie uprawnień bez
+wykonanego side-effect. Timeout, błąd polecenia i stan UNCERTAIN kończą próbę:
+operacja nie jest automatycznie uruchamiana ponownie w innym kanale.
+
+AndroidProcessPrivilegeTransport uruchamia proces bezpośrednio przez argv. Root używa
+su -c z cytowaniem POSIX każdego argumentu, ograniczoną allowlistą programów,
+limitem wyjścia i timeoutem. Nie ma sh -c z niezweryfikowanym tekstem użytkownika.
+Dostawca poleceń mapuje commandId na PrivilegedCommand z dozwolonym programem.
+
+Root nie jest uzyskiwany przez exploit ani obchodzenie autoryzacji menedżera root.
+su -c id -u może wywołać systemowy prompt przy pierwszym nadaniu dostępu; bez
+wcześniejszej zgody menedżera nie da się zagwarantować całkowicie cichego root.
+Po wcześniejszym autoryzowaniu kanału wybór Root odbywa się automatycznie.
+
+## Włączenie kanałów
+
+Host tworzy transporty i resolver, a następnie przekazuje adaptery do
+MobileAgentDeviceAdapter. Do listy adapterów dodaje DefaultFailClosedAdapters.all()
+bez MA-04/MA-06 oraz instancję AutomaticPrivilegeL2L3Adapter.
+Ten sam zbiór capability należy przekazać do
+StaticCapabilityRegistry.defaultNewGptRegistry(..., executablePrivilegeCapabilities = set).
+Jeżeli kanały nie zostały skonfigurowane, MA-04/MA-06 pozostają nieaktywne i polityka
+default-deny je odrzuca. Nie deklarujemy dostępności Root na podstawie samej obecności su.
+
+## Testy i ograniczenia
+
+Testy kontraktowe używają transportów symulowanych — nie uruchamiają su, nie wymagają
+root ani nie modyfikują urządzenia. Testują kolejność, fallback, bramkę L3, zakaz eskalacji
+z L2, walidację programu oraz brak retry po wyniku niepewnym.
+
+Użyj lokalnej instalacji Gradle:
+    gradle :mobileagent-testing:test
+    gradle :mobileagent-platform-android:compileDebugKotlin :mobileagent-ui:compileDebugKotlin
+
+PDF oznacza testy i build jako NOT RUN. Samo umieszczenie kodu nie jest dowodem
+kompilacji, testów na urządzeniu ani integracji z działającym hostem.
+APK/AAB pozostaje poza zakresem do nadrzędnego punktu 8 roadmapy.

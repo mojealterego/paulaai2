@@ -1,0 +1,36 @@
+namespace omnicore_bridge {
+[Throws=BridgeError]
+BridgeResponse invoke_contract(BridgeRequest request);
+CompatibilityManifest get_manifest_for_version(string version_tag);
+};
+[Error]
+enum BridgeError {
+"UnsupportedProtocolVersion",
+"UnsupportedOmniCoreVersion",
+"InvalidPeerIdentity",
+"NamespaceViolation",
+"PayloadTooLarge",
+"AdapterNotBound",
+};
+dictionary BridgeRequest {
+u32 protocol_version;
+string omnicore_version;
+string peer_identity;
+string topic_namespace;
+string capability_id;
+bytes payload;
+<PARSED TEXT FOR PAGE: 128 / 164>
+};
+dictionary BridgeResponse {
+u32 protocol_version;
+string resolved_version;
+boolean executable_in_current_build;
+string status;
+string message;
+};
+dictionary CompatibilityManifest {
+string omnicore_version;
+string contract_sha;
+boolean adapter_bound;
+string status;
+};
