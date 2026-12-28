@@ -55,6 +55,12 @@ The PaulaAI text-chat path now supports server-side routing through the existing
 
 The task names `fast` and `deep` are public logical aliases. The backend owns the model allowlist; a browser request cannot select an arbitrary provider model ID. P17 is not silently bypassed when its route is unavailable.
 
+### Explicit consent and privacy boundary
+
+Before the first Fast/Deep request, PaulaAI explains that the current message, up to 10 previous conversation turns, system instructions and selected memory context will be sent to the NVIDIA model through P17. The user must explicitly accept. The choice is saved in `user.paula_settings.p17_external_processing_consent` with an acceptance timestamp, can be revoked using **Wyłącz P17**, and is checked again by the backend on every request. A missing consent produces `403 p17_consent_required` before conversation lookup or provider access. Web search, image understanding, and media generation continue through their existing paths and are not sent through this P17 bridge.
+
+Do not send credentials, API keys, or confidential material in a P17 conversation. The connected NVIDIA endpoint is a trial/evaluation route, not a production availability commitment.
+
 ### Required server configuration
 
 Configure these as **Base44 backend secrets**, not Vite variables, not `.env.local`, and not source-code constants:
@@ -98,7 +104,7 @@ The tests use Node's built-in test runner and do not call Base44, P17 or NVIDIA.
 - 31 offline Node.js tests passed in an isolated local harness built from the exact read-back copies of `p17Protocol.js`, `p17Gateway.js`, `modelRouter.js` and their three test files from `main`.
 - The same harness type-checked the Base44 function wrapper and its shared JavaScript modules using local TypeScript shims for Base44 runtime imports.
 - This is not a full checkout build: `npm test`, Vite production build, real Base44 deploy, browser E2E and real P17/NVIDIA calls were **not run**.
-- Regression tests cover authentication, ownership, model allowlists, malformed input, HTTPS endpoint validation, secret handling, redirects, provider error mapping, body limits and timeouts (including stalled response-body reads).
+- Regression tests cover authentication, persistent consent enforcement, ownership, model allowlists, malformed input, HTTPS endpoint validation, secret handling, redirects, provider error mapping, body limits and timeouts (including stalled response-body reads).
 
 ### Integration status
 
