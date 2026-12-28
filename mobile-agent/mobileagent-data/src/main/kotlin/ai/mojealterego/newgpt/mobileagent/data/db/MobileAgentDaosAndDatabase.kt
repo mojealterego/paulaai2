@@ -223,9 +223,9 @@ abstract fun checkpointDao(): CheckpointDao
 abstract fun receiptDao(): ReceiptDao
 companion object {
 // Wzorzec migracji Room 3.0 oparty o androidx.sqlite.SQLiteConnection.
-// Przy synchronizacji z room3-runtime:3.0.3 zweryfikuj modyfikator funkcji migrate().
+// Room 3 migration callback is suspending and uses the SQLiteDriver connection API.
 val MIGRATION_1_TO_2_TEMPLATE = object : Migration(1, 2) {
-override fun migrate(connection: SQLiteConnection) {
+override suspend fun migrate(connection: SQLiteConnection) {
 connection.execSQL(
 "CREATE INDEX IF NOT EXISTS index_operations_device_state ON operations(deviceId, state)"
 )

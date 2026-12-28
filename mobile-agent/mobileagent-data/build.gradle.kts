@@ -23,6 +23,7 @@ arg("room.generateKotlin", "true")
 dependencies {
 api(project(":mobileagent-domain"))
 implementation(libs.androidx.room3.runtime)
+implementation(libs.androidx.sqlite.bundled)
 ksp(libs.androidx.room3.compiler)
 implementation(libs.tink.android)
 implementation(libs.kotlinx.coroutines.android)
