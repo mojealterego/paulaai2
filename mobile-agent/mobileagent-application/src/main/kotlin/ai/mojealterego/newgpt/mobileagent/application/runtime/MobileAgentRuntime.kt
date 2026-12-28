@@ -117,8 +117,7 @@ private val _state = MutableStateFlow(RuntimeSnapshot(capabilities = registry.li
 val state: StateFlow<RuntimeSnapshot> = _state.asStateFlow()
 suspend fun registerOrRefreshDevice(deviceId: DeviceId): Result<DeviceRecord> {
 val adapter = deviceAdapters[deviceId]
-?: return Result.failure(IllegalArgumentException("Brak adaptera dla urządzenia $
-{deviceId.value}."))
+?: return Result.failure(IllegalArgumentException("Brak adaptera dla urządzenia ${deviceId.value}."))
 updateUi(UiScreenState.Loading("Inwentaryzacja urządzenia ${deviceId.value}...",
 "MA00_INSPECT"))
 return runCatching {
@@ -141,15 +140,13 @@ status = "SUCCEEDED",
 details = mapOf("apiLevel" to (record.apiLevel?.toString() ?: "UNKNOWN"))
 )
 )
-publishSnapshot(UiScreenState.Success("Urządzenie ${record.model} gotowe (L0/
-L1).", "MA00_OK"))
+publishSnapshot(UiScreenState.Success("Urządzenie ${record.model} gotowe (L0/ L1).", "MA00_OK"))
 record
 }.onFailure { err ->
 if (err is CancellationException) throw err
 publishSnapshot(
 UiScreenState.Error(
-message = SecretRedactor.redactText(err.message ?: "Błąd odczytu
-urządzenia."),
+message = SecretRedactor.redactText(err.message ?: "Błąd odczytu urządzenia."),
 errorCode = ErrorCode.INVALID_RESPONSE,
 recoverable = true
 )
@@ -174,8 +171,7 @@ isOffline: Boolean = false
 val now = clock.nowEpochMs()
 if (permissionBroker.isGlobalStopped()) {
 publishSnapshot(UiScreenState.Stopped("Aktywny Global STOP.", now))
-return PrepareOutcome.Rejected(null, ErrorCode.POLICY_DENIED, "Global STOP
-aktywny.")
+return PrepareOutcome.Rejected(null, ErrorCode.POLICY_DENIED, "Global STOP aktywny.")
 }
 val existingOp = idempotencyLedger.findExistingOperation(tenantId, deviceId,
 idempotencyKey)
@@ -221,8 +217,7 @@ idempotencyKey)
 return if (winner != null) {
 PrepareOutcome.Deduplicated(winner)
 } else {
-PrepareOutcome.Rejected(null, ErrorCode.RESOURCE_EXHAUSTED, "Konflikt
-rezerwacji klucza idempotencji.")
+PrepareOutcome.Rejected(null, ErrorCode.RESOURCE_EXHAUSTED, "Konflikt rezerwacji klucza idempotencji.")
 }
 }
 val createAudit = newAudit(
@@ -407,8 +402,7 @@ overrideTtlMs: Long = 60_000L
 <PARSED TEXT FOR PAGE: 65 / 164>
 val consentStartMono = clock.monotonicMs()
 val intent = registryMutex.withLock { pendingIntents[operationId] }
-?: return ExecutionResult.Failed(ErrorCode.INVALID_ARGUMENT, "Brak
-oczekującej operacji.", "runtime", false)
+?: return ExecutionResult.Failed(ErrorCode.INVALID_ARGUMENT, "Brak oczekującej operacji.", "runtime", false)
 val grantResult = permissionBroker.issueGrant(
 operationId = intent.record.operationId,
 deviceId = intent.record.deviceId,
@@ -422,8 +416,7 @@ secondPlatformGateConfirmed = secondPlatformGateConfirmed
 )
 metrics.recordConsentDecisionLatency(clock.monotonicMs() - consentStartMono)
 val grant = grantResult.getOrElse { err ->
-return ExecutionResult.Failed(ErrorCode.POLICY_DENIED, err.message ?: "STOP
-aktywny.", "broker", false)
+return ExecutionResult.Failed(ErrorCode.POLICY_DENIED, err.message ?: "STOP aktywny.", "broker", false)
 }
 val moved = operationStore.transitionAtomically(
 operationId = operationId,
@@ -447,8 +440,7 @@ status = "APPROVED"
 )
 if (!moved) {
 permissionBroker.revoke(grant.grantId, "STATE_REVISION_CONFLICT")
-return ExecutionResult.Failed(ErrorCode.RESOURCE_EXHAUSTED, "Konflikt stanu
-operacji podczas zapisu zgody.", "store", false)
+return ExecutionResult.Failed(ErrorCode.RESOURCE_EXHAUSTED, "Konflikt stanu operacji podczas zapisu zgody.", "store", false)
 }
 metrics.recordStateTransition(OperationState.WAITING_FOR_CONSENT,
 OperationState.APPROVED)
@@ -494,18 +486,15 @@ dispatch(operationId, grantId = grantId)
 private suspend fun dispatch(operationId: OperationId, grantId: GrantId?):
 ExecutionResult {
 val intent = registryMutex.withLock { pendingIntents[operationId] }
-?: return ExecutionResult.Failed(ErrorCode.INVALID_ARGUMENT, "Operacja nie
-jest gotowa do wykonania.", "runtime", false)
+?: return ExecutionResult.Failed(ErrorCode.INVALID_ARGUMENT, "Operacja nie jest gotowa do wykonania.", "runtime", false)
 val adapter = deviceAdapters[intent.record.deviceId]
 <PARSED TEXT FOR PAGE: 67 / 164>
-?: return ExecutionResult.Failed(ErrorCode.DEVICE_OFFLINE, "Brak adaptera
-urządzenia.", "runtime", false)
+?: return ExecutionResult.Failed(ErrorCode.DEVICE_OFFLINE, "Brak adaptera urządzenia.", "runtime", false)
 val now = clock.nowEpochMs()
 val permit = ScheduledPermit(operationId, intent.record.deviceId, intent.record.priority,
 intent.record.deadlineEpochMs)
 if (!scheduler.tryAcquireSlot(permit, now)) {
-return ExecutionResult.Failed(ErrorCode.RESOURCE_EXHAUSTED, "Operacja już
-trwa, wygasła lub przekroczono limit współbieżności.", "scheduler", false)
+return ExecutionResult.Failed(ErrorCode.RESOURCE_EXHAUSTED, "Operacja już trwa, wygasła lub przekroczono limit współbieżności.", "scheduler", false)
 }
 val startMono = clock.monotonicMs()
 var currentState = OperationState.APPROVED
@@ -538,8 +527,7 @@ if (intent.capability.consentMode == ConsentMode.PER_OPERATION_JIT ||
 intent.capability.consentMode == ConsentMode.DUAL_GATE_L3
 ) {
 if (grantId == null) {
-return finalizeFailure(intent, ErrorCode.PERMISSION_DENIED, "Brak grantu
-JIT.", "broker", false)
+return finalizeFailure(intent, ErrorCode.PERMISSION_DENIED, "Brak grantu JIT.", "broker", false)
 }
 when (val consumption = permissionBroker.consumeForDispatch(
 <PARSED TEXT FOR PAGE: 68 / 164>
@@ -562,8 +550,7 @@ is GrantConsumptionResult.Granted -> consumedGrant = consumption.grant
 val lease = operationStore.acquireLease(operationId, workerId, clock.nowEpochMs(),
 intent.capability.timeoutMs + 5_000L)
 if (!lease.acquired) {
-return ExecutionResult.Failed(ErrorCode.RESOURCE_EXHAUSTED, "Nie udało
-się przejąć lease operacji.", "store", false)
+return ExecutionResult.Failed(ErrorCode.RESOURCE_EXHAUSTED, "Nie udało się przejąć lease operacji.", "store", false)
 }
 acquiredFence = lease.fencingToken
 operationStore.transitionAtomically(
@@ -664,8 +651,7 @@ receiptSink.store(receipt)
 metrics.recordStateTransition(OperationState.RUNNING,
 OperationState.SUCCEEDED)
 registryMutex.withLock { pendingIntents.remove(operationId) }
-publishSnapshot(UiScreenState.Success("Zakończono: $
-{intent.capability.title}.", "OK"))
+publishSnapshot(UiScreenState.Success("Zakończono: ${intent.capability.title}.", "OK"))
 execResult
 }
 is ExecutionResult.Uncertain -> {
@@ -705,15 +691,12 @@ val sideEffect = intent.capability.sideEffectClass != SideEffectClass.NONE
 val token = acquiredFence ?: operationStore.findById(operationId)?.fencingToken ?:
 FencingToken(0L)
 return if (sideEffect && currentState == OperationState.RUNNING) {
-markUncertain(intent, token, ErrorCode.TRANSPORT_TIMEOUT, "Timeout
-podczas operacji z możliwym side-effect.", adapter.adapterId)
-ExecutionResult.Uncertain(ErrorCode.TRANSPORT_TIMEOUT, "Wynik niepewny
-po przekroczeniu czasu.", adapter.adapterId)
+markUncertain(intent, token, ErrorCode.TRANSPORT_TIMEOUT, "Timeout podczas operacji z możliwym side-effect.", adapter.adapterId)
+ExecutionResult.Uncertain(ErrorCode.TRANSPORT_TIMEOUT, "Wynik niepewny po przekroczeniu czasu.", adapter.adapterId)
 } else {
 markUncertainOrFailed(intent, token, ErrorCode.TRANSPORT_TIMEOUT,
 "Przekroczono limit czasu.", adapter.adapterId, sideEffectPossible = false)
-ExecutionResult.Failed(ErrorCode.TRANSPORT_TIMEOUT, "Przekroczono limit
-czasu.", adapter.adapterId, false)
+ExecutionResult.Failed(ErrorCode.TRANSPORT_TIMEOUT, "Przekroczono limit czasu.", adapter.adapterId, false)
 }
 } catch (ce: CancellationException) {
 val sideEffect = intent.capability.sideEffectClass != SideEffectClass.NONE &&
@@ -814,8 +797,7 @@ status = OperationState.CANCELLED.name
 metrics.recordStateTransition(latest.state, OperationState.CANCELLED)
 }
 }
-suspend fun triggerGlobalStop(actor: PrincipalId, reason: String = "STOP wywołany przez
-użytkownika") {
+suspend fun triggerGlobalStop(actor: PrincipalId, reason: String = "STOP wywołany przez użytkownika") {
 val revokedGrants = permissionBroker.invalidateAllOnStop(reason)
 val cancelledJobs = scheduler.cancelAllActive(reason)
 val now = clock.nowEpochMs()
@@ -852,8 +834,7 @@ deviceId = null,
 capabilityId = null,
 operationId = null,
 policyDecision = "ALLOW",
-policyReason = "Jawne wznowienie przez użytkownika (poprzednie granty
-pozostają nieważne).",
+policyReason = "Jawne wznowienie przez użytkownika (poprzednie granty pozostają nieważne).",
 grantId = null,
 status = "RESUMED"
 )
@@ -880,8 +861,7 @@ operationId = op.operationId,
 expectedRevision = op.revision,
 targetState = OperationState.UNCERTAIN,
 errorCode = ErrorCode.UNCERTAIN,
-errorMessageRedacted = "Restart procesu podczas operacji z side-effect —
-wymagana reconciliation.",
+errorMessageRedacted = "Restart procesu podczas operacji z side-effect — wymagana reconciliation.",
 updatedAtEpochMs = now,
 event = newAudit(
 tenantId = op.tenantId,
@@ -929,8 +909,7 @@ resumableIds.add(op.operationId)
 }
 }
 val uiState = if (uncertainIds.isNotEmpty()) {
-UiScreenState.Uncertain(uncertainIds.first(), "Znaleziono ${uncertainIds.size}
-niepewnych operacji po restarcie.")
+UiScreenState.Uncertain(uncertainIds.first(), "Znaleziono ${uncertainIds.size} niepewnych operacji po restarcie.")
 } else {
 UiScreenState.Idle
 }

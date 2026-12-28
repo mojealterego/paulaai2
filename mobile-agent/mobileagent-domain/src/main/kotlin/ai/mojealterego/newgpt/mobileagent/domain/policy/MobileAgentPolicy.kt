@@ -29,8 +29,7 @@ private val schemaValidator: JsonSchemaValidatorPort
 ) {
 fun evaluate(input: PolicyEvaluationInput): PolicyDecision {
 if (input.isGlobalStopped) {
-return PolicyDecision.Deny("Aktywny Global STOP — wszystkie operacje
-zablokowane.", ErrorCode.POLICY_DENIED)
+return PolicyDecision.Deny("Aktywny Global STOP — wszystkie operacje zablokowane.", ErrorCode.POLICY_DENIED)
 }
 val device = input.device
 ?: return PolicyDecision.Deny("Brak zarejestrowanego urządzenia docelowego.",
@@ -40,16 +39,14 @@ val capability = input.capability
 ErrorCode.UNSUPPORTED_CAPABILITY)
 if (capability.version != input.requestedVersion) {
 return PolicyDecision.Deny(
-"Niezgodna wersja capability: żądano ${input.requestedVersion}, zarejestrowano $
-{capability.version}.",
+"Niezgodna wersja capability: żądano ${input.requestedVersion}, zarejestrowano ${capability.version}.",
 ErrorCode.UNSUPPORTED_CAPABILITY
 )
 }
 if (!capability.executableInCurrentBuild || capability.status !=
 CapabilityStatus.EXECUTABLE) {
 return PolicyDecision.Deny(
-"Zdolność ${capability.id.value} (${capability.maId}) nie jest wykonywalna w
-bieżącym buildzie (status=${capability.status}).",
+"Zdolność ${capability.id.value} (${capability.maId}) nie jest wykonywalna w bieżącym buildzie (status=${capability.status}).",
 <PARSED TEXT FOR PAGE: 38 / 164>
 ErrorCode.UNSUPPORTED_CAPABILITY
 )
@@ -113,8 +110,7 @@ ErrorCode.SECURITY_VIOLATION)
 }
 val snapshotAge = input.nowEpochMs - snapshot.capturedAtEpochMs
 if (snapshotAge < 0L || snapshotAge > input.snapshotMaxAgeMs) {
-return PolicyDecision.Deny("Nieaktualny lub niespójny czasowo
-PermissionSnapshot.", ErrorCode.PERMISSION_DENIED)
+return PolicyDecision.Deny("Nieaktualny lub niespójny czasowo PermissionSnapshot.", ErrorCode.PERMISSION_DENIED)
 }
 val missingPermissions = capability.requiredPermissions -
 snapshot.grantedPermissions

@@ -19,8 +19,7 @@ private val SAFE_ID_REGEX = Regex("^[a-zA-Z0-9._:-]+$")
 @Serializable
 value class OperationId(val value: String) {
 init {
-require(value.isNotBlank() && value.length <= 128) { "OperationId nie może być
-pusty." }
+require(value.isNotBlank() && value.length <= 128) { "OperationId nie może być pusty." }
 }
 }
 @JvmInline
@@ -54,8 +53,7 @@ private val CAPABILITY_REGEX = Regex("^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$")
 @Serializable
 value class IdempotencyKey(val value: String) {
 init {
-require(value.isNotBlank() && value.length <= 192) { "Nieprawidłowy
-IdempotencyKey." }
+require(value.isNotBlank() && value.length <= 192) { "Nieprawidłowy IdempotencyKey." }
 }
 }
 @JvmInline
@@ -98,8 +96,7 @@ fun next(): FencingToken = FencingToken(value + 1L)
 @Serializable
 value class CheckpointId(val value: String) {
 init {
-require(value.isNotBlank() && value.length <= 128) { "CheckpointId nie może być
-pusty." }
+require(value.isNotBlank() && value.length <= 128) { "CheckpointId nie może być pusty." }
 }
 }
 @JvmInline
@@ -113,8 +110,7 @@ require(value.isNotBlank() && value.length <= 128) { "ReceiptId nie może być p
 @Serializable
 value class AuditEventId(val value: String) {
 init {
-require(value.isNotBlank() && value.length <= 128) { "AuditEventId nie może być
-pusty." }
+require(value.isNotBlank() && value.length <= 128) { "AuditEventId nie może być pusty." }
 }
 }
 @Serializable
@@ -334,8 +330,7 @@ fun canTransition(from: OperationState, to: OperationState): Boolean =
 allowedTransitions[from]?.contains(to) == true
 fun requireTransition(from: OperationState, to: OperationState) {
 check(canTransition(from, to)) {
-"Niedozwolone przejście stanu operacji: $from -> $to (ciche ponowienie z FAILED
-jest zabronione)."
+"Niedozwolone przejście stanu operacji: $from -> $to (ciche ponowienie z FAILED jest zabronione)."
 }
 }
 }
@@ -536,8 +531,7 @@ val defaultPreselected: Boolean = false
 ) {
 init {
 <PARSED TEXT FOR PAGE: 21 / 164>
-require(!defaultPreselected) { "Domyślnie zaznaczone zgody są zabronione (sekcja
-36)." }
+require(!defaultPreselected) { "Domyślnie zaznaczone zgody są zabronione (sekcja 36)." }
 }
 }
 @Serializable

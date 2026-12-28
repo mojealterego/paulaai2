@@ -46,11 +46,9 @@ secondPlatformGateConfirmed: Boolean = false
 ): Result<ConsentGrant> = mutex.withLock {
 if (globalStopped) {
 <PARSED TEXT FOR PAGE: 42 / 164>
-return Result.failure(IllegalStateException("Global STOP aktywny — wydawanie
-grantów zablokowane."))
+return Result.failure(IllegalStateException("Global STOP aktywny — wydawanie grantów zablokowane."))
 }
-require(ttlMs in 1_000L..300_000L) { "TTL grantu musi mieścić się w przedziale 1–300
-s." }
+require(ttlMs in 1_000L..300_000L) { "TTL grantu musi mieścić się w przedziale 1–300 s." }
 val boundedMax = if (singleUse) 1 else maxUsageCount.coerceIn(1, 5)
 val now = clock.nowEpochMs()
 val grant = ConsentGrant(
@@ -83,50 +81,40 @@ canonicalArgumentsHash: Sha256Hex,
 requiresSecondPlatformGate: Boolean
 ): GrantConsumptionResult = mutex.withLock {
 if (globalStopped) {
-return GrantConsumptionResult.Denied(ErrorCode.POLICY_DENIED, "Global STOP
-aktywny.")
+return GrantConsumptionResult.Denied(ErrorCode.POLICY_DENIED, "Global STOP aktywny.")
 }
 val grant = grants[grantId]
-?: return GrantConsumptionResult.Denied(ErrorCode.CONSENT_EXPIRED, "Grant
-nie istnieje lub wygasł po restarcie.")
+?: return GrantConsumptionResult.Denied(ErrorCode.CONSENT_EXPIRED, "Grant nie istnieje lub wygasł po restarcie.")
 val now = clock.nowEpochMs()
 if (grant.revoked) {
-return GrantConsumptionResult.Denied(ErrorCode.CONSENT_EXPIRED, "Grant
-został odwołany.")
+return GrantConsumptionResult.Denied(ErrorCode.CONSENT_EXPIRED, "Grant został odwołany.")
 <PARSED TEXT FOR PAGE: 43 / 164>
 }
 if (grant.stopEpochAtIssue != stopEpoch) {
-return GrantConsumptionResult.Denied(ErrorCode.CONSENT_EXPIRED, "Grant
-unieważniony przez poprzedni STOP.")
+return GrantConsumptionResult.Denied(ErrorCode.CONSENT_EXPIRED, "Grant unieważniony przez poprzedni STOP.")
 }
 if (now < grant.issuedAtEpochMs || now > grant.expiresAtEpochMs) {
 grants[grantId] = grant.copy(revoked = true, revokeReason = "EXPIRED")
-return GrantConsumptionResult.Denied(ErrorCode.CONSENT_EXPIRED, "Grant
-wygasł.")
+return GrantConsumptionResult.Denied(ErrorCode.CONSENT_EXPIRED, "Grant wygasł.")
 }
 if (grant.usedCount >= grant.maxUsageCount) {
-return GrantConsumptionResult.Denied(ErrorCode.SECURITY_VIOLATION, "Próba
-ponownego użycia (replay) grantu.")
+return GrantConsumptionResult.Denied(ErrorCode.SECURITY_VIOLATION, "Próba ponownego użycia (replay) grantu.")
 }
 if (grant.operationId != operationId) {
-return GrantConsumptionResult.Denied(ErrorCode.SECURITY_VIOLATION, "Grant
-powiązany z inną operacją.")
+return GrantConsumptionResult.Denied(ErrorCode.SECURITY_VIOLATION, "Grant powiązany z inną operacją.")
 }
 if (grant.deviceId != deviceId) {
-return GrantConsumptionResult.Denied(ErrorCode.SECURITY_VIOLATION, "Grant
-urządzenia A odrzucony dla urządzenia B.")
+return GrantConsumptionResult.Denied(ErrorCode.SECURITY_VIOLATION, "Grant urządzenia A odrzucony dla urządzenia B.")
 }
 if (grant.capabilityId != capabilityId || grant.capabilityVersion != capabilityVersion) {
-return GrantConsumptionResult.Denied(ErrorCode.SECURITY_VIOLATION, "Grant
-dotyczy innej zdolności lub wersji.")
+return GrantConsumptionResult.Denied(ErrorCode.SECURITY_VIOLATION, "Grant dotyczy innej zdolności lub wersji.")
 }
 if (grant.canonicalArgumentsHash != canonicalArgumentsHash) {
 return GrantConsumptionResult.Denied(ErrorCode.SECURITY_VIOLATION,
 "Zmieniono argumenty po akceptacji zgody.")
 }
 if (requiresSecondPlatformGate && !grant.secondPlatformGateConfirmed) {
-return GrantConsumptionResult.Denied(ErrorCode.PERMISSION_DENIED, "Brak
-potwierdzenia drugiej bramki platformowej L3.")
+return GrantConsumptionResult.Denied(ErrorCode.PERMISSION_DENIED, "Brak potwierdzenia drugiej bramki platformowej L3.")
 }
 val consumed = grant.copy(usedCount = grant.usedCount + 1)
 grants[grantId] = consumed

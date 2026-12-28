@@ -21,8 +21,7 @@ private val secretValuePatterns = listOf(
 Regex("(?i)bearer\\s+[a-z0-9._\\-+/=]{8,}"),
 Regex("eyJ[a-zA-Z0-9_-]{8,}\\.[a-zA-Z0-9_-]{8,}\\.[a-zA-Z0-9_-]{8,}"),
 Regex("(?i)(?:sk|pk|ghp|glpat|xoxb|AIza)[-_a-zA-Z0-9]{12,}"),
-Regex("-----BEGIN [A-Z0-9 ]+PRIVATE KEY-----[\\s\\S]*?-----END [A-Z0-9 ]+PRIVATE
-KEY-----"),
+Regex("-----BEGIN [A-Z0-9 ]+PRIVATE KEY-----[\\s\\S]*?-----END [A-Z0-9 ]+PRIVATE KEY-----"),
 Regex("(?i)(?:otp|pin|code)\\s*[:=]\\s*\\d{4,8}")
 )
 private val candidateBlobPattern = Regex("[A-Za-z0-9+/=_-]{24,}")

@@ -20,8 +20,7 @@ for (step in task.steps) {
 require(step.stepId.isNotBlank()) { "stepId nie może być pusty." }
 require(byId.put(step.stepId, step) == null) { "Zduplikowany stepId: '${step.stepId}'." }
 require(registry.find(step.capabilityId, step.capabilityVersion) != null) {
-"Nieznana zdolność w planie: ${step.capabilityId.value}@$
-{step.capabilityVersion}."
+"Nieznana zdolność w planie: ${step.capabilityId.value}@${step.capabilityVersion}."
 }
 }
 val inDegree = HashMap<String, Int>()
@@ -32,10 +31,8 @@ inDegree[step.stepId] = step.dependsOnStepIds.size
 depth[step.stepId] = 0
 for (dep in step.dependsOnStepIds) {
 <PARSED TEXT FOR PAGE: 54 / 164>
-require(byId.containsKey(dep)) { "Krok '${step.stepId}' zależy od nieistniejącego
-kroku '$dep'." }
-require(dep != step.stepId) { "Krok '${step.stepId}' nie może zależeć od samego
-siebie." }
+require(byId.containsKey(dep)) { "Krok '${step.stepId}' zależy od nieistniejącego kroku '$dep'." }
+require(dep != step.stepId) { "Krok '${step.stepId}' nie może zależeć od samego siebie." }
 adjacency.getOrPut(dep) { mutableListOf() }.add(step.stepId)
 }
 }
@@ -50,8 +47,7 @@ val currentId = queue.removeFirst()
 val currentStep = byId.getValue(currentId)
 val currentDepth = depth[currentId] ?: 0
 observedMaxDepth = maxOf(observedMaxDepth, currentDepth)
-require(observedMaxDepth <= maxDagDepth) { "Głębokość DAG przekracza limit
-$maxDagDepth." }
+require(observedMaxDepth <= maxDagDepth) { "Głębokość DAG przekracza limit $maxDagDepth." }
 ordered.add(currentStep)
 for (nextId in adjacency[currentId].orEmpty()) {
 depth[nextId] = maxOf(depth[nextId] ?: 0, currentDepth + 1)

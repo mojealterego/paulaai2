@@ -45,12 +45,10 @@ fun sha256Hex(text: String): Sha256Hex = sha256Hex(text.encodeToByteArray())
 fun parseAndCanonicalize(rawJson: String): Result<Pair<String, Sha256Hex>> {
 val bytes = rawJson.encodeToByteArray()
 if (bytes.size > MAX_JSON_BYTES) {
-return Result.failure(IllegalArgumentException("Payload JSON przekracza limit
-$MAX_JSON_BYTES B."))
+return Result.failure(IllegalArgumentException("Payload JSON przekracza limit $MAX_JSON_BYTES B."))
 }
 if (rawJson.any { it.code < 0x20 && it != '\n' && it != '\r' && it != '\t' }) {
-return Result.failure(IllegalArgumentException("Payload JSON zawiera
-niedozwolone znaki sterujące."))
+return Result.failure(IllegalArgumentException("Payload JSON zawiera niedozwolone znaki sterujące."))
 }
 return runCatching {
 checkNoDuplicateKeysAndDepth(rawJson, MAX_JSON_DEPTH)
@@ -79,81 +77,15 @@ fun skipWs() {
 while (i < input.length && input[i].isWhitespace()) i++
 }
 fun readString(): String {
-require(i < input.length && input[i] == '"') { "Oczekiwano ciągu JSON." }
-i++
-<PARSED TEXT FOR PAGE: 32 / 164>
-val sb = StringBuilder()
-while (i < input.length) {
-val c = input[i++]
-when (c) {
-'"' -> return sb.toString()
+require(i < input.length && input[i] == '"') { "Oczekiwano ciągu JSON." } i++ <PARSED TEXT FOR PAGE: 32 / 164> val sb = StringBuilder() while (i < input.length) { val c = input[i++] when (c) { '"' -> return sb.toString()
 '\\' -> {
 require(i < input.length) { "Niekompletna sekwencja ucieczki JSON." }
 val esc = input[i++]
 when (esc) {
-'"', '\\', '/' -> sb.append(esc)
-'b' -> sb.append('\b')
-'f' -> sb.append('\u000C')
-'n' -> sb.append('\n')
-'r' -> sb.append('\r')
-'t' -> sb.append('\t')
-'u' -> {
-require(i + 4 <= input.length) { "Niekompletny znak \\uXXXX." }
-val code = input.substring(i, i + 4).toInt(16)
-sb.append(code.toChar())
-i += 4
-}
-else -> throw IllegalArgumentException("Nieznana sekwencja ucieczki: \\
-$esc")
-}
-}
-else -> sb.append(c)
-}
-}
-throw IllegalArgumentException("Niezamknięty ciąg JSON.")
-}
-while (i < input.length) {
-skipWs()
-if (i >= input.length) break
-when (input[i]) {
-'{' -> {
-depth++
-require(depth <= maxDepth) { "Przekroczono maksymalną głębokość JSON
-($maxDepth)." }
-stack.addLast(ContainerState(isObject = true))
-i++
-}
-'}' -> {
-val top = stack.lastOrNull()
-require(top != null && top.isObject) { "Niezbalansowany nawias '}'." }
-stack.removeLast()
-depth--
-i++
-<PARSED TEXT FOR PAGE: 33 / 164>
-}
-'[' -> {
-depth++
-require(depth <= maxDepth) { "Przekroczono maksymalną głębokość JSON
-($maxDepth)." }
-stack.addLast(ContainerState(isObject = false))
-i++
-}
-']' -> {
-val top = stack.lastOrNull()
-require(top != null && !top.isObject) { "Niezbalansowany nawias ']'." }
-stack.removeLast()
-depth--
-i++
-}
-':' -> {
-stack.lastOrNull()?.let { if (it.isObject) it.expectingKey = false }
-i++
-}
-',' -> {
-stack.lastOrNull()?.let { if (it.isObject) it.expectingKey = true }
-i++
-}
-'"' -> {
+'"', '\\', '/' -> sb.append(esc) 'b' -> sb.append('\b') 'f' -> sb.append('\u000C') 'n' -> sb.append('\n') 'r' -> sb.append('\r') 't' -> sb.append('\t') 'u' -> { require(i + 4 <= input.length) { "Niekompletny znak \\uXXXX." } val code = input.substring(i, i + 4).toInt(16) sb.append(code.toChar()) i += 4 } else -> throw IllegalArgumentException("Nieznana sekwencja ucieczki: \\
+$esc") } } else -> sb.append(c) } } throw IllegalArgumentException("Niezamknięty ciąg JSON.") } while (i < input.length) { skipWs() if (i >= input.length) break when (input[i]) { '{' -> { depth++ require(depth <= maxDepth) { "Przekroczono maksymalną głębokość JSON
+($maxDepth)." } stack.addLast(ContainerState(isObject = true)) i++ } '}' -> { val top = stack.lastOrNull() require(top != null && top.isObject) { "Niezbalansowany nawias '}'." } stack.removeLast() depth-- i++ <PARSED TEXT FOR PAGE: 33 / 164> } '[' -> { depth++ require(depth <= maxDepth) { "Przekroczono maksymalną głębokość JSON
+($maxDepth)." } stack.addLast(ContainerState(isObject = false)) i++ } ']' -> { val top = stack.lastOrNull() require(top != null && !top.isObject) { "Niezbalansowany nawias ']'." } stack.removeLast() depth-- i++ } ':' -> { stack.lastOrNull()?.let { if (it.isObject) it.expectingKey = false } i++ } ',' -> { stack.lastOrNull()?.let { if (it.isObject) it.expectingKey = true } i++ } '"' -> {
 val str = readString()
 val top = stack.lastOrNull()
 if (top != null && top.isObject && top.expectingKey) {
@@ -185,15 +117,12 @@ isLenient = false
 override fun validate(schemaJson: String, payloadJson: String):
 SchemaValidationOutcome {
 val canonicalPayload = CanonicalHasher.parseAndCanonicalize(payloadJson)
-.getOrElse { return SchemaValidationOutcome.Invalid(listOf(it.message ?: "Błędny
-JSON payload.")) }
+.getOrElse { return SchemaValidationOutcome.Invalid(listOf(it.message ?: "Błędny JSON payload.")) }
 val schemaElement = runCatching
 { json.parseToJsonElement(schemaJson).jsonObject }
-.getOrElse { return SchemaValidationOutcome.Invalid(listOf("Nieprawidłowy JSON
-Schema.")) }
+.getOrElse { return SchemaValidationOutcome.Invalid(listOf("Nieprawidłowy JSON Schema.")) }
 val payloadElement = runCatching { json.parseToJsonElement(canonicalPayload.first) }
-.getOrElse { return SchemaValidationOutcome.Invalid(listOf("Błąd parsowania
-kanonicznego JSON.")) }
+.getOrElse { return SchemaValidationOutcome.Invalid(listOf("Błąd parsowania kanonicznego JSON.")) }
 val errors = mutableListOf<String>()
 validateNode(schemaElement, payloadElement, path = "$", errors = errors, depth = 0)
 return if (errors.isEmpty()) {
