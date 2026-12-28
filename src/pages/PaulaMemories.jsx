@@ -1,18 +1,20 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Sparkles, Images, Brain, BookOpen, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Sparkles, Images, Brain, BookOpen, ShieldCheck, CalendarDays } from 'lucide-react';
 import PrivacyPanel from '@/components/paula/PrivacyPanel';
 import { Button } from '@/components/ui/button';
 import GalleryGrid from '@/components/paula/GalleryGrid';
 import MoodChart from '@/components/paula/MoodChart';
 import MemoryList from '@/components/paula/MemoryList';
 import PersonalMemories from '@/components/paula/PersonalMemories';
+import MemoryCalendar from '@/components/paula/MemoryCalendar';
 
 const TABS = [
   { id: 'gallery', label: 'Galeria', icon: Images, desc: 'Wspólne zdjęcia z rozmów' },
   { id: 'mood', label: 'Nastrój', icon: Brain, desc: 'Historia nastrojów Pauli' },
   { id: 'memory', label: 'Pamięć', icon: BookOpen, desc: 'Co Paula o Tobie pamięta' },
+  { id: 'calendar', label: 'Kalendarz', icon: CalendarDays, desc: 'Wspomnienia według daty' },
   { id: 'privacy', label: 'Prywatność', icon: ShieldCheck, desc: 'Pełna kontrola nad Twoimi danymi' },
 ];
 
@@ -53,7 +55,7 @@ export default function PaulaMemories() {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border transition-all text-sm font-medium ${
+                className={`flex shrink-0 items-center gap-2 px-4 py-2.5 rounded-xl border transition-all text-sm font-medium ${
                   active
                     ? 'border-primary/60 bg-primary/15 text-foreground'
                     : 'border-white/10 bg-white/5 text-white/60 hover:bg-white/10'
@@ -80,7 +82,7 @@ export default function PaulaMemories() {
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2 }}
           >
-            {activeTab === 'gallery' ? <GalleryGrid /> : activeTab === 'mood' ? <MoodChart /> : activeTab === 'memory' ? <div className="space-y-5"><PersonalMemories /><MemoryList /></div> : <PrivacyPanel />}
+            {activeTab === 'gallery' ? <GalleryGrid /> : activeTab === 'mood' ? <MoodChart /> : activeTab === 'memory' ? <div className="space-y-5"><PersonalMemories /><MemoryList /></div> : activeTab === 'calendar' ? <MemoryCalendar /> : <PrivacyPanel />}
           </motion.div>
         </AnimatePresence>
       </div>
