@@ -28,11 +28,13 @@ import ai.mojealterego.newgpt.mobileagent.domain.model.RiskClass
 import ai.mojealterego.newgpt.mobileagent.domain.model.SideEffectClass
 import ai.mojealterego.newgpt.mobileagent.domain.model.TenantId
 import ai.mojealterego.newgpt.mobileagent.domain.runtime.MobileAgentCapabilityIds
+import ai.mojealterego.newgpt.mobileagent.domain.runtime.MobileAgentBuildFingerprint
 import ai.mojealterego.newgpt.mobileagent.domain.security.CanonicalHasher
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertTrue
 
 class AutomaticPrivilegeRouterContractTest {
     private val command = PrivilegeCommand("/system/bin/getprop", listOf("ro.build.version.release"), 2_000L)
@@ -65,7 +67,16 @@ class AutomaticPrivilegeRouterContractTest {
             PrivilegeTransportOutcome.PermissionDenied("permission denied"))
         val root = FakeTransport(PrivilegeChannel.ROOT, PrivilegeProbeResult.Available,
             PrivilegeTransportOutcome.Succeeded("uid=0"))
-        val result = router(shell, root).invoke(request(MobileAgentCapabilityIds.ROOT_SHIZUKU_EXEC, AccessLevel.L3_SYSTEM_CRITICAL, true))
+        val fallbackResolver = PrivilegeCommandResolver {
+            Result.success(PrivilegeCommand(
+                "/system/bin/ls",
+                listOf("-la", "/data/data"),
+                2_000L,
+                fallbackSafeOnPermissionDenied = true
+            ))
+        }
+        val adapter = AutomaticPrivilegeL2L3Adapter(listOf(root, shell), fallbackResolver)
+        val result = adapter.invoke(request(MobileAgentCapabilityIds.ROOT_SHIZUKU_EXEC, AccessLevel.L3_SYSTEM_CRITICAL, true))
         assertIs<ExecutionResult.Succeeded>(result)
         assertEquals(1, shell.executeCount)
         assertEquals(1, root.executeCount)
@@ -206,6 +217,12 @@ class AutomaticPrivilegeRouterContractTest {
             argumentsJson = """{"commandId":"root.app-data.list"}"""
         )
         assertIs<IllegalArgumentException>(DefaultMobileAgentCommandResolver().resolve(input).exceptionOrNull())
+    }
+
+    @Test
+    fun implementationFingerprintIsPinnedSha256() {
+        assertEquals(64, MobileAgentBuildFingerprint.SHA256.length)
+        assertTrue(MobileAgentBuildFingerprint.SHA256.all { it in "0123456789abcdef" })
     }
 
     private fun router(shell: FakeTransport, root: FakeTransport) =

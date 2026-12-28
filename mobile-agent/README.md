@@ -34,11 +34,10 @@ Po wcześniejszym autoryzowaniu kanału wybór Root odbywa się automatycznie.
 
 ## Włączenie kanałów
 
-AndroidMobileAgentRuntimeFactory tworzy rejestr MA-04/MA-06, stały resolver commandId i
+AndroidMobileAgentRuntimeFactory tworzy rejestr MA-04-SHELL/MA-06, stały resolver commandId i
 DefaultAutomaticPrivilegeAdapters. MA-04-SHELL/MA-06 trafiają do routera Shell -> Shizuku -> Root; ADB_SESSION_COMMAND i pozostałe
 capability nadal korzystają z fail-closed.
-Ten sam zbiór capability należy przekazać do
-StaticCapabilityRegistry.defaultNewGptRegistry(..., executablePrivilegeCapabilities = set).
+Rejestr otrzymuje fingerprint SHA-256 źródeł rejestru capability, routera, resolvera, transportu Android, composition root i mostu OmniCore.
 Jeżeli kanały nie zostały skonfigurowane, MA-04-SHELL/MA-06 pozostają nieaktywne i polityka
 default-deny je odrzuca. Nie deklarujemy dostępności Root na podstawie samej obecności su.
 
