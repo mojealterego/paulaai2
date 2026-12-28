@@ -24,7 +24,6 @@ const DEFAULT_SETTINGS = {
   flirt_level: 'subtle',
   tts_enabled: true,
   elevenlabs_external_processing_consent: false,
-  tts_voice: 'honey',
   paula_avatar_url: '',
   paula_avatar_video_url: '',
   video_background_enabled: true,
@@ -47,6 +46,7 @@ export default function Settings() {
   const [savingVoiceKey, setSavingVoiceKey] = useState(false);
   const [deletingVoiceKey, setDeletingVoiceKey] = useState(false);
   const [hasSavedVoiceKey, setHasSavedVoiceKey] = useState(false);
+  const [savingElevenLabsConsent, setSavingElevenLabsConsent] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [uploadingAvatarVideo, setUploadingAvatarVideo] = useState(false);
   const avatarInputRef = useRef(null);
@@ -64,6 +64,36 @@ export default function Settings() {
   }, []);
 
   const update = (key, value) => setSettings((s) => ({ ...s, [key]: value }));
+
+  const updateElevenLabsConsent = async (value) => {
+    if (savingElevenLabsConsent) return;
+    setSavingElevenLabsConsent(true);
+    try {
+      const currentUser = await base44.auth.me();
+      const currentSettings = currentUser?.paula_settings || {};
+      await base44.auth.updateMe({
+        paula_settings: {
+          ...currentSettings,
+          elevenlabs_external_processing_consent: value,
+        },
+      });
+      setSettings((previous) => ({
+        ...previous,
+        elevenlabs_external_processing_consent: value,
+      }));
+      toast({
+        title: value ? 'Zgoda na ElevenLabs została zapisana.' : 'Zgoda na ElevenLabs została cofnięta.',
+      });
+    } catch {
+      toast({
+        title: 'Nie udało się zapisać zgody',
+        description: 'Ustawienie nie zostało zmienione po stronie serwera.',
+        variant: 'destructive',
+      });
+    } finally {
+      setSavingElevenLabsConsent(false);
+    }
+  };
 
   const checkElevenLabsConnection = async () => {
     setCheckingVoice(true);
@@ -284,7 +314,8 @@ export default function Settings() {
                   <Switch
                     id="elevenlabs_consent"
                     checked={settings.elevenlabs_external_processing_consent}
-                    onCheckedChange={(value) => update('elevenlabs_external_processing_consent', value)}
+                    disabled={savingElevenLabsConsent}
+                    onCheckedChange={updateElevenLabsConsent}
                   />
                 </div>
               </div>
