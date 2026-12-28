@@ -37,3 +37,62 @@ Open [Base44.com](http://Base44.com) and click on Publish.
 Documentation: [https://docs.base44.com/Integrations/Using-GitHub](https://docs.base44.com/Integrations/Using-GitHub)
 
 Support: [https://app.base44.com/support](https://app.base44.com/support)
+
+
+## PaulaAI ↔ P17 model gateway
+
+The PaulaAI text-chat path now supports server-side routing through the existing P17 Adaptive Model Router. The browser invokes the authenticated Base44 function `chatWithP17`; it never receives the P17 gateway token or NVIDIA provider key.
+
+### Routing contract
+
+| PaulaAI route | P17 model | Path |
+| --- | --- | --- |
+| Fast / Auto | `nvidia/nemotron-3.5-lightning-30b-a3b` | `chatWithP17` |
+| Deep analysis | `nvidia/nemotron-3-ultra-550b-a55b` | `chatWithP17` |
+| Current information | Existing Base44 web-search integration | Not routed through P17 |
+| Image understanding | Existing Base44 vision integration | Not routed through P17 |
+| Image/video generation and speech | Existing media integrations | Not routed through P17 |
+
+The task names `fast` and `deep` are public logical aliases. The backend owns the model allowlist; a browser request cannot select an arbitrary provider model ID. P17 is not silently bypassed when its route is unavailable.
+
+### Required server configuration
+
+Configure these as **Base44 backend secrets**, not Vite variables, not `.env.local`, and not source-code constants:
+
+- `P17_BASE_URL`: HTTPS URL ending in `/v1`, for example `https://p17.example.net/v1`.
+- `P17_API_KEY`: the private bearer token configured as `P17_HTTP_API_KEY` on the P17 HTTP facade. This is not the NVIDIA provider key.
+
+Use the Base44 CLI secret manager:
+
+    base44 secrets set P17_BASE_URL=https://YOUR-P17-HOST/v1 P17_API_KEY=YOUR_RANDOM_P17_GATEWAY_TOKEN
+
+Replace the two values with the actual deployment endpoint and a random token of at least 32 characters. Do not commit the token or put it in any variable prefixed with `VITE_`.
+
+The P17 endpoint must be reachable over HTTPS from the Base44 backend runtime. A loopback address such as `127.0.0.1` or `localhost` will not work from a separately hosted Base44 function. Keep the P17 endpoint behind TLS, bearer authentication and network restrictions wherever the hosting topology permits. The NVIDIA `NVIDIA_API_KEY` remains only on the P17 server.
+
+Deploy the server function after configuring secrets:
+
+    base44 functions deploy chatWithP17
+
+### Request and failure boundaries
+
+- Base44 user authentication is required.
+- The function verifies that the supplied conversation belongs to the authenticated user.
+- Tasks and models are allowlisted server-side.
+- Prompt size is limited to 32,000 characters; request body to 256 KiB; upstream response to 4 MiB.
+- The P17 request has a 45-second timeout. Redirects are rejected and provider response bodies are not returned to the browser on failure.
+- The P17 token is read per request from Base44 Secrets and is never logged or returned.
+- There is no automatic paid fallback and no retry of an inference POST.
+- Fast/deep chat requires the P17 secrets and a reachable P17 service. If these are missing, PaulaAI shows a controlled error instead of silently switching providers.
+
+### Local tests
+
+Run the dependency-free contract and routing tests with:
+
+    npm test
+
+The tests use Node's built-in test runner and do not call Base44, P17 or NVIDIA. A successful local test run does not prove that the deployed Base44 function can reach the P17 host.
+
+### Integration status
+
+The repository contains the server bridge and the frontend call path. The Base44 secrets, function deployment, reachable HTTPS P17 endpoint and live authenticated end-to-end call still require deployment-side configuration and verification. NVIDIA trial access remains evaluation-only; do not treat this integration as production-approved without the applicable terms and privacy review.
