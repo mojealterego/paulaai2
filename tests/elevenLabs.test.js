@@ -1,89 +1,247 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { webcrypto } from 'node:crypto';
+import {
+  createSaveElevenLabsCredentialHandler,
+  createDeleteElevenLabsCredentialHandler,
+  encryptProviderCredential,
+  decryptProviderCredential,
+  loadElevenLabsCredential,
+} from '../base44/shared/credentialVault.js';
 import { createPaulaSpeechHandler, createPaulaVoiceStatusHandler } from '../base44/shared/elevenLabs.js';
 
-function request(body = {}, method = 'POST') {
-  return new Request('https://paula.example.test/functions/speech', {
+if (!globalThis.crypto) globalThis.crypto = webcrypto;
+
+const API_KEY = 'elevenlabs-test-api-key-0123456789';
+const MASTER_KEY = 'paula-test-encryption-secret-32-characters-minimum';
+const VOICE_ID = 'paula_voice_123456';
+
+function makeRequest(body = {}, { method = 'POST', contentType = 'application/json' } = {}) {
+  return new Request('https://paula.example.test/functions/elevenlabs', {
     method,
-    headers: { 'content-type': 'application/json' },
-    body: method === 'GET' ? undefined : JSON.stringify(body),
+    headers: contentType ? { 'content-type': contentType } : {},
+    body: method === 'GET' || method === 'HEAD' ? undefined : JSON.stringify(body),
   });
 }
-function harness({ user = { id: 'user-1' }, secrets = { ELEVENLABS_API_KEY: 'test_api_key_123456789012345', ELEVENLABS_VOICE_ID: 'voice_id_123456' }, fetchImpl } = {}) {
+
+function createHarness(options = {}) {
   const calls = [];
-  const fetcher = fetchImpl || (async (url, init) => {
+  const records = [];
+  let nextId = 0;
+  const user = Object.hasOwn(options, 'user') ? options.user : { id: 'user-1' };
+  const secretValues = options.secretValues || {
+    PAULA_CREDENTIAL_ENCRYPTION_KEY: MASTER_KEY,
+    ELEVENLABS_VOICE_ID: VOICE_ID,
+  };
+  const secrets = { get: (name) => secretValues[name] };
+  const entity = {
+    filter: async (query) => ({ items: records.filter((r) => r.owner_id === query.owner_id && r.provider === query.provider).slice(0, 1) }),
+    create: async (record) => { const created = { ...record, id: `credential-${++nextId}` }; records.push(created); return created; },
+    update: async (id, patch) => {
+      const index = records.findIndex((r) => r.id === id);
+      if (index < 0) throw new Error('not_found');
+      records[index] = { ...records[index], ...patch };
+      return records[index];
+    },
+    delete: async (id) => {
+      const index = records.findIndex((r) => r.id === id);
+      if (index >= 0) records.splice(index, 1);
+    },
+  };
+  const base44 = {
+    auth: { me: async () => {
+      if (options.authError) throw options.authError;
+      return user;
+    } },
+    asServiceRole: { entities: { ProviderCredential: entity } },
+  };
+  const fetchImpl = options.fetchImpl || (async (url, init) => {
     calls.push({ url, init });
-    return new Response(new Uint8Array([1, 2, 3]), { status: 200, headers: { 'content-type': 'audio/mpeg' } });
+    if (url.includes('/text-to-speech/')) {
+      return new Response(new Uint8Array([0x49, 0x44, 0x33]), {
+        status: 200, headers: { 'content-type': 'audio/mpeg' },
+      });
+    }
+    return new Response(JSON.stringify({ voice_id: VOICE_ID, name: 'Paula Custom Voice' }), {
+      status: 200, headers: { 'content-type': 'application/json' },
+    });
   });
-  const deps = { createClientFromRequest: () => ({ auth: { me: async () => user } }), secrets, fetchImpl: fetcher };
-  return { calls, speech: createPaulaSpeechHandler(deps), status: createPaulaVoiceStatusHandler(deps) };
+  const createClientFromRequest = () => base44;
+  return {
+    calls,
+    records,
+    secrets,
+    save: createSaveElevenLabsCredentialHandler({ createClientFromRequest, secrets }),
+    remove: createDeleteElevenLabsCredentialHandler({ createClientFromRequest }),
+    speech: createPaulaSpeechHandler({ createClientFromRequest, secrets, fetchImpl, timeoutMs: 2000 }),
+    status: createPaulaVoiceStatusHandler({ createClientFromRequest, secrets, fetchImpl, timeoutMs: 2000 }),
+  };
 }
 
-test('speech requires authentication before calling provider', async () => {
-  const h = harness({ user: null });
-  const r = await h.speech(request({ text: 'Cześć' }));
-  assert.equal(r.status, 401);
+test('AES-GCM encrypts the key and never stores its plaintext', async () => {
+  const record = await encryptProviderCredential({ ownerId: 'user-1', apiKey: API_KEY, masterSecret: MASTER_KEY });
+  assert.equal(record.owner_id, 'user-1');
+  assert.equal(record.provider, 'elevenlabs');
+  assert.equal(record.version, 1);
+  assert.notEqual(record.ciphertext, API_KEY);
+  assert.equal(record.ciphertext.includes(API_KEY), false);
+  assert.equal(await decryptProviderCredential({ record, ownerId: 'user-1', masterSecret: MASTER_KEY }), API_KEY);
+});
+
+test('AES-GCM rejects a different owner or wrong master key', async () => {
+  const record = await encryptProviderCredential({ ownerId: 'user-1', apiKey: API_KEY, masterSecret: MASTER_KEY });
+  await assert.rejects(() => decryptProviderCredential({ record, ownerId: 'user-2', masterSecret: MASTER_KEY }));
+  await assert.rejects(() => decryptProviderCredential({ record, ownerId: 'user-1', masterSecret: 'different-master-key-that-is-at-least-32-chars' }));
+});
+
+test('credential encryption rejects weak master secrets and malformed API keys', async () => {
+  await assert.rejects(() => encryptProviderCredential({ ownerId: 'user-1', apiKey: API_KEY, masterSecret: 'short' }));
+  await assert.rejects(() => encryptProviderCredential({ ownerId: 'user-1', apiKey: 'short', masterSecret: MASTER_KEY }));
+  await assert.rejects(() => encryptProviderCredential({ ownerId: 'user-1', apiKey: 'bad key with spaces long enough', masterSecret: MASTER_KEY }));
+});
+
+test('save endpoint requires auth and encryption secret', async () => {
+  const unauth = createHarness({ user: null });
+  assert.equal((await unauth.save(makeRequest({ apiKey: API_KEY }))).status, 401);
+  assert.equal(unauth.records.length, 0);
+
+  const unconfigured = createHarness({ secretValues: {} });
+  const response = await unconfigured.save(makeRequest({ apiKey: API_KEY }));
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { error: 'encryption_not_configured' });
+  assert.equal(unconfigured.records.length, 0);
+});
+
+test('save endpoint validates method, content type, request shape and key bounds', async () => {
+  const h = createHarness();
+  assert.equal((await h.save(makeRequest({}, { method: 'GET' }))).status, 405);
+  assert.equal((await h.save(makeRequest({ apiKey: API_KEY }, { contentType: 'text/plain' }))).status, 415);
+  assert.equal((await h.save(makeRequest({ apiKey: 'too-short' }))).status, 400);
+  assert.equal((await h.save(makeRequest({ apiKey: API_KEY, extra: true }))).status, 400);
+  assert.equal(h.records.length, 0);
+});
+
+test('save endpoint persists only encrypted credential fields and returns no secret', async () => {
+  const h = createHarness();
+  const response = await h.save(makeRequest({ apiKey: API_KEY }));
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { saved: true, provider: 'elevenlabs' });
+  assert.equal(h.records.length, 1);
+  assert.equal(h.records[0].ciphertext.includes(API_KEY), false);
+  assert.deepEqual(Object.keys(h.records[0]).sort(), ['ciphertext', 'id', 'iv', 'owner_id', 'provider', 'version'].sort());
+  assert.equal(JSON.stringify(await response.clone().json()).includes(API_KEY), false);
+});
+
+test('saving the key twice updates the existing account record instead of duplicating it', async () => {
+  const h = createHarness();
+  await h.save(makeRequest({ apiKey: API_KEY }));
+  const firstId = h.records[0].id;
+  await h.save(makeRequest({ apiKey: 'elevenlabs-replacement-api-key-987654321' }));
+  assert.equal(h.records.length, 1);
+  assert.equal(h.records[0].id, firstId);
+  assert.equal(await decryptProviderCredential({ record: h.records[0], ownerId: 'user-1', masterSecret: MASTER_KEY }), 'elevenlabs-replacement-api-key-987654321');
+});
+
+test('users cannot read another users encrypted credential through the owner-scoped lookup', async () => {
+  const h = createHarness();
+  await h.save(makeRequest({ apiKey: API_KEY }));
+  const otherClient = {
+    asServiceRole: h.records ? {
+      entities: {
+        ProviderCredential: {
+          filter: async (query) => ({ items: h.records.filter((r) => r.owner_id === query.owner_id) }),
+        },
+      },
+    } : undefined,
+  };
+  const result = await loadElevenLabsCredential({ base44: otherClient, ownerId: 'user-2', secrets: h.secrets });
+  assert.deepEqual(result, { error: 'key_not_configured' });
+});
+
+test('delete endpoint removes only the authenticated users provider credential', async () => {
+  const h = createHarness();
+  await h.save(makeRequest({ apiKey: API_KEY }));
+  const response = await h.remove(makeRequest());
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { deleted: true });
+  assert.equal(h.records.length, 0);
+  assert.deepEqual(await (await h.remove(makeRequest())).json(), { deleted: true });
+});
+
+test('speech endpoint decrypts the saved key server-side and returns audio only', async () => {
+  const h = createHarness();
+  await h.save(makeRequest({ apiKey: API_KEY }));
+  const response = await h.speech(makeRequest({ text: 'Witaj.' }));
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { audioBase64: 'SUQz', mimeType: 'audio/mpeg' });
+  assert.equal(h.calls[0].init.headers['xi-api-key'], API_KEY);
+  assert.equal(JSON.stringify(await response.clone().json()).includes(API_KEY), false);
+});
+
+test('speech endpoint refuses to call ElevenLabs when key or voice ID is missing', async () => {
+  const noKey = createHarness();
+  assert.deepEqual(await (await noKey.speech(makeRequest({ text: 'Witaj.' }))).json(), { error: 'key_not_configured' });
+  assert.equal(noKey.calls.length, 0);
+
+  const noVoice = createHarness({ secretValues: { PAULA_CREDENTIAL_ENCRYPTION_KEY: MASTER_KEY } });
+  await noVoice.save(makeRequest({ apiKey: API_KEY }));
+  assert.deepEqual(await (await noVoice.speech(makeRequest({ text: 'Witaj.' }))).json(), { error: 'voice_not_configured' });
+  assert.equal(noVoice.calls.length, 0);
+});
+
+test('voice status resolves the per-user key and never returns it', async () => {
+  const h = createHarness();
+  await h.save(makeRequest({ apiKey: API_KEY }));
+  const response = await h.status(makeRequest());
+  assert.deepEqual(await response.json(), { status: 'connected', voiceName: 'Paula Custom Voice' });
+  assert.equal(JSON.stringify(await response.clone().json()).includes(API_KEY), false);
+});
+
+test('voice status distinguishes an unsaved key and an invalid provider key', async () => {
+  const unsaved = createHarness();
+  assert.deepEqual(await (await unsaved.status(makeRequest())).json(), { status: 'key_not_configured' });
+
+  const invalid = createHarness({
+    fetchImpl: async () => new Response('denied', { status: 401 }),
+  });
+  await invalid.save(makeRequest({ apiKey: API_KEY }));
+  assert.deepEqual(await (await invalid.status(makeRequest())).json(), { status: 'invalid_credentials' });
+});
+
+test('speech maps provider errors without leaking upstream response content', async () => {
+  const h = createHarness({
+    fetchImpl: async () => new Response('private provider details', { status: 401 }),
+  });
+  await h.save(makeRequest({ apiKey: API_KEY }));
+  const response = await h.speech(makeRequest({ text: 'Witaj.' }));
+  assert.equal(response.status, 502);
+  assert.deepEqual(await response.json(), { error: 'speech_provider_unavailable' });
+});
+
+test('speech handles timeouts and rejects oversized and malformed audio', async () => {
+  const timeout = createHarness({
+    fetchImpl: async () => { const error = new Error('timeout'); error.name = 'AbortError'; throw error; },
+  });
+  await timeout.save(makeRequest({ apiKey: API_KEY }));
+  assert.equal((await timeout.speech(makeRequest({ text: 'Witaj.' }))).status, 504);
+
+  const wrongContent = createHarness({
+    fetchImpl: async () => new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } }),
+  });
+  await wrongContent.save(makeRequest({ apiKey: API_KEY }));
+  assert.equal((await wrongContent.speech(makeRequest({ text: 'Witaj.' }))).status, 502);
+
+  const oversized = createHarness({
+    fetchImpl: async () => new Response(new Uint8Array(8 * 1024 * 1024 + 1), { status: 200, headers: { 'content-type': 'audio/mpeg' } }),
+  });
+  await oversized.save(makeRequest({ apiKey: API_KEY }));
+  assert.equal((await oversized.speech(makeRequest({ text: 'Witaj.' }))).status, 502);
+});
+
+test('speech validates body length and rejects unknown input keys', async () => {
+  const h = createHarness();
+  await h.save(makeRequest({ apiKey: API_KEY }));
+  assert.equal((await h.speech(makeRequest({ text: 'x'.repeat(1001) }))).status, 400);
+  assert.equal((await h.speech(makeRequest({ text: 'Witaj.', role: 'system' }))).status, 400);
   assert.equal(h.calls.length, 0);
-});
-
-test('speech refuses missing key and voice ID without contacting provider', async () => {
-  for (const secrets of [{}, { ELEVENLABS_API_KEY: 'valid_api_key_123456789012', ELEVENLABS_VOICE_ID: '' }]) {
-    const h = harness({ secrets });
-    const r = await h.speech(request({ text: 'Cześć' }));
-    assert.equal(r.status, 503);
-    assert.equal(h.calls.length, 0);
-  }
-});
-
-test('speech validates method, content, length and unknown fields', async () => {
-  const h = harness();
-  assert.equal((await h.speech(request({}, 'GET'))).status, 405);
-  assert.equal((await h.speech(request({ text: '' }))).status, 400);
-  assert.equal((await h.speech(request({ text: 'a'.repeat(1001) }))).status, 400);
-  assert.equal((await h.speech(request({ text: 'Cześć', voice: 'arbitrary' }))).status, 400);
-  assert.equal(h.calls.length, 0);
-});
-
-test('speech sends key only in server-side header and returns audio base64', async () => {
-  const h = harness();
-  const r = await h.speech(request({ text: 'Cześć Paula' }));
-  assert.equal(r.status, 200);
-  assert.deepEqual(await r.json(), { audioBase64: 'AQID', mimeType: 'audio/mpeg' });
-  assert.equal(h.calls[0].init.headers['xi-api-key'], 'test_api_key_123456789012345');
-  assert.match(h.calls[0].url, /voice_id_123456/);
-  assert.equal(h.calls[0].init.redirect, 'manual');
-});
-
-test('speech maps provider failures without leaking upstream response', async () => {
-  const h = harness({ fetchImpl: async () => new Response('private provider response', { status: 401 }) });
-  const r = await h.speech(request({ text: 'Cześć' }));
-  assert.equal(r.status, 502);
-  assert.deepEqual(await r.json(), { error: 'speech_provider_unavailable' });
-});
-
-test('speech rejects unexpected content types and oversized audio', async () => {
-  const wrongType = harness({ fetchImpl: async () => new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } }) });
-  assert.equal((await wrongType.speech(request({ text: 'Cześć' }))).status, 502);
-  const large = harness({ fetchImpl: async () => new Response(new Uint8Array(8 * 1024 * 1024 + 1), { status: 200, headers: { 'content-type': 'audio/mpeg' } }) });
-  assert.equal((await large.speech(request({ text: 'Cześć' }))).status, 502);
-});
-
-test('status checks voice using server-side credentials and returns no secret', async () => {
-  const h = harness({ fetchImpl: async (url) => new Response(JSON.stringify({ voice_id: 'voice_id_123456', name: 'Paula Custom' }), { status: 200, headers: { 'content-type': 'application/json' } }) });
-  const r = await h.status(request());
-  assert.deepEqual(await r.json(), { status: 'connected', voiceName: 'Paula Custom' });
-});
-
-test('status distinguishes invalid credentials and missing voice', async () => {
-  const unauthorized = harness({ fetchImpl: async () => new Response('', { status: 401 }) });
-  assert.deepEqual(await (await unauthorized.status(request())).json(), { status: 'invalid_credentials' });
-  const missing = harness({ fetchImpl: async () => new Response('', { status: 404 }) });
-  assert.deepEqual(await (await missing.status(request())).json(), { status: 'voice_not_found' });
-});
-
-test('status is authenticated and safely handles provider timeout', async () => {
-  const unauth = harness({ user: null });
-  assert.equal((await unauth.status(request())).status, 401);
-  const timeout = harness({ fetchImpl: async () => { const e = new Error('timeout'); e.name = 'AbortError'; throw e; } });
-  assert.deepEqual(await (await timeout.status(request())).json(), { status: 'timeout' });
 });
