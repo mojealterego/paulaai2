@@ -196,7 +196,7 @@ function buildPaulaAgentPayload(voiceId) {
   };
 }
 
-async function createAgent({ credential, fetchImpl }) {
+async function createAgent({ credential, fetchImpl, timeoutMs = REQUEST_TIMEOUT_MS }) {
   const result = await requestJson(
     fetchImpl,
     'https://api.elevenlabs.io/v1/convai/agents/create',
@@ -209,6 +209,7 @@ async function createAgent({ credential, fetchImpl }) {
       },
       body: JSON.stringify(buildPaulaAgentPayload(credential.voiceId)),
     },
+    timeoutMs,
   );
   if (result.error) return result;
   const agentId = result.body.agent_id;
@@ -218,8 +219,8 @@ async function createAgent({ credential, fetchImpl }) {
   return { agentId };
 }
 
-async function provisionAgentForUser({ base44, userId, credential, fetchImpl }) {
-  const created = await createAgent({ credential, fetchImpl });
+async function provisionAgentForUser({ base44, userId, credential, fetchImpl, timeoutMs }) {
+  const created = await createAgent({ credential, fetchImpl, timeoutMs });
   if (created.error) return created;
 
   const entity = base44.asServiceRole.entities.ProviderCredential;
@@ -253,12 +254,12 @@ async function provisionAgentForUser({ base44, userId, credential, fetchImpl }) 
   }
 }
 
-async function ensureAgent({ base44, userId, credential, fetchImpl }) {
+async function ensureAgent({ base44, userId, credential, fetchImpl, timeoutMs }) {
   if (credential.agentId) return { agentId: credential.agentId };
   const existing = agentProvisioning.get(userId);
   if (existing) return existing;
 
-  const pending = provisionAgentForUser({ base44, userId, credential, fetchImpl });
+  const pending = provisionAgentForUser({ base44, userId, credential, fetchImpl, timeoutMs });
   agentProvisioning.set(userId, pending);
   try {
     return await pending;
@@ -291,9 +292,13 @@ export function createPaulaRealtimeSessionHandler({
   createClientFromRequest,
   secrets,
   fetchImpl = globalThis.fetch,
+  timeoutMs = REQUEST_TIMEOUT_MS,
 }) {
   if (typeof createClientFromRequest !== 'function') throw new TypeError('createClientFromRequest is required.');
   if (typeof fetchImpl !== 'function') throw new TypeError('fetchImpl is required.');
+  if (!Number.isInteger(timeoutMs) || timeoutMs < 1000 || timeoutMs > 60_000) {
+    throw new RangeError('timeoutMs must be between 1000 and 60000.');
+  }
 
   return async function handlePaulaRealtimeSession(request) {
     if (request.method !== 'POST') return json(405, { error: 'method_not_allowed' });
@@ -344,7 +349,7 @@ export function createPaulaRealtimeSessionHandler({
 
     let agentId = credential.agentId;
     if (!agentId) {
-      const agent = await ensureAgent({ base44: auth.base44, userId: auth.user.id, credential, fetchImpl });
+      const agent = await ensureAgent({ base44: auth.base44, userId: auth.user.id, credential, fetchImpl, timeoutMs });
       if (agent.error) return json(agent.error.status, { error: agent.error.error });
       agentId = agent.agentId;
     }
@@ -359,6 +364,7 @@ export function createPaulaRealtimeSessionHandler({
           accept: 'application/json',
         },
       },
+      timeoutMs,
     );
     if (token.error) return json(token.error.status, { error: token.error.error });
 
