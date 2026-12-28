@@ -31,10 +31,10 @@ const contents = new Map();
 for (const path of paths) contents.set(path, await source(path));
 
 for (const [path, content] of contents) {
-  if (/<PARSED(?: TEXT FOR)? PAGE:\\s*\\d+\\s*\\/\\s*164>/i.test(content)) {
+  if (/<PARSED(?: TEXT FOR)? PAGE:\s*\d+\s*\/\s*164>/i.test(content)) {
     fail("PDF page marker remains in " + path);
   }
-  if (/\\[span_\\d+\\]\\((?:start|end)_span\\)/.test(content)) {
+  if (/\[span_\d+\]\((?:start|end)_span\)/.test(content)) {
     fail("PDF span marker remains in " + path);
   }
   if (/UNPINNED_LOCAL|UNPINNED_PLACEHOLDER|TODO|FIXME/.test(content)) {
@@ -53,19 +53,23 @@ for (const module of [
   "mobileagent-testing",
   "app"
 ]) {
-  if (!settings.includes('include(\":' + module + '\")')) {
+  if (!settings.includes('include(":' + module + '")')) {
     fail("Gradle settings do not include module " + module);
   }
 }
 
-const factory = contents.get(paths[4]);
+const factory = contents.get(
+  "mobileagent-platform-android/src/main/kotlin/ai/mojealterego/newgpt/mobileagent/platform/AndroidMobileAgentRuntimeFactory.kt"
+);
 if (!factory.includes("MobileAgentCapabilityIds.LOCAL_SHELL_COMMAND") ||
     !factory.includes("MobileAgentCapabilityIds.ROOT_SHIZUKU_EXEC") ||
     factory.includes("MobileAgentCapabilityIds.ADB_SESSION_COMMAND")) {
   fail("Runtime host must enable Local Shell and Root only; ADB pairing remains disabled.");
 }
 
-const router = contents.get(paths[1]);
+const router = contents.get(
+  "mobileagent-application/src/main/kotlin/ai/mojealterego/newgpt/mobileagent/application/privilege/AutomaticPrivilegeRouter.kt"
+);
 if (!router.includes("PrivilegeChannel.SHELL -> 0") ||
     !router.includes("PrivilegeChannel.SHIZUKU -> 1") ||
     !router.includes("PrivilegeChannel.ROOT -> 2") ||
@@ -73,8 +77,8 @@ if (!router.includes("PrivilegeChannel.SHELL -> 0") ||
   fail("Privilege router channel order or permission fallback contract is missing.");
 }
 
-const udl = contents.get(paths[7]);
-const rust = contents.get(paths[6]);
+const udl = contents.get("native/omnicore-bridge/src/omnicore_bridge.udl");
+const rust = contents.get("native/omnicore-bridge/src/lib.rs");
 const udlHash = createHash("sha256").update(udl.trimEnd() + "\n", "utf8").digest("hex");
 const contractConstant = rust.match(/const CONTRACT_SHA256: &str = "([0-9a-f]{64})";/);
 if (!contractConstant || contractConstant[1] !== udlHash) {
@@ -90,7 +94,7 @@ const actualFingerprint = createHash("sha256").update(canonicalFingerprint, "utf
 const fingerprintSource = await source(
   "mobileagent-domain/src/main/kotlin/ai/mojealterego/newgpt/mobileagent/domain/runtime/MobileAgentBuildFingerprint.kt"
 );
-const expectedFingerprint = fingerprintSource.match(/SHA256:\\s*String\\s*=\\s*"([0-9a-f]{64})"/);
+const expectedFingerprint = fingerprintSource.match(/SHA256:\s*String\s*=\s*"([0-9a-f]{64})"/);
 if (!expectedFingerprint || expectedFingerprint[1] !== actualFingerprint) {
   fail("MobileAgentBuildFingerprint does not match the canonical privileged source set.");
 }

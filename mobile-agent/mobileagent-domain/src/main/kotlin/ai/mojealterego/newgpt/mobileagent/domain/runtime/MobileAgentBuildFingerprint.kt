@@ -6,5 +6,5 @@ package ai.mojealterego.newgpt.mobileagent.domain.runtime
  * Recompute whenever any file in the documented fingerprint set changes.
  */
 object MobileAgentBuildFingerprint {
-    const val SHA256: String = "b12614d5e1f2abfb30e6328999ef958414a6225fed572048dd93f5e48b446d6e"
+    const val SHA256: String = "854e2aabf47d04035d34181ad9ca63c290d6ac5a2aed874995e59e06dfb4e043"
 }
