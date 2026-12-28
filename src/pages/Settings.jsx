@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { base44 } from '@/api/base44Client';
@@ -24,6 +24,8 @@ const DEFAULT_SETTINGS = {
   flirt_level: 'subtle',
   tts_enabled: true,
   tts_voice: 'honey',
+  paula_avatar_url: '',
+  paula_avatar_video_url: '',
   video_background_enabled: true,
   mood_notifications_enabled: false,
   video_background_url: 'https://media.base44.com/videos/public/6974f81aacc31c60e817a245/7ebb3cb64_Woman_speaking_with_tattoo_202607040512.mp4',
@@ -44,6 +46,10 @@ export default function Settings() {
   const [savingVoiceKey, setSavingVoiceKey] = useState(false);
   const [deletingVoiceKey, setDeletingVoiceKey] = useState(false);
   const [hasSavedVoiceKey, setHasSavedVoiceKey] = useState(false);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [uploadingAvatarVideo, setUploadingAvatarVideo] = useState(false);
+  const avatarInputRef = useRef(null);
+  const avatarVideoInputRef = useRef(null);
 
   useEffect(() => {
     base44.auth.me()
@@ -113,6 +119,64 @@ export default function Settings() {
       toast({ title: 'Nie udało się usunąć klucza', variant: 'destructive' });
     } finally {
       setDeletingVoiceKey(false);
+    }
+  };
+
+  const uploadPaulaMedia = async (file, kind) => {
+    const isAvatar = kind === 'avatar';
+    const acceptedTypes = isAvatar
+      ? ['image/jpeg', 'image/png', 'image/webp']
+      : ['video/mp4'];
+    const maxBytes = isAvatar ? 8 * 1024 * 1024 : 25 * 1024 * 1024;
+    const field = isAvatar ? 'paula_avatar_url' : 'paula_avatar_video_url';
+
+    if (!acceptedTypes.includes(file.type) || file.size <= 0 || file.size > maxBytes) {
+      toast({
+        title: 'Nieprawidłowy plik',
+        description: isAvatar
+          ? 'Wybierz JPG, PNG lub WebP do 8 MB.'
+          : 'Wybierz plik MP4 do 25 MB.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    if (isAvatar) setUploadingAvatar(true);
+    else setUploadingAvatarVideo(true);
+
+    try {
+      const upload = await base44.integrations.Core.UploadFile({ file });
+      if (typeof upload?.file_url !== 'string') throw new Error('upload_failed');
+      const parsedUrl = new URL(upload.file_url);
+      if (parsedUrl.protocol !== 'https:') throw new Error('invalid_upload_url');
+
+      const nextSettings = { ...settings, [field]: parsedUrl.toString() };
+      await base44.auth.updateMe({ paula_settings: nextSettings });
+      setSettings(nextSettings);
+      toast({
+        title: isAvatar ? 'Portret Pauli zapisany.' : 'Wideo awatara Pauli zapisane.',
+      });
+    } catch {
+      toast({
+        title: 'Nie udało się przesłać materiału',
+        description: 'Sprawdź połączenie i spróbuj ponownie.',
+        variant: 'destructive',
+      });
+    } finally {
+      if (isAvatar) setUploadingAvatar(false);
+      else setUploadingAvatarVideo(false);
+    }
+  };
+
+  const detachPaulaMedia = async (kind) => {
+    const field = kind === 'avatar' ? 'paula_avatar_url' : 'paula_avatar_video_url';
+    const nextSettings = { ...settings, [field]: '' };
+    try {
+      await base44.auth.updateMe({ paula_settings: nextSettings });
+      setSettings(nextSettings);
+      toast({ title: kind === 'avatar' ? 'Portret został odłączony.' : 'Klip został odłączony.' });
+    } catch {
+      toast({ title: 'Nie udało się zmienić awatara.', variant: 'destructive' });
     }
   };
 
@@ -274,6 +338,92 @@ export default function Settings() {
                    voiceStatus === 'not_checked' ? <span className="text-white/40">Po zapisaniu klucza sprawdź połączenie z ElevenLabs.</span> :
                    <span className="text-amber-400">Integracja niedostępna. Sprawdź konfigurację.</span>}
                 </div>
+              </div>
+            </Section>
+
+            <Section title="Awatar Pauli" desc="Portret i klip używane podczas rozmów głosowych">
+              <div className="space-y-4">
+                <div className="flex items-center gap-4">
+                  <div className="h-20 w-20 overflow-hidden rounded-full border border-primary/30 bg-black/30">
+                    {settings.paula_avatar_video_url ? (
+                      <video
+                        key={settings.paula_avatar_video_url}
+                        src={settings.paula_avatar_video_url}
+                        poster={settings.paula_avatar_url || undefined}
+                        muted
+                        autoPlay
+                        loop
+                        playsInline
+                        className="h-full w-full object-cover"
+                      />
+                    ) : settings.paula_avatar_url ? (
+                      <img src={settings.paula_avatar_url} alt="Portret Pauli" className="h-full w-full object-cover" />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center text-primary">
+                        <AudioLines className="h-7 w-7" />
+                      </div>
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-medium text-foreground">Tożsamość wizualna Pauli</p>
+                    <p className="text-xs text-muted-foreground">Portret służy jako zdjęcie awatara i poster wideo.</p>
+                  </div>
+                </div>
+
+                <input
+                  ref={avatarInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="hidden"
+                  onChange={async (event) => {
+                    const file = event.target.files?.[0];
+                    event.target.value = '';
+                    if (file) await uploadPaulaMedia(file, 'avatar');
+                  }}
+                />
+                <input
+                  ref={avatarVideoInputRef}
+                  type="file"
+                  accept="video/mp4"
+                  className="hidden"
+                  onChange={async (event) => {
+                    const file = event.target.files?.[0];
+                    event.target.value = '';
+                    if (file) await uploadPaulaMedia(file, 'video');
+                  }}
+                />
+
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={uploadingAvatar}
+                    onClick={() => avatarInputRef.current?.click()}
+                  >
+                    {uploadingAvatar ? 'Przesyłanie portretu…' : 'Wgraj portret'}
+                  </Button>
+                  {settings.paula_avatar_url && (
+                    <Button type="button" variant="ghost" onClick={() => detachPaulaMedia('avatar')}>
+                      Odłącz portret
+                    </Button>
+                  )}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={uploadingAvatarVideo}
+                    onClick={() => avatarVideoInputRef.current?.click()}
+                  >
+                    {uploadingAvatarVideo ? 'Przesyłanie wideo…' : 'Wgraj klip MP4'}
+                  </Button>
+                  {settings.paula_avatar_video_url && (
+                    <Button type="button" variant="ghost" onClick={() => detachPaulaMedia('video')}>
+                      Odłącz klip
+                    </Button>
+                  )}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Obsługiwane pliki: portret JPG, PNG lub WebP do 8 MB; klip MP4 do 25 MB. Przesłane materiały są zapisywane w magazynie plików Base44, a adresy przypisywane do Twojego profilu.
+                </p>
               </div>
             </Section>
 
