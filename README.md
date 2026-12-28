@@ -79,7 +79,7 @@ Deploy the server function after configuring secrets:
 - Base44 user authentication is required.
 - The function verifies that the supplied conversation belongs to the authenticated user.
 - Tasks and models are allowlisted server-side.
-- Prompt size is limited to 32,000 characters; request body to 256 KiB; upstream response to 4 MiB.
+- System prompt is limited to 32,000 characters, each chat message to 16,000 characters, and the complete request context to 64,000 characters; history is limited to 10 previous turns plus the current user message. The request body is capped at 256 KiB and the upstream response at 4 MiB.
 - The P17 request has a 45-second timeout. Redirects are rejected and provider response bodies are not returned to the browser on failure.
 - The P17 token is read per request from Base44 Secrets and is never logged or returned.
 - There is no automatic paid fallback and no retry of an inference POST.
