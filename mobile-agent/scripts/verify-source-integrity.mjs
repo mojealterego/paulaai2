@@ -42,6 +42,36 @@ for (const [path, content] of contents) {
   }
 }
 
+const catalog = await source("gradle/libs.versions.toml");
+for (const requiredVersion of [
+  'agp = "9.6.0"',
+  'kotlin = "2.5.0"',
+  'ksp = "2.3.16"',
+  'serialization = "1.13.0"',
+  'room3 = "3.0.3"',
+  'composeBom = "2026.08.00"'
+]) {
+  if (!catalog.includes(requiredVersion)) {
+    fail("Version catalog is missing required compatible pin: " + requiredVersion);
+  }
+}
+
+const databaseSource = await source(
+  "mobileagent-data/src/main/kotlin/ai/mojealterego/newgpt/mobileagent/data/db/MobileAgentDaosAndDatabase.kt"
+);
+if (!databaseSource.includes("Migration(1, 2) { connection ->") ||
+    databaseSource.includes("object : Migration(")) {
+  fail("Room 3 migration must use its suspending SQLiteConnection lambda API.");
+}
+const databaseFactory = await source(
+  "mobileagent-data/src/main/kotlin/ai/mojealterego/newgpt/mobileagent/data/db/MobileAgentDatabaseFactory.kt"
+);
+if (!databaseFactory.includes("BundledSQLiteDriver()") ||
+    !databaseFactory.includes(".setDriver(driver)") ||
+    !databaseFactory.includes(".setQueryCoroutineContext(Dispatchers.IO)")) {
+  fail("Room 3 database factory is missing the bundled SQLite driver configuration.");
+}
+
 const settings = await source("settings.gradle.kts");
 for (const module of [
   "mobileagent-domain",

@@ -1,19 +1,19 @@
 [versions]
-agp = "9.5.3"
+agp = "9.6.0"
 activity = "1.13.1"
 kotlin = "2.5.0"
 ksp = "2.3.16"
 coroutines = "1.11.0"
-serialization = "1.11.0"
+serialization = "1.13.0"
 composeBom = "2026.08.00"
 lifecycle = "2.11.1"
 room3 = "3.0.3"
 sqliteBundled = "2.7.1"
 tinkAndroid = "1.24.0"
 networkntJsonSchema = "3.0.9"
-# Uwaga zgodności (grudzień 2026):
-# Compose BOM 2026.12.00 requires compileSdk 37.1; AGP 9.5 supports up to API 37.
-# Use BOM 2026.08.00 with compileSdk 37.
+# Compatibility: AGP 9.6.0 requires Gradle >= 9.9.3 and supports compileSdk 37.
+# The checked-in Gradle Wrapper is 9.9.4; compileSdk 37 maps to Build Tools 37.0.0.
+# Compose BOM 2026.08.00 is pinned because the newer BOM requires API 37.1.
 compileSdk = "37"
 minSdk = "26"
 targetSdk = "36"
