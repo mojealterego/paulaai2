@@ -167,7 +167,7 @@ Agent realtime działa na konfiguracji LLM ElevenLabs ustawionej w `buildPaulaAg
 
 ### Usuwanie danych
 
-Funkcja `deleteElevenLabsCredential` próbuje usunąć prywatnego agenta ElevenLabs użytkownika, a następnie usuwa zaszyfrowany klucz i konfigurację z Paula AI. Nie unieważnia to samego klucza API u dostawcy. Jeśli provider odrzuci żądanie usunięcia agenta, lokalny rekord pozostaje, aby nie porzucić identyfikatora agenta i możliwości ponowienia.
+Funkcja `deleteElevenLabsCredential` próbuje usunąć prywatnego agenta ElevenLabs użytkownika, a następnie usuwa zaszyfrowany klucz i konfigurację z Paula AI. Nie unieważnia to samego klucza API u dostawcy. Jeśli provider jest niedostępny lub odrzuci żądanie usunięcia agenta, lokalny klucz nadal jest usuwany, a UI informuje, że prywatny agent może pozostać na koncie ElevenLabs i trzeba go usunąć w panelu dostawcy.
 
 ### Awatar
 
