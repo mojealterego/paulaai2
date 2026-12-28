@@ -61,6 +61,7 @@ test("endpoint requires HTTPS, a /v1 path, and a valid server token", () => {
   assert.throws(() => resolveP17Endpoint("https://user:pass@p17.example.net/v1", token), /credentials/);
   assert.throws(() => resolveP17Endpoint("https://p17.example.net/v1?redirect=1", token), /query/);
   assert.throws(() => resolveP17Endpoint("https://p17.example.net/v1", "short"), /malformed/);
+  assert.throws(() => resolveP17Endpoint("https://p17.example.net/v1", token + " with-space"), /malformed/);
 });
 
 test("extracts only completion text and numeric usage fields", () => {
