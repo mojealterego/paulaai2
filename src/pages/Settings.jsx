@@ -75,7 +75,7 @@ export default function Settings() {
       setVoiceStatus(status);
       setVoiceName(data?.voiceName || '');
       setRealtimeAgentReady(data?.agentReady === true);
-      setHasSavedVoiceKey(['connected', 'invalid_credentials', 'voice_not_found', 'rate_limited'].includes(status));
+      setHasSavedVoiceKey(!['key_not_configured', 'encryption_not_configured', 'voice_not_configured', 'credential_unavailable'].includes(status));
       return status;
     } catch {
       setVoiceStatus('provider_unavailable');
@@ -115,7 +115,8 @@ export default function Settings() {
       setVoiceName('');
       setRealtimeAgentReady(false);
       setElevenLabsKey('');
-      toast({ title: 'Klucz ElevenLabs został usunięty.' });
+      setElevenLabsVoiceId('');
+      toast({ title: 'Klucz i agent ElevenLabs zostały usunięte z Paula AI.' });
     } catch {
       toast({ title: 'Nie udało się usunąć klucza', variant: 'destructive' });
     } finally {
