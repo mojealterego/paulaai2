@@ -38,6 +38,10 @@ export default function Settings() {
   const [voiceStatus, setVoiceStatus] = useState('not_checked');
   const [checkingVoice, setCheckingVoice] = useState(false);
   const [voiceName, setVoiceName] = useState('');
+  const [elevenLabsKey, setElevenLabsKey] = useState('');
+  const [savingVoiceKey, setSavingVoiceKey] = useState(false);
+  const [deletingVoiceKey, setDeletingVoiceKey] = useState(false);
+  const [hasSavedVoiceKey, setHasSavedVoiceKey] = useState(false);
 
   useEffect(() => {
     base44.auth.me()
@@ -51,6 +55,60 @@ export default function Settings() {
   }, []);
 
   const update = (key, value) => setSettings((s) => ({ ...s, [key]: value }));
+
+  const checkElevenLabsConnection = async () => {
+    setCheckingVoice(true);
+    setVoiceStatus('checking');
+    setVoiceName('');
+    try {
+      const { data } = await base44.functions.invoke('checkPaulaVoice', {});
+      const status = data?.status || 'provider_unavailable';
+      setVoiceStatus(status);
+      setVoiceName(data?.voiceName || '');
+      setHasSavedVoiceKey(!['key_not_configured', 'encryption_not_configured'].includes(status));
+      return status;
+    } catch {
+      setVoiceStatus('provider_unavailable');
+      return 'provider_unavailable';
+    } finally {
+      setCheckingVoice(false);
+    }
+  };
+
+  const saveElevenLabsKey = async () => {
+    if (elevenLabsKey.length < 20 || elevenLabsKey.length > 256 || /[\\s\\u0000-\\u001f\\u007f]/.test(elevenLabsKey)) {
+      toast({ title: 'Nieprawidłowy klucz API', description: 'Sprawdź wartość klucza ElevenLabs.', variant: 'destructive' });
+      return;
+    }
+    setSavingVoiceKey(true);
+    try {
+      await base44.functions.invoke('saveElevenLabsCredential', { apiKey: elevenLabsKey });
+      setElevenLabsKey('');
+      setHasSavedVoiceKey(true);
+      toast({ title: 'Klucz ElevenLabs został zapisany szyfrowanym kanałem.' });
+      await checkElevenLabsConnection();
+    } catch {
+      toast({ title: 'Nie udało się zapisać klucza', description: 'Sprawdź konfigurację szyfrowania i spróbuj ponownie.', variant: 'destructive' });
+    } finally {
+      setSavingVoiceKey(false);
+    }
+  };
+
+  const deleteElevenLabsKey = async () => {
+    setDeletingVoiceKey(true);
+    try {
+      await base44.functions.invoke('deleteElevenLabsCredential', {});
+      setHasSavedVoiceKey(false);
+      setVoiceStatus('key_not_configured');
+      setVoiceName('');
+      setElevenLabsKey('');
+      toast({ title: 'Klucz ElevenLabs został usunięty.' });
+    } catch {
+      toast({ title: 'Nie udało się usunąć klucza', variant: 'destructive' });
+    } finally {
+      setDeletingVoiceKey(false);
+    }
+  };
 
   const handleSave = async () => {
     setSaving(true);
@@ -143,49 +201,61 @@ export default function Settings() {
                   onCheckedChange={(v) => update('tts_enabled', v)}
                 />
               </div>
-              <div className="space-y-3 rounded-xl border border-white/10 bg-white/5 p-4">
+              <div className="space-y-4 rounded-xl border border-white/10 bg-white/5 p-4">
                 <div className="flex items-center gap-2">
                   <AudioLines className="h-5 w-5 text-primary" />
-                  <Label>Własny głos Pauli — ElevenLabs</Label>
+                  <Label htmlFor="elevenlabs_api_key">Klucz API ElevenLabs</Label>
                 </div>
                 <p className="text-sm text-white/60">
-                  Klucz API i identyfikator głosu są odczytywane wyłącznie po stronie backendu.
-                  Nie wpisuj klucza do profilu użytkownika ani do repozytorium.
+                  Wklej klucz API tutaj. Zostanie przesłany do autoryzowanego backendu, zaszyfrowany AES-256-GCM i zapisany dla Twojego konta. Po zapisie pole zostanie wyczyszczone. Klucz nie jest zapisywany w profilu ani repozytorium.
                 </p>
-                <div className="text-xs text-white/50">
-                  W Base44 Dashboard → Secrets dodaj:
-                  <code className="mt-1 block rounded bg-black/30 p-2 text-white/80">ELEVENLABS_API_KEY</code>
-                  <code className="mt-1 block rounded bg-black/30 p-2 text-white/80">ELEVENLABS_VOICE_ID</code>
+                <div className="space-y-2">
+                  <Input
+                    id="elevenlabs_api_key"
+                    type="password"
+                    value={elevenLabsKey}
+                    onChange={(event) => setElevenLabsKey(event.target.value)}
+                    placeholder="Wklej klucz API ElevenLabs"
+                    autoComplete="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    aria-label="Klucz API ElevenLabs"
+                    className="bg-black/30 border-white/10 text-white placeholder:text-white/30"
+                  />
+                  <div className="flex flex-wrap gap-2">
+                    <Button type="button" disabled={savingVoiceKey || !elevenLabsKey.trim()} onClick={saveElevenLabsKey}>
+                      {savingVoiceKey ? 'Szyfrowanie i zapis…' : 'Zapisz klucz API'}
+                    </Button>
+                    {hasSavedVoiceKey && (
+                      <Button type="button" variant="outline" disabled={deletingVoiceKey} onClick={deleteElevenLabsKey}>
+                        {deletingVoiceKey ? 'Usuwanie…' : 'Usuń zapisany klucz'}
+                      </Button>
+                    )}
+                    <Button type="button" variant="outline" disabled={checkingVoice} onClick={checkElevenLabsConnection}>
+                      <RefreshCw className={`mr-2 h-4 w-4 ${checkingVoice ? 'animate-spin' : ''}`} />
+                      {checkingVoice ? 'Sprawdzanie…' : 'Sprawdź połączenie'}
+                    </Button>
+                  </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-3">
-                  <Button type="button" variant="outline" disabled={checkingVoice} onClick={async () => {
-                    setCheckingVoice(true);
-                    setVoiceStatus('checking');
-                    setVoiceName('');
-                    try {
-                      const { data } = await base44.functions.invoke('checkPaulaVoice', {});
-                      setVoiceStatus(data?.status || 'provider_unavailable');
-                      setVoiceName(data?.voiceName || '');
-                    } catch {
-                      setVoiceStatus('provider_unavailable');
-                    } finally {
-                      setCheckingVoice(false);
-                    }
-                  }}>
-                    <RefreshCw className={`mr-2 h-4 w-4 ${checkingVoice ? 'animate-spin' : ''}`} />
-                    {checkingVoice ? 'Sprawdzanie…' : 'Sprawdź połączenie'}
-                  </Button>
-                  <span className={`text-xs ${voiceStatus === 'connected' ? 'text-emerald-400' : voiceStatus === 'not_checked' ? 'text-white/40' : 'text-amber-400'}`}>
-                    {voiceStatus === 'connected' ? `Połączono: ${voiceName}` :
-                     voiceStatus === 'checking' ? 'Sprawdzanie integracji…' :
-                     voiceStatus === 'not_checked' ? 'Nie sprawdzono jeszcze konfiguracji' :
-                     voiceStatus === 'not_configured' ? 'Brak ELEVENLABS_API_KEY' :
-                     voiceStatus === 'voice_not_configured' ? 'Brak ELEVENLABS_VOICE_ID' :
-                     voiceStatus === 'invalid_credentials' ? 'Klucz API jest nieprawidłowy' :
-                     voiceStatus === 'voice_not_found' ? 'Nie znaleziono głosu dla podanego ID' :
-                     voiceStatus === 'rate_limited' ? 'Limit API — spróbuj później' :
-                     'Integracja niedostępna — sprawdź konfigurację i logi backendu'}
-                  </span>
+                <div className="rounded-lg border border-white/10 bg-black/20 p-3 text-xs text-white/60">
+                  <p className="font-medium text-white/80">Jednorazowa konfiguracja administratora w Base44 → Secrets</p>
+                  <code className="mt-2 block rounded bg-black/30 p-2 text-white/80">PAULA_CREDENTIAL_ENCRYPTION_KEY</code>
+                  <p className="mt-1">Wartość: losowy sekret o długości co najmniej 32 znaków. Wygeneruj go poleceniem <code>openssl rand -base64 32</code>.</p>
+                  <code className="mt-2 block rounded bg-black/30 p-2 text-white/80">ELEVENLABS_VOICE_ID</code>
+                  <p className="mt-1">Identyfikator docelowego głosu Pauli z biblioteki ElevenLabs.</p>
+                  <p className="mt-2 text-amber-300/80">Nie ustawiaj ELEVENLABS_API_KEY w Base44 Secrets — klucz dostawcy wklejasz w powyższe pole.</p>
+                </div>
+                <div className="text-xs" role="status" aria-live="polite">
+                  {voiceStatus === 'connected' ? <span className="text-emerald-400">Połączono: {voiceName}</span> :
+                   voiceStatus === 'checking' ? <span className="text-white/60">Sprawdzanie integracji…</span> :
+                   voiceStatus === 'key_not_configured' ? <span className="text-amber-400">Nie zapisano jeszcze klucza API.</span> :
+                   voiceStatus === 'encryption_not_configured' ? <span className="text-amber-400">Administrator musi skonfigurować PAULA_CREDENTIAL_ENCRYPTION_KEY.</span> :
+                   voiceStatus === 'invalid_credentials' ? <span className="text-amber-400">ElevenLabs odrzucił zapisany klucz API.</span> :
+                   voiceStatus === 'voice_not_configured' ? <span className="text-amber-400">Brak ELEVENLABS_VOICE_ID w Base44 Secrets.</span> :
+                   voiceStatus === 'voice_not_found' ? <span className="text-amber-400">Nie znaleziono głosu dla podanego ID.</span> :
+                   voiceStatus === 'rate_limited' ? <span className="text-amber-400">Limit API — spróbuj później.</span> :
+                   voiceStatus === 'not_checked' ? <span className="text-white/40">Po zapisaniu klucza sprawdź połączenie z ElevenLabs.</span> :
+                   <span className="text-amber-400">Integracja niedostępna. Sprawdź konfigurację.</span>}
                 </div>
               </div>
             </Section>
