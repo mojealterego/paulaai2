@@ -78,7 +78,16 @@ accessLevel = level,
 inputSchemaJson = inputSchemaJson,
 outputSchemaJson = GENERIC_OBJECT_OUTPUT_SCHEMA,
 requiredPermissions = emptySet(),
-preconditions = listOf("Adapter zaimplementowany", "Testy odbiorowe $maId PASS", "Zgoda platformowa"),
+preconditions = if (enabled) {
+            listOf(
+                "Host composition root injected the platform adapter",
+                "Permission broker issued the exact one-shot JIT grant",
+                "L3 requires a second platform consent gate",
+                "Command must resolve from the local executable allowlist"
+            )
+        } else {
+            listOf("Adapter implemented", "Acceptance evidence for $maId PASS", "Platform consent")
+        },
 riskClass = risk,
 sideEffectClass = sideEffect,
 destructive = destructive,
