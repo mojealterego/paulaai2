@@ -193,16 +193,8 @@ export function createSaveElevenLabsCredentialHandler({ createClientFromRequest,
         masterSecret,
       });
       const entity = auth.base44.asServiceRole.entities.ProviderCredential;
-      const existing = await entity.filter(
-        { owner_id: auth.user.id, provider: PROVIDER },
-        { limit: 1 },
-      );
-      const current = Array.isArray(existing?.items) ? existing.items[0] : null;
-      if (current?.id) {
-        await entity.update(current.id, record);
-      } else {
-        await entity.create(record);
-      }
+      if (typeof entity.upsert !== 'function') throw new Error('provider_credential_upsert_unavailable');
+      await entity.upsert([record], { key: ['owner_id', 'provider'] });
       return json(200, { saved: true, provider: PROVIDER });
     } catch {
       return json(503, { error: 'credential_save_failed' });
