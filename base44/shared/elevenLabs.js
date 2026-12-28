@@ -1,4 +1,7 @@
+import { loadElevenLabsCredential } from './credentialVault.js';
+
 const MAX_TEXT_LENGTH = 1000;
+const MAX_REQUEST_BYTES = 16 * 1024;
 const MAX_AUDIO_BYTES = 8 * 1024 * 1024;
 const DEFAULT_TIMEOUT_MS = 20_000;
 
@@ -6,23 +9,23 @@ function json(status, body) {
   return Response.json(body, { status });
 }
 
-function readConfig(secrets) {
-  const apiKey = secrets?.ELEVENLABS_API_KEY;
-  const voiceId = secrets?.ELEVENLABS_VOICE_ID;
-  if (typeof apiKey !== 'string' || apiKey.trim().length < 20 || /\s/.test(apiKey)) {
-    return { error: 'not_configured' };
+function getSecret(secrets, name) {
+  try {
+    const value = secrets?.get?.(name);
+    return typeof value === 'string' ? value : '';
+  } catch {
+    return '';
   }
-  if (typeof voiceId !== 'string' || !/^[a-zA-Z0-9_-]{8,128}$/.test(voiceId)) {
-    return { error: 'voice_not_configured' };
-  }
-  return { apiKey: apiKey.trim(), voiceId };
 }
 
 async function authenticate(createClientFromRequest, request) {
   try {
     const base44 = createClientFromRequest(request);
-    const user = await base44.auth.me();
-    return user?.id ? { user } : { error: json(401, { error: 'authentication_required' }) };
+    const user = await base44.auth.me().catch((error) => {
+      if (error?.status === 401) return null;
+      throw error;
+    });
+    return user?.id ? { base44, user } : { error: json(401, { error: 'authentication_required' }) };
   } catch {
     return { error: json(503, { error: 'authentication_unavailable' }) };
   }
@@ -33,12 +36,38 @@ async function readRequest(request) {
     return { error: json(415, { error: 'invalid_content_type' }) };
   }
   const length = request.headers.get('content-length');
-  if (length && (!/^\d+$/.test(length) || Number(length) > 16_384)) {
+  if (length !== null && (!/^\d+$/.test(length) || Number(length) > MAX_REQUEST_BYTES)) {
     return { error: json(413, { error: 'request_too_large' }) };
+  }
+  if (!request.body) return { error: json(400, { error: 'invalid_json' }) };
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_REQUEST_BYTES) {
+        await reader.cancel();
+        return { error: json(413, { error: 'request_too_large' }) };
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return { error: json(400, { error: 'invalid_json' }) };
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
   }
   let body;
   try {
-    body = await request.json();
+    body = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
   } catch {
     return { error: json(400, { error: 'invalid_json' }) };
   }
@@ -52,11 +81,49 @@ async function readRequest(request) {
 
 function encodeBase64(bytes) {
   let binary = '';
-  const chunkSize = 0x8000;
-  for (let i = 0; i < bytes.length; i += chunkSize) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   }
   return btoa(binary);
+}
+
+async function readAudioBody(response) {
+  const declaredLength = Number(response.headers.get('content-length') || 0);
+  if (declaredLength > MAX_AUDIO_BYTES) throw new RangeError('audio_response_too_large');
+  if (!response.body) throw new TypeError('missing_audio_body');
+  const reader = response.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_AUDIO_BYTES) {
+        await reader.cancel();
+        throw new RangeError('audio_response_too_large');
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  if (!total) throw new TypeError('empty_audio_body');
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return bytes;
+}
+
+async function resolveConfig({ base44, userId, secrets }) {
+  const voiceId = getSecret(secrets, 'ELEVENLABS_VOICE_ID');
+  if (!/^[a-zA-Z0-9_-]{8,128}$/.test(voiceId)) return { error: 'voice_not_configured' };
+  const credential = await loadElevenLabsCredential({ base44, ownerId: userId, secrets });
+  if (credential.error) return credential;
+  return { apiKey: credential.apiKey, voiceId };
 }
 
 export function createPaulaSpeechHandler({
@@ -74,11 +141,10 @@ export function createPaulaSpeechHandler({
     const auth = await authenticate(createClientFromRequest, request);
     if (auth.error) return auth.error;
 
-    const config = readConfig(secrets);
-    if (config.error) return json(503, { error: config.error });
-
     const input = await readRequest(request);
     if (input.error) return input.error;
+    const config = await resolveConfig({ base44: auth.base44, userId: auth.user.id, secrets });
+    if (config.error) return json(503, { error: config.error });
 
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), timeoutMs);
@@ -103,21 +169,20 @@ export function createPaulaSpeechHandler({
           cache: 'no-store',
         },
       );
-      if (upstream.status < 200 || upstream.status >= 300) {
+      if (upstream.status >= 300 && upstream.status < 400) return json(502, { error: 'speech_redirect_rejected' });
+      if (!upstream.ok) {
         const status = upstream.status === 401 || upstream.status === 403 ? 502
           : upstream.status === 429 ? 429 : 503;
         return json(status, { error: 'speech_provider_unavailable' });
       }
       const contentType = (upstream.headers.get('content-type') || '').split(';', 1)[0].trim().toLowerCase();
       if (contentType !== 'audio/mpeg') return json(502, { error: 'invalid_speech_response' });
-      const declaredLength = Number(upstream.headers.get('content-length') || 0);
-      if (declaredLength > MAX_AUDIO_BYTES) return json(502, { error: 'speech_response_too_large' });
-      const bytes = new Uint8Array(await upstream.arrayBuffer());
-      if (!bytes.length || bytes.length > MAX_AUDIO_BYTES) return json(502, { error: 'invalid_speech_response' });
+      const bytes = await readAudioBody(upstream);
       return json(200, { audioBase64: encodeBase64(bytes), mimeType: 'audio/mpeg' });
     } catch (error) {
-      return json(error?.name === 'AbortError' ? 504 : 503, {
-        error: error?.name === 'AbortError' ? 'speech_provider_timeout' : 'speech_provider_unavailable',
+      if (error instanceof RangeError) return json(502, { error: 'speech_response_too_large' });
+      return json(controller.signal.aborted ? 504 : 503, {
+        error: controller.signal.aborted ? 'speech_provider_timeout' : 'speech_provider_unavailable',
       });
     } finally {
       clearTimeout(timeout);
@@ -134,8 +199,14 @@ export function createPaulaVoiceStatusHandler({ createClientFromRequest, secrets
     if (request.method !== 'POST') return json(405, { error: 'method_not_allowed' });
     const auth = await authenticate(createClientFromRequest, request);
     if (auth.error) return auth.error;
-    const config = readConfig(secrets);
-    if (config.error) return json(200, { status: config.error });
+    const config = await resolveConfig({ base44: auth.base44, userId: auth.user.id, secrets });
+    if (config.error) {
+      const status = config.error === 'key_not_configured' ? 'key_not_configured'
+        : config.error === 'encryption_not_configured' ? 'encryption_not_configured'
+          : config.error === 'voice_not_configured' ? 'voice_not_configured' : 'credential_unavailable';
+      return json(200, { status });
+    }
+
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), timeoutMs);
     try {
@@ -146,10 +217,12 @@ export function createPaulaVoiceStatusHandler({ createClientFromRequest, secrets
         redirect: 'manual',
         cache: 'no-store',
       });
-      if (response.status === 401 || response.status === 403) return json(200, { status: 'invalid_credentials' });
-      if (response.status === 404) return json(200, { status: 'voice_not_found' });
-      if (response.status === 429) return json(200, { status: 'rate_limited' });
-      if (!response.ok) return json(200, { status: 'provider_unavailable' });
+      if (response.status < 200 || response.status >= 300) {
+        if (response.status === 401 || response.status === 403) return json(200, { status: 'invalid_credentials' });
+        if (response.status === 404) return json(200, { status: 'voice_not_found' });
+        if (response.status === 429) return json(200, { status: 'rate_limited' });
+        return json(200, { status: 'provider_unavailable' });
+      }
       const payload = await response.json().catch(() => null);
       if (!payload || payload.voice_id !== config.voiceId) return json(200, { status: 'invalid_response' });
       return json(200, { status: 'connected', voiceName: typeof payload.name === 'string' ? payload.name.slice(0, 80) : 'Custom voice' });
