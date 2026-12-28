@@ -645,11 +645,15 @@ export default function PaulaAI() {
 
           {/* TTS toggle */}
           <button
+            type="button"
             onClick={() => setTtsEnabled(!ttsEnabled)}
-            className={`p-2 rounded-xl transition-colors ${
+            disabled={!elevenLabsConsent}
+            className={`p-2 rounded-xl transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
               ttsEnabled ? 'bg-white/20 text-white' : 'text-white/40 hover:bg-white/10'
             }`}
-            title="Odczytaj odpowiedzi głosowo"
+            title={elevenLabsConsent ? 'Odczytaj odpowiedzi głosowo' : 'Najpierw włącz zgodę ElevenLabs w Ustawieniach Pauli'}
+            aria-label={elevenLabsConsent ? 'Przełącz odczytywanie odpowiedzi głosowo' : 'Wymagana zgoda na przetwarzanie przez ElevenLabs'}
+            aria-pressed={ttsEnabled && elevenLabsConsent}
           >
             {ttsEnabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
           </button>
