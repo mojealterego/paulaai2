@@ -17,6 +17,7 @@ import { isCrisisMessage, CRISIS_NOTICE } from '@/lib/safety';
 import MediaGenerator from '@/components/paula/MediaGenerator';
 import FlirtLevel, { FLIRT_LEVELS } from '@/components/paula/FlirtLevel';
 import LiveVoice from '@/components/paula/LiveVoice';
+import { getPaulaAvatarVideoUrls } from '@/lib/paulaAvatarMedia';
 
 const MOOD_STYLE_HINTS = {
   flirty: 'Zauważasz, że użytkownik lubi romantyczny, zalotny ton — bądź jeszcze słodsza i bardziej kokieteryjna.',
@@ -81,7 +82,7 @@ export default function PaulaAI() {
   const [elevenLabsConsent, setElevenLabsConsent] = useState(false);
   const [userName, setUserName] = useState('');
   const [paulaAvatarUrl, setPaulaAvatarUrl] = useState('');
-  const [paulaAvatarVideoUrl, setPaulaAvatarVideoUrl] = useState('');
+  const [paulaAvatarVideoUrls, setPaulaAvatarVideoUrls] = useState([]);
   const [videoEnabled, setVideoEnabled] = useState(true);
   const [videoUrl, setVideoUrl] = useState('https://media.base44.com/videos/public/6974f81aacc31c60e817a245/7ebb3cb64_Woman_speaking_with_tattoo_202607040512.mp4');
   const messagesEndRef = useRef(null);
@@ -126,7 +127,7 @@ export default function PaulaAI() {
       if (FLIRT_LEVELS.some((level) => level.value === s.flirt_level)) setFlirtLevel(s.flirt_level);
       if (s.user_name) setUserName(s.user_name);
       if (typeof s.paula_avatar_url === 'string') setPaulaAvatarUrl(s.paula_avatar_url);
-      if (typeof s.paula_avatar_video_url === 'string') setPaulaAvatarVideoUrl(s.paula_avatar_video_url);
+      setPaulaAvatarVideoUrls(getPaulaAvatarVideoUrls(s));
       if (typeof s.video_background_enabled === 'boolean') setVideoEnabled(s.video_background_enabled);
       if (s.video_background_url) setVideoUrl(s.video_background_url);
     }).catch(() => {});
@@ -701,7 +702,7 @@ export default function PaulaAI() {
           {flirtError && <span role="alert" className="text-xs text-destructive">{flirtError}</span>}
         </div>
 
-        <LiveVoice conversationId={activeConversationId} avatarUrl={paulaAvatarUrl} avatarVideoUrl={paulaAvatarVideoUrl} voiceConsent={elevenLabsConsent} />
+        <LiveVoice conversationId={activeConversationId} avatarUrl={paulaAvatarUrl} avatarVideoUrls={paulaAvatarVideoUrls} voiceConsent={elevenLabsConsent} />
 
         {/* Messages */}
         <div className="flex-1 overflow-y-auto px-4 py-6 space-y-4 relative z-10">
