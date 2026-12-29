@@ -175,7 +175,7 @@ Funkcja `deleteElevenLabsCredential` próbuje usunąć prywatnego agenta ElevenL
 - portretu JPG/PNG/WebP do 8 MB;
 - klipu MP4 do 25 MB.
 
-Adresy mediów zapisywane są w `paula_settings` użytkownika. LiveVoice wyświetla portret i klip jako warstwę wizualną. Wgranie plików nie klonuje głosu ani nie tworzy automatycznie lip-syncu; klip odtwarza się jako wizualny awatar.
+Adresy mediów zapisywane są w `paula_settings` użytkownika. LiveVoice wyświetla portret oraz bibliotekę do 10 klipów MP4. Klipy są przechowywane jako lista URL-i w `paula_settings.paula_avatar_video_urls`; pojedyncze starsze pole `paula_avatar_video_url` pozostaje obsługiwane dla migracji wstecznej. Podczas rozmowy realtime odtwarzanie przechodzi do kolejnego klipu po zakończeniu bieżącego. Wgranie plików nie klonuje głosu ani nie tworzy automatycznie lip-syncu; klipy pozostają wizualnym awatarem bez synchronizacji ust z dźwiękiem.
 
 ### Zgoda i prywatność
 
