@@ -14,17 +14,19 @@ export default function LiveVoice({ conversationId, avatarUrl, avatarVideoUrl, a
   }
   const videoListKey = videoUrls.join('|');
   const [videoIndex, setVideoIndex] = useState(0);
-  const [videoFailed, setVideoFailed] = useState(false);
+  const [failedVideoUrls, setFailedVideoUrls] = useState(() => new Set());
   const videoRef = useRef(null);
-  const activeVideoUrl = videoUrls.length > 0 ? videoUrls[videoIndex % videoUrls.length] : '';
+  const availableVideoUrls = videoUrls.filter((url) => !failedVideoUrls.has(url));
+  const activeVideoUrl = availableVideoUrls.length > 0
+    ? availableVideoUrls[videoIndex % availableVideoUrls.length]
+    : '';
 
   useEffect(() => {
     setVideoIndex(0);
-    setVideoFailed(false);
+    setFailedVideoUrls(new Set());
   }, [videoListKey]);
 
   useEffect(() => {
-    setVideoFailed(false);
     const video = videoRef.current;
     if (!video) return;
 
@@ -37,9 +39,15 @@ export default function LiveVoice({ conversationId, avatarUrl, avatarVideoUrl, a
   }, [activeVideoUrl, isLive]);
 
   const handleVideoEnded = () => {
-    if (videoUrls.length > 1) {
-      setVideoIndex((current) => (current + 1) % videoUrls.length);
+    if (availableVideoUrls.length > 1) {
+      setVideoIndex((current) => (current + 1) % availableVideoUrls.length);
     }
+  };
+
+  const handleVideoError = () => {
+    if (!activeVideoUrl) return;
+    setFailedVideoUrls((current) => new Set([...current, activeVideoUrl]));
+    setVideoIndex(0);
   };
 
   return (
@@ -49,7 +57,7 @@ export default function LiveVoice({ conversationId, avatarUrl, avatarVideoUrl, a
     >
       <div className="mx-auto flex w-full max-w-4xl items-center gap-3">
         <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full border border-primary/30 bg-card shadow-lg">
-          {activeVideoUrl && !videoFailed ? (
+          {activeVideoUrl ? (
             <video
               ref={videoRef}
               key={activeVideoUrl}
@@ -61,10 +69,10 @@ export default function LiveVoice({ conversationId, avatarUrl, avatarVideoUrl, a
               playsInline
               preload="metadata"
               onEnded={handleVideoEnded}
-              onError={() => setVideoFailed(true)}
+              onError={handleVideoError}
               className="h-full w-full object-cover"
               aria-label={videoUrls.length > 1
-                ? `Wideo awatara Pauli, klip ${(videoIndex % videoUrls.length) + 1} z ${videoUrls.length}`
+                ? `Wideo awatara Pauli, klip ${videoUrls.indexOf(activeVideoUrl) + 1} z ${videoUrls.length}`
                 : 'Wideo awatara Pauli'}
             />
           ) : avatarUrl ? (
