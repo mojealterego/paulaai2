@@ -9,6 +9,12 @@ import { Switch } from '@/components/ui/switch';
 import FlirtLevel from '@/components/paula/FlirtLevel';
 import { ArrowLeft, Save, Sparkles, AudioLines, RefreshCw } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
+import {
+  addPaulaAvatarVideoUrls,
+  getPaulaAvatarVideoUrls,
+  MAX_PAULA_AVATAR_VIDEO_COUNT,
+  removePaulaAvatarVideoUrl,
+} from '@/lib/paulaAvatarMedia';
 
 
 const MOODS = [
@@ -26,6 +32,7 @@ const DEFAULT_SETTINGS = {
   elevenlabs_external_processing_consent: false,
   paula_avatar_url: '',
   paula_avatar_video_url: '',
+  paula_avatar_video_urls: [],
   video_background_enabled: true,
   mood_notifications_enabled: false,
   video_background_url: 'https://media.base44.com/videos/public/6974f81aacc31c60e817a245/7ebb3cb64_Woman_speaking_with_tattoo_202607040512.mp4',
@@ -51,6 +58,7 @@ export default function Settings() {
   const [uploadingAvatarVideo, setUploadingAvatarVideo] = useState(false);
   const avatarInputRef = useRef(null);
   const avatarVideoInputRef = useRef(null);
+  const avatarVideoUrls = getPaulaAvatarVideoUrls(settings);
 
   useEffect(() => {
     base44.auth.me()
@@ -167,28 +175,93 @@ export default function Settings() {
     }
   };
 
-  const uploadPaulaMedia = async (file, kind) => {
-    const isAvatar = kind === 'avatar';
-    const acceptedTypes = isAvatar
-      ? ['image/jpeg', 'image/png', 'image/webp']
-      : ['video/mp4'];
-    const maxBytes = isAvatar ? 8 * 1024 * 1024 : 25 * 1024 * 1024;
-    const field = isAvatar ? 'paula_avatar_url' : 'paula_avatar_video_url';
+  const uploadPaulaVideos = async (fileList) => {
+    const files = Array.from(fileList || []);
+    if (files.length === 0) return;
 
-    if (!acceptedTypes.includes(file.type) || file.size <= 0 || file.size > maxBytes) {
+    const currentCount = getPaulaAvatarVideoUrls(settings).length;
+    if (currentCount + files.length > MAX_PAULA_AVATAR_VIDEO_COUNT) {
       toast({
-        title: 'Nieprawidłowy plik',
-        description: isAvatar
-          ? 'Wybierz JPG, PNG lub WebP do 8 MB.'
-          : 'Wybierz plik MP4 do 25 MB.',
+        title: 'Limit biblioteki klipów zostałby przekroczony',
+        description: `Możesz przechowywać maksymalnie ${MAX_PAULA_AVATAR_VIDEO_COUNT} klipów. Aktualnie zapisano ${currentCount}.`,
         variant: 'destructive',
       });
       return;
     }
 
-    if (isAvatar) setUploadingAvatar(true);
-    else setUploadingAvatarVideo(true);
+    const invalidFile = files.find((file) => file.type !== 'video/mp4' || file.size <= 0 || file.size > 25 * 1024 * 1024);
+    if (invalidFile) {
+      toast({
+        title: 'Nieprawidłowy plik wideo',
+        description: 'Każdy klip musi być plikiem MP4 o rozmiarze do 25 MB.',
+        variant: 'destructive',
+      });
+      return;
+    }
 
+    setUploadingAvatarVideo(true);
+    try {
+      const results = await Promise.allSettled(
+        files.map((file) => base44.integrations.Core.UploadFile({ file }))
+      );
+      const urls = [];
+      let failedCount = 0;
+
+      for (const result of results) {
+        if (result.status !== 'fulfilled' || typeof result.value?.file_url !== 'string') {
+          failedCount += 1;
+          continue;
+        }
+
+        try {
+          const parsedUrl = new URL(result.value.file_url);
+          if (parsedUrl.protocol !== 'https:') throw new Error('invalid_upload_url');
+          urls.push(parsedUrl.toString());
+        } catch {
+          failedCount += 1;
+        }
+      }
+
+      if (urls.length === 0) throw new Error('all_uploads_failed');
+
+      const currentUser = await base44.auth.me();
+      const nextSettings = addPaulaAvatarVideoUrls(currentUser?.paula_settings || {}, urls);
+      await base44.auth.updateMe({ paula_settings: nextSettings });
+      setSettings({ ...DEFAULT_SETTINGS, ...nextSettings });
+
+      toast({
+        title: `Dodano ${urls.length} ${urls.length === 1 ? 'klip' : 'klipy'} Pauli.`,
+        description: failedCount > 0
+          ? `Nie udało się dodać ${failedCount} plików. Zapisane klipy będą rotować podczas rozmowy na żywo.`
+          : 'Zapisane klipy będą rotować podczas rozmowy na żywo.',
+        variant: failedCount > 0 ? 'destructive' : 'default',
+      });
+    } catch {
+      toast({
+        title: 'Nie udało się zapisać biblioteki klipów',
+        description: 'Sprawdź połączenie i limit 10 klipów MP4 do 25 MB każdy.',
+        variant: 'destructive',
+      });
+    } finally {
+      setUploadingAvatarVideo(false);
+    }
+  };
+
+  const uploadPaulaMedia = async (file, kind) => {
+    if (kind === 'video') return uploadPaulaVideos([file]);
+
+    const acceptedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+    const maxBytes = 8 * 1024 * 1024;
+    if (!acceptedTypes.includes(file.type) || file.size <= 0 || file.size > maxBytes) {
+      toast({
+        title: 'Nieprawidłowy plik',
+        description: 'Wybierz JPG, PNG lub WebP do 8 MB.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    setUploadingAvatar(true);
     try {
       const upload = await base44.integrations.Core.UploadFile({ file });
       if (typeof upload?.file_url !== 'string') throw new Error('upload_failed');
@@ -198,13 +271,11 @@ export default function Settings() {
       const currentUser = await base44.auth.me();
       const nextSettings = {
         ...(currentUser?.paula_settings || {}),
-        [field]: parsedUrl.toString(),
+        paula_avatar_url: parsedUrl.toString(),
       };
       await base44.auth.updateMe({ paula_settings: nextSettings });
       setSettings({ ...DEFAULT_SETTINGS, ...nextSettings });
-      toast({
-        title: isAvatar ? 'Portret Pauli zapisany.' : 'Wideo awatara Pauli zapisane.',
-      });
+      toast({ title: 'Portret Pauli zapisany.' });
     } catch {
       toast({
         title: 'Nie udało się przesłać materiału',
@@ -212,19 +283,20 @@ export default function Settings() {
         variant: 'destructive',
       });
     } finally {
-      if (isAvatar) setUploadingAvatar(false);
-      else setUploadingAvatarVideo(false);
+      setUploadingAvatar(false);
     }
   };
 
-  const detachPaulaMedia = async (kind) => {
-    const field = kind === 'avatar' ? 'paula_avatar_url' : 'paula_avatar_video_url';
+  const detachPaulaMedia = async (kind, videoUrl = '') => {
     try {
       const currentUser = await base44.auth.me();
-      const nextSettings = {
-        ...(currentUser?.paula_settings || {}),
-        [field]: '',
-      };
+      const currentSettings = currentUser?.paula_settings || {};
+      const nextSettings = kind === 'avatar'
+        ? { ...currentSettings, paula_avatar_url: '' }
+        : removePaulaAvatarVideoUrl(
+            currentSettings,
+            videoUrl || getPaulaAvatarVideoUrls(currentSettings)[0]
+          );
       await base44.auth.updateMe({ paula_settings: nextSettings });
       setSettings({ ...DEFAULT_SETTINGS, ...nextSettings });
       toast({ title: kind === 'avatar' ? 'Portret został odłączony.' : 'Klip został odłączony.' });
@@ -414,10 +486,10 @@ export default function Settings() {
               <div className="space-y-4">
                 <div className="flex items-center gap-4">
                   <div className="h-20 w-20 overflow-hidden rounded-full border border-primary/30 bg-black/30">
-                    {settings.paula_avatar_video_url ? (
+                    {avatarVideoUrls[0] ? (
                       <video
-                        key={settings.paula_avatar_video_url}
-                        src={settings.paula_avatar_video_url}
+                        key={avatarVideoUrls[0]}
+                        src={avatarVideoUrls[0]}
                         poster={settings.paula_avatar_url || undefined}
                         muted
                         autoPlay
@@ -455,10 +527,11 @@ export default function Settings() {
                   type="file"
                   accept="video/mp4"
                   className="hidden"
+                  multiple
                   onChange={async (event) => {
-                    const file = event.target.files?.[0];
+                    const files = Array.from(event.target.files || []);
                     event.target.value = '';
-                    if (file) await uploadPaulaMedia(file, 'video');
+                    if (files.length) await uploadPaulaVideos(files);
                   }}
                 />
 
@@ -484,15 +557,42 @@ export default function Settings() {
                   >
                     {uploadingAvatarVideo ? 'Przesyłanie wideo…' : 'Wgraj klip MP4'}
                   </Button>
-                  {settings.paula_avatar_video_url && (
-                    <Button type="button" variant="ghost" onClick={() => detachPaulaMedia('video')}>
-                      Odłącz klip
-                    </Button>
+                  {avatarVideoUrls.length > 0 && (
+                    <span className="self-center text-xs text-white/50">
+                      {avatarVideoUrls.length}/{MAX_PAULA_AVATAR_VIDEO_COUNT} zapisanych klipów
+                    </span>
                   )}
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Obsługiwane pliki: portret JPG, PNG lub WebP do 8 MB; klip MP4 do 25 MB. Przesłane materiały są zapisywane w magazynie plików Base44, a adresy przypisywane do Twojego profilu.
+                  Obsługiwane pliki: portret JPG, PNG lub WebP do 8 MB; maksymalnie 10 klipów MP4 do 25 MB każdy. Zaznacz kilka klipów naraz. Podczas rozmowy na żywo Paula automatycznie przechodzi do następnego klipu.
                 </p>
+                {avatarVideoUrls.length > 0 && (
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    {avatarVideoUrls.map((url, index) => (
+                      <div key={url} className="overflow-hidden rounded-xl border border-white/10 bg-black/20">
+                        <video
+                          src={url}
+                          muted
+                          playsInline
+                          preload="metadata"
+                          className="aspect-[9/16] w-full object-cover"
+                          aria-label={`Klip awatara Pauli ${index + 1}`}
+                        />
+                        <div className="flex items-center justify-between gap-2 p-2">
+                          <span className="text-xs text-white/60">Klip {index + 1}</span>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => detachPaulaMedia('video', url)}
+                          >
+                            Usuń
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </Section>
 
