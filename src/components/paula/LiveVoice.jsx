@@ -1,11 +1,46 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AudioLines, Mic, MicOff, Phone, PhoneOff, Sparkles } from 'lucide-react';
 import useLiveVoice from '@/components/paula/useLiveVoice';
 
-export default function LiveVoice({ conversationId, avatarUrl, avatarVideoUrl, voiceConsent = false }) {
+export default function LiveVoice({ conversationId, avatarUrl, avatarVideoUrl, avatarVideoUrls = [], voiceConsent = false }) {
   const voice = useLiveVoice(conversationId, voiceConsent);
   const isLive = voice.status === 'live';
   const isConnecting = voice.status === 'connecting';
+  const videoUrls = Array.isArray(avatarVideoUrls)
+    ? [...new Set(avatarVideoUrls.filter((url) => typeof url === 'string' && url.startsWith('https://')))]
+    : [];
+  if (videoUrls.length === 0 && typeof avatarVideoUrl === 'string' && avatarVideoUrl.startsWith('https://')) {
+    videoUrls.push(avatarVideoUrl);
+  }
+  const videoListKey = videoUrls.join('|');
+  const [videoIndex, setVideoIndex] = useState(0);
+  const [videoFailed, setVideoFailed] = useState(false);
+  const videoRef = useRef(null);
+  const activeVideoUrl = videoUrls.length > 0 ? videoUrls[videoIndex % videoUrls.length] : '';
+
+  useEffect(() => {
+    setVideoIndex(0);
+    setVideoFailed(false);
+  }, [videoListKey]);
+
+  useEffect(() => {
+    setVideoFailed(false);
+    const video = videoRef.current;
+    if (!video) return;
+
+    if (isLive) {
+      video.play().catch(() => {});
+    } else {
+      video.pause();
+      video.currentTime = 0;
+    }
+  }, [activeVideoUrl, isLive]);
+
+  const handleVideoEnded = () => {
+    if (videoUrls.length > 1) {
+      setVideoIndex((current) => (current + 1) % videoUrls.length);
+    }
+  };
 
   return (
     <section
@@ -14,18 +49,23 @@ export default function LiveVoice({ conversationId, avatarUrl, avatarVideoUrl, v
     >
       <div className="mx-auto flex w-full max-w-4xl items-center gap-3">
         <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full border border-primary/30 bg-card shadow-lg">
-          {avatarVideoUrl ? (
+          {activeVideoUrl && !videoFailed ? (
             <video
-              key={avatarVideoUrl}
-              src={avatarVideoUrl}
+              ref={videoRef}
+              key={activeVideoUrl}
+              src={activeVideoUrl}
               poster={avatarUrl || undefined}
               muted
               autoPlay={isLive}
-              loop
+              loop={isLive && videoUrls.length === 1}
               playsInline
               preload="metadata"
+              onEnded={handleVideoEnded}
+              onError={() => setVideoFailed(true)}
               className="h-full w-full object-cover"
-              aria-label="Wideo awatara Pauli"
+              aria-label={videoUrls.length > 1
+                ? `Wideo awatara Pauli, klip ${(videoIndex % videoUrls.length) + 1} z ${videoUrls.length}`
+                : 'Wideo awatara Pauli'}
             />
           ) : avatarUrl ? (
             <img
