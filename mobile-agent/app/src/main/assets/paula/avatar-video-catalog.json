@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "kind": "paula_avatar_video_catalog",
+  "media_type": "video/mp4",
+  "storage": "android_assets",
+  "items": [
+    { "file": "paula/avatar-videos/1000104794.mp4", "duration_ms": 8000, "width": 720, "height": 1280, "fps": 24, "size_bytes": 1755550, "sha256": "ab1ecd0c5c74a123c7c4bc2502cd228b82d9ebbe5979a7d4bcba59ecc6ba1496" },
+    { "file": "paula/avatar-videos/1000135938.mp4", "duration_ms": 7000, "width": 700, "height": 910, "fps": 24, "size_bytes": 5402345, "sha256": "b86f2db2499c24851ec11dd480a5361828f1caebfb49f8bee9c88111aa108268" },
+    { "file": "paula/avatar-videos/1000135939.mp4", "duration_ms": 10000, "width": 696, "height": 928, "fps": 24, "size_bytes": 7910516, "sha256": "13ae10ca5d45cca5524ca50ddcd83b1db702af55f033fec5d4028a6d5146c38c" },
+    { "file": "paula/avatar-videos/1000327625.mp4", "duration_ms": 7959, "width": 1080, "height": 1920, "fps": 24, "size_bytes": 9636421, "sha256": "97cea5248ad4df6be261ee9badcab72ebcd826fcb5eaff31c39038b01cef5042" },
+    { "file": "paula/avatar-videos/1000327680.mp4", "duration_ms": 7959, "width": 1080, "height": 1920, "fps": 24, "size_bytes": 9636420, "sha256": "3b4abc1007ac4a8b40abae24e0484cc1b96b7071d65a1c21a800ac5b5436b288" },
+    { "file": "paula/avatar-videos/1000327681.mp4", "duration_ms": 15959, "width": 720, "height": 1280, "fps": 24, "size_bytes": 8404007, "sha256": "0ac9cb613bdce41494470bf1ca79d5d33f960657b7038dd2fefd73efccf21b21" },
+    { "file": "paula/avatar-videos/1000327682.mp4", "duration_ms": 23959, "width": 720, "height": 1280, "fps": 24, "size_bytes": 11190068, "sha256": "2df7101555f93027d5544d6b3ac8a28438db3e62aa0cc706b85bb9835c4e2d71" },
+    { "file": "paula/avatar-videos/1000327683-mobile.mp4", "source_file": "1000327683.mp4", "duration_ms": 34000, "width": 720, "height": 1280, "fps": 24, "size_bytes": 4712145, "sha256": "39ad7057357080ed5a9d9db25aba16afc14ea145366f3f2a1b426b8b498ed4be" },
+    { "file": "paula/avatar-videos/1000327757.mp4", "duration_ms": 15959, "width": 720, "height": 1280, "fps": 24, "size_bytes": 8404007, "sha256": "0ac9cb613bdce41494470bf1ca79d5d33f960657b7038dd2fefd73efccf21b21" },
+    { "file": "paula/avatar-videos/1000327758.mp4", "duration_ms": 15959, "width": 720, "height": 1280, "fps": 24, "size_bytes": 8404007, "sha256": "0ac9cb613bdce41494470bf1ca79d5d33f960657b7038dd2fefd73efccf21b21" }
+  ]
+}
