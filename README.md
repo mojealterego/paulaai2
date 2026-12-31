@@ -201,3 +201,8 @@ Przełącznik ElevenLabs jest odrębny od zgody P17. Bez zgody backend blokuje z
 ## NewGPT Mobile Agent — punkt 4.12
 
 Natywny projekt Android Mobile Agent znajduje się w katalogu [mobile-agent](./mobile-agent/README.md). Został wydzielony jako osobny projekt Gradle, aby nie naruszyć istniejącego builda Vite/React. Routing kanałów uprzywilejowanych wybiera automatycznie Shell -> Shizuku -> Root. Root wymaga wcześniej autoryzowanego dostępu oraz drugiej bramki dla L3.
+
+
+## Rejestr w Knowledge-projects
+
+Opis architektury, mapa źródeł i kryteria odbioru integracji P17 są utrzymywane również w repozytorium wiedzy: [Knowledge-projects/projekty/Aplikacje/PaulaAI](https://github.com/mojealterego/Knowledge-projects/tree/main/projekty/Aplikacje/PaulaAI). Kod wykonywalny pozostaje w tym repozytorium; wpis w Knowledge-projects jest dokumentacją synchronizacyjną i rejestrem dowodów.
