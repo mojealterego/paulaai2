@@ -24,6 +24,16 @@ const MOODS = [
   { id: 'playful', label: 'Zabawowy', emoji: '🎉' },
 ];
 
+// Public ElevenLabs voice identifier. The API key remains user-provided and is
+// never stored in the client or repository.
+const PAULA_VOICE_PRESETS = [
+  {
+    id: 'o8fvNKjXk1WzZzkASpxd',
+    name: 'Weronika — Velvet Knife',
+    description: 'Polski kobiecy głos: niski mezzo-alt, chłodny i wyrazisty.',
+  },
+];
+
 const DEFAULT_SETTINGS = {
   user_name: '',
   preferred_mood: 'calm',
@@ -446,6 +456,25 @@ export default function Settings() {
                     aria-label="ElevenLabs Voice ID"
                     className="bg-black/30 border-white/10 text-white placeholder:text-white/30"
                   />
+                  <div className="rounded-lg border border-primary/20 bg-primary/5 p-3">
+                    <p className="text-xs font-medium text-white/80">Głos dostępny w workspace ElevenLabs</p>
+                    {PAULA_VOICE_PRESETS.map((voice) => (
+                      <div key={voice.id} className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                        <div className="min-w-0 text-xs text-white/55">
+                          <span className="block text-white/80">{voice.name}</span>
+                          <span>{voice.description}</span>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => setElevenLabsVoiceId(voice.id)}
+                          className="shrink-0"
+                        >
+                          Użyj tego głosu
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
                   <div className="flex flex-wrap gap-2">
                     <Button type="button" disabled={savingVoiceKey || !elevenLabsKey.trim() || !elevenLabsVoiceId.trim()} onClick={saveElevenLabsKey}>
                       {savingVoiceKey ? 'Szyfrowanie i zapis…' : 'Zapisz klucz API'}
