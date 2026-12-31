@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Menu, Sparkles, Brain, Volume2, VolumeX, Settings as SettingsIcon, Images } from 'lucide-react';
+import { Menu, Brain, Volume2, VolumeX, Settings as SettingsIcon, Images } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import ConversationSidebar from '@/components/paula/ConversationSidebar';

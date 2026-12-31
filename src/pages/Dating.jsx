@@ -1,8 +1,8 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Radio, Heart, MessageCircle, User, Settings } from 'lucide-react';
+import { Radio, Heart, MessageCircle, User } from 'lucide-react';
 
 import ProfileCard from '@/components/dating/ProfileCard';
 import RadarView from '@/components/dating/RadarView';

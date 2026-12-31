@@ -1,6 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Send, Mic, MicOff, Image, X, Square } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Send, Mic, Image, X, Square } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 
 export default function ChatInput({ onSend, disabled, onVoiceMessage }) {

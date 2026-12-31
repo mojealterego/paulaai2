@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Radio, MessageCircle } from 'lucide-react';
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Radio } from 'lucide-react';
 
 const intentLabels = {
   kawa_teraz: { label: '☕', color: 'bg-amber-500' },
